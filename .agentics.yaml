@@ -74,7 +74,7 @@ delivery:
   # none of it until it adopts it, at initialization or later, by "Adopting it" there. A pipeline that
   # publishes needs versioning; versioning stands without a pipeline.
   versioning: true                    # true once Version.props and Packaging.props are at the root
-  pipeline: none                      # github | none - none means nothing builds the repository but its developers
+  pipeline: github                    # github | none - none means nothing builds the repository but its developers
   packages-token-variable: "GITHUB_PACKAGES_TOKEN"   # the environment variable a developer's machine keeps its token for
                                       # reading packages in; a name, never a token; confirmed with the user at adoption
 

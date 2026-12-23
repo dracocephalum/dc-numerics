@@ -9,11 +9,6 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Initialization
 
-- [ ] **The repository has no pipeline.** It is versioned, and nothing
-      builds it but its developers. Close by: the pull request that adds
-      the `dev` and `ci` workflows,
-      `agentics/rules/delivery/delivery.md`, *Adopting it*, step 2, which
-      sets `delivery.pipeline` in `.agentics.yaml`.
 - [ ] **The library holds one type of those it is to hold.** The kernels,
       their tests, the tool that writes the micro-kernels and the
       benchmarks are built, in the repository they were written in, and
@@ -21,14 +16,16 @@ undecided adds it here rather than mentioning it once in a conversation.
       by: the changes that bring them, each with its tests, and the page
       `PACKAGE.md` beside the library's project file before its first
       release.
-- [ ] **Secret scanning with push protection is not switched on.** The host
-      gives it to a public repository for nothing, and switching it on is
-      the owner's to do. Close by: switching on secret scanning and push
-      protection in the repository's security settings on the host -
-      `agentics/rules/source-control/github.md`, *And once it is public*.
 
 ## Decisions pending
 
+- [ ] **Whether the `ci` package is to be seen.** `Dracocephalum.Numerics`
+      is first published by the `ci` pipeline from a public repository,
+      and so starts public on the host's registry; a `ci` package is
+      meant to stay private. Close by: the owner saying which it is to be
+      and, for private, changing it on the package's settings page on the
+      host, which no command does - `agentics/rules/delivery/github.md`,
+      *When a package is first published*.
 - [ ] **The convenience libraries of the test stack were kept without
       being confirmed.** `AutoFixture`, `Shouldly` and `DeepEqual` are
       referenced by every test project through `Tests.props`, as shipped.
