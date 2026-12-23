@@ -36,8 +36,9 @@ on:
       # What is packed beside the assemblies.
       - NOTICE
       # All the code: every category folder, those that are never
-      # published too, once there are any.
+      # published too.
       - 'libraries/**'
+      - 'tools/**'
       # No document is built. One that is packed, or read by a build, is
       # named after this line, which then no longer takes it away.
       - '!**/*.md'

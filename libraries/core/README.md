@@ -62,7 +62,8 @@ None. It reads nothing of the process.
   this one.
 - **Two files are written by a tool and never by hand**: the
   micro-kernels, `MatrixProduct.MicroKernels.g.cs` and
-  `MatrixProduct.OrderedMicroKernels.g.cs`, under `Kernels/`. The tool,
-  and the documents of the design that the code's comments name under
-  `docs/`, are not here yet: [`TODO.md`](../../TODO.md) has what is still
+  `MatrixProduct.OrderedMicroKernels.g.cs`, under `Kernels/`, by
+  [`tools/micro-kernel-generator`](../../tools/micro-kernel-generator/README.md).
+- **The documents of the design** that the code's comments name under
+  `docs/` are not here yet: [`TODO.md`](../../TODO.md) has what is still
   to come.

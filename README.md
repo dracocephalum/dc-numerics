@@ -17,6 +17,7 @@ map of categories.
 | Category | What lives there | Map |
 |---|---|---|
 | `libraries/` | packages published for others to consume | [`libraries/README.md`](libraries/README.md) |
+| `tools/` | internal tooling, never shipped | [`tools/README.md`](tools/README.md) |
 
 ## Working here
 

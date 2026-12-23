@@ -9,13 +9,12 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Initialization
 
-- [ ] **The kernels are here, and what stands around them is not.** The
-      tool that writes the two files of micro-kernels, the benchmarks, and
-      the documents of the design are still in the repository the kernels
-      were written in. Until they are brought, the two generated files
-      name a tool this repository does not hold, and comments in the code
-      name documents under `docs/` that are not here. Close by: the
-      changes that bring the tool, the benchmarks and the documents, and
+- [ ] **The kernels are here, and not all that stands around them.** The
+      benchmarks and the documents of the design are still in the
+      repository the kernels were written in. Until they are brought,
+      comments in the code name documents under `docs/` that are not
+      here. Close by: the changes that bring the benchmarks and the
+      documents, and
       the page `PACKAGE.md` beside the library's project file before its
       first release.
 
