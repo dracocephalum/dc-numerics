@@ -1,0 +1,13 @@
+# Planned
+
+What belongs to the library and nobody is working on: it waits its turn,
+or is deferred until something calls for it. What is owed now is in
+[`TODO.md`](TODO.md), and what is built, with its reasoning, in
+[`DESIGN.md`](DESIGN.md). It is in parts, by area, under
+[`docs/planned`](docs/planned), named as the parts of the design are.
+
+| Part | Holds |
+|---|---|
+| [`optimization.md`](docs/planned/optimization.md) | What was measured of the kernel beside the reference compiler's library and two libraries of linear algebra, how near each level comes, and the measurements still to make |
+| [`planner.md`](docs/planned/planner.md) | What chooses how a routine of the kernel is worked out on a machine: what a plan is made from, and the file of a plan |
+| [`benchmarks.md`](docs/planned/benchmarks.md) | How the kernel, and later whole programs, are timed and checked against others: a driver, shims and sets of cases, and what of it is still to build |
