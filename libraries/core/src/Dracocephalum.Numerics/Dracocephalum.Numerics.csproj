@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Description>A base library of numerics: kernels of numerical work over many elements at once, with the order of every sum defined, its accuracy a level the caller chooses, and its result the same on every machine.</Description>
+    <!-- Every file states its own usings, so that it compiles in a project that is not this one. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
