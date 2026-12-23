@@ -2,9 +2,14 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Description>A base library of numerics: kernels of numerical work over many elements at once, with the order of every sum defined, its accuracy a level the caller chooses, and its result the same on every machine.</Description>
+    <Description>A base library of numerics: kernels of numerical work over many elements at once, in vectors, with the order of every sum defined, its accuracy a level the caller chooses, and its result the same on every machine. Today, the product of matrices.</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Every file states its own usings, so that it compiles in a project that is not this one. -->
     <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dracocephalum.Numerics.Tests" />
+  </ItemGroup>
 
 </Project>
