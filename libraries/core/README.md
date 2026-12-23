@@ -1,8 +1,8 @@
 # core
 
 The base library: kernels of numerical work over many elements at once,
-with the order of every sum defined, its accuracy a level the caller
-chooses, and its result the same on every machine.
+in vectors, with the order of every sum defined, its accuracy a level the
+caller chooses, and its result the same on every machine.
 
 | | |
 |---|---|
@@ -13,22 +13,44 @@ chooses, and its result the same on every machine.
 
 ## What it does
 
-Today it holds one type, `ArithmeticAccuracy`: the scale of levels a
-kernel's arithmetic is held to, from `Basic`, the plain loop's result to
-the bit, to `Highest`. The kernels that work by it, and the tool that
-writes their innermost loops, are built and are being brought here from
-the repository they were written in; [`TODO.md`](../../TODO.md) has what
-is still to come.
+It works out the product of two matrices, of reals of either precision and
+of integers, where they lie or in sections whose rows lie apart: planned
+for its sizes, taken by the vectors the processor has, and held to a level
+of accuracy the caller names. It knows nothing of who calls it, and reads
+no setting and no environment variable: the caller says what it is to
+work by.
+
+## Use it
+
+    var kernel = new Kernel(new KernelOptions(ArithmeticAccuracy.Higher));
+    var plan = kernel.PlanMultiplyMatrices<double>(rows, columns, shared);
+    Kernel.MultiplyMatrices(plan, left, rows, right, shared, product, rows, columns, shared, workspace);
+
+- **`Kernel`** is the one way in, made of its **`KernelOptions`**: the
+  level, and the most bits a vector may have. Made with nothing said it
+  takes `Higher` and every width the processor has.
+- **`ArithmeticAccuracy`** is the level. `Basic` is the plain loop's
+  result to the bit; `Medium`, `High`, `Higher` and `Highest` each take a
+  sum in an order of their own, a product and its sum rounded once, and
+  put a ceiling on a sum's error whatever its length.
+- **A plan says how many bytes of workspace it wants**, and the caller
+  brings them: the kernel takes no memory of its own.
+- **Matrices are given by address**, with how far apart their columns
+  lie, and their rows where those lie apart. Columns come first, as in
+  Fortran: an element's neighbour in memory is the next of its column.
 
 ## Run it
 
     dotnet build Dracocephalum.Numerics.slnx --nologo -v:q
     dotnet test  Dracocephalum.Numerics.slnx
 
+The tests are some forty thousand and take several minutes: nearly all
+of them hold each routine, in each kind of vector, to the bits of the
+plain definition of its order.
+
 ## Configuration
 
-None. It reads no setting and no environment variable: whoever calls it
-says what it is to work by.
+None. It reads nothing of the process.
 
 ## Notes
 
@@ -38,3 +60,9 @@ says what it is to work by.
 - **Every file states its own usings**, and the project turns the
   implicit ones off, so that a file compiles in a project that is not
   this one.
+- **Two files are written by a tool and never by hand**: the
+  micro-kernels, `MatrixProduct.MicroKernels.g.cs` and
+  `MatrixProduct.OrderedMicroKernels.g.cs`, under `Kernels/`. The tool,
+  and the documents of the design that the code's comments name under
+  `docs/`, are not here yet: [`TODO.md`](../../TODO.md) has what is still
+  to come.

@@ -9,13 +9,15 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Initialization
 
-- [ ] **The library holds one type of those it is to hold.** The kernels,
-      their tests, the tool that writes the micro-kernels and the
-      benchmarks are built, in the repository they were written in, and
-      are to be brought here with the documents of their design. Close
-      by: the changes that bring them, each with its tests, and the page
-      `PACKAGE.md` beside the library's project file before its first
-      release.
+- [ ] **The kernels are here, and what stands around them is not.** The
+      tool that writes the two files of micro-kernels, the benchmarks, and
+      the documents of the design are still in the repository the kernels
+      were written in. Until they are brought, the two generated files
+      name a tool this repository does not hold, and comments in the code
+      name documents under `docs/` that are not here. Close by: the
+      changes that bring the tool, the benchmarks and the documents, and
+      the page `PACKAGE.md` beside the library's project file before its
+      first release.
 
 ## Decisions pending
 

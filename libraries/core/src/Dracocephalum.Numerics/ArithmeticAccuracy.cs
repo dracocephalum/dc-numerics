@@ -15,6 +15,8 @@ namespace Dracocephalum.Numerics;
 /// another, and are never changed once given: a program compiled against
 /// a level holds its number. One is kept free between the first two. A
 /// setting names a level and never gives its number.
+/// <c>docs/design/fused-arithmetic.md</c> has what each level runs, and
+/// the ceiling each puts on a sum's error.
 /// </remarks>
 public enum ArithmeticAccuracy
 {
