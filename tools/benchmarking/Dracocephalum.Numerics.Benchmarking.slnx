@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dracocephalum.Numerics.Benchmarking/Dracocephalum.Numerics.Benchmarking.csproj" />
+  </Folder>
+  <Folder Name="/suites/matmul/">
+    <Project Path="suites/matmul/shims/kernel/Dracocephalum.Numerics.Benchmarking.Shims.Matmul.csproj" />
+    <Project Path="suites/matmul/shims/referee/Dracocephalum.Numerics.Benchmarking.Shims.MatmulReferee.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Dracocephalum.Numerics.Benchmarking.Tests/Dracocephalum.Numerics.Benchmarking.Tests.csproj" />
+  </Folder>
+  <Project Path="../../libraries/core/src/Dracocephalum.Numerics/Dracocephalum.Numerics.csproj" />
+</Solution>
