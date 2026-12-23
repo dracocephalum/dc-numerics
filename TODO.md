@@ -25,6 +25,14 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Decisions pending
 
+- [ ] **The registry keeps a hundred ci versions, for now.** Twenty is
+      what the pipeline came with, and while the library changes several
+      times a day twenty last a few days: a repository that builds
+      against a ci version of it could then no longer restore.
+      `KEEP_CI_VERSIONS` in `.github/workflows/ci.yml` was raised as a
+      stopgap; a private package's versions count against the account's
+      storage. Close by: back to twenty once the library changes less
+      often, or once it has a release for others to build against.
 - [ ] **Whether the `ci` package is to be seen.** `Dracocephalum.Numerics`
       is first published by the `ci` pipeline from a public repository,
       and so starts public on the host's registry; a `ci` package is
