@@ -22,6 +22,7 @@ root**.
 | Path | Purpose |
 |---|---|
 | `libraries/` | packages published for others to consume |
+| `tools/` | internal tooling, never shipped to production |
 | `agentics/` | the toolkit's `rules/`, `templates/` and `scripts/`; replaced whole by a sync, never edited in place |
 | `docs/rules/` | this repository's own rules, once it has any, with their index, `AGENTS.md` |
 | `.claude/skills/` | Claude Code shims; the toolkit's are replaced whole by a sync |

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dracocephalum.Numerics.MicroKernelGenerator/Dracocephalum.Numerics.MicroKernelGenerator.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Dracocephalum.Numerics.MicroKernelGenerator.Tests/Dracocephalum.Numerics.MicroKernelGenerator.Tests.csproj" />
+  </Folder>
+</Solution>
