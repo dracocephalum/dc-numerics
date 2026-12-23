@@ -4,6 +4,17 @@ Why the repository is shaped as it is, where a reader could not tell from
 the code. What a type does is in its own comment, and how a component is
 run in its `README.md`.
 
+## The parts
+
+The design of the library is in parts, by area, under
+[`docs/design`](docs/design). A decision there is a heading that states
+it, and what follows says why, what was measured and what was not taken.
+
+| Part | Holds |
+|---|---|
+| [`optimization.md`](docs/design/optimization.md) | The kernel, which works over many elements at once with the textbook's bits at its first level: the routines of the product of matrices, what each size is taken by, where it stands beside compilers and libraries, and the trade-offs taken |
+| [`fused-arithmetic.md`](docs/design/fused-arithmetic.md) | What the kernel does at the levels above its first: a product and its sum rounded once, the order of a sum at each level, and the ceiling each level puts on a sum's error |
+
 ## The repository is versioned as one, and a build says what kind it is
 
 [`Version.props`](Version.props) holds one number, and every package built

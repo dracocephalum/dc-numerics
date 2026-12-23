@@ -23,6 +23,7 @@ root**.
 |---|---|
 | `libraries/` | packages published for others to consume |
 | `tools/` | internal tooling, never shipped to production |
+| `docs/` | the design, `docs/design`, and what is planned, `docs/planned`, each in parts by area |
 | `agentics/` | the toolkit's `rules/`, `templates/` and `scripts/`; replaced whole by a sync, never edited in place |
 | `docs/rules/` | this repository's own rules, once it has any, with their index, `AGENTS.md` |
 | `.claude/skills/` | Claude Code shims; the toolkit's are replaced whole by a sync |
@@ -111,7 +112,8 @@ replace by excluding, amend by saying so in the document — *Precedence* in
 
 | When you are | Read |
 |---|---|
-| Changing how the repository is versioned, built or published, or asked why it is shaped as it is | [`DESIGN.md`](DESIGN.md) |
+| Changing how the repository is versioned, built or published, changing the kernel, or asked why either is shaped as it is | [`DESIGN.md`](DESIGN.md) — the page lists the parts of the design, and the part is what is read |
+| Asked what is planned for the library, or taking up something that is | [`PLANNED.md`](PLANNED.md) — the page lists the parts |
 
 ## Conventions
 

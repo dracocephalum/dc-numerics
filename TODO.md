@@ -9,11 +9,16 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Initialization
 
-- [ ] **The documents of the design are not here.** They are still in
-      the repository the kernels were written in, and comments in the
-      code name them under `docs/`. Close by: the change that brings
-      them, and the page `PACKAGE.md` beside the library's project file
-      before its first release.
+- [ ] **The documents of the design were brought as they stood, and read
+      so.** Their sections came word for word from the repository the
+      kernel was written in: they still say "the runtime" and "a
+      context" for the kernel's first caller, name that repository's
+      settings, and link to its documents where a section stayed there.
+      Three sections that speak of both stayed behind. Close by: a
+      reading of `docs/` that words each part for this library, takes
+      what is the kernel's out of the sections left behind, and writes
+      the page `PACKAGE.md` beside the library's project file before its
+      first release.
 - [ ] **The benchmarks set no runtime against the compilers.** The suite
       `matmul` times the kernel as a caller that holds a plan calls it.
       A contender that calls it through a runtime of a language, as
