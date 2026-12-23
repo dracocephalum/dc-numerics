@@ -9,14 +9,19 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Initialization
 
-- [ ] **The kernels are here, and not all that stands around them.** The
-      benchmarks and the documents of the design are still in the
-      repository the kernels were written in. Until they are brought,
-      comments in the code name documents under `docs/` that are not
-      here. Close by: the changes that bring the benchmarks and the
-      documents, and
-      the page `PACKAGE.md` beside the library's project file before its
-      first release.
+- [ ] **The documents of the design are not here.** They are still in
+      the repository the kernels were written in, and comments in the
+      code name them under `docs/`. Close by: the change that brings
+      them, and the page `PACKAGE.md` beside the library's project file
+      before its first release.
+- [ ] **The benchmarks set no runtime against the compilers.** The suite
+      `matmul` times the kernel as a caller that holds a plan calls it.
+      A contender that calls it through a runtime of a language, as
+      translated Fortran does, was in the suite where it was written and
+      is to be one again, as a shim of its own that restores that
+      runtime as a package and is in no solution a pipeline builds.
+      Close by: that shim and its contenders, once the runtime refers to
+      this library as a package.
 
 ## Decisions pending
 
