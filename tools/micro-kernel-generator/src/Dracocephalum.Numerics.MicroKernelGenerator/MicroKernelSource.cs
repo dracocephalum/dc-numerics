@@ -109,6 +109,7 @@ internal static class MicroKernelSource
         var vector = VectorSpelling.Of(shape.Vectors);
         var rows = shape.Rows;
         var columns = shape.Columns;
+        var isByValue = shape.Vectors == MicroKernelShape.VectorKind.Bits128;
         source.Line($"        /// <summary>Adds the products of one block to a tile of {Count(rows, "vector")} of rows by {Count(columns, "column")} at a time, in <c>{Escape(vector.Type)}</c>: <c>{shape.Name}</c>.</summary>");
         source.Line("        /// <param name=\"left\">The block of the first matrix, packed in panels as tall as the tile, a step of the shared dimension after another.</param>");
         source.Line($"        /// <param name=\"right\">The block of the second matrix, packed in a panel as wide as the tile, {Count(columns, "value")} a step.</param>");
@@ -145,10 +146,14 @@ internal static class MicroKernelSource
 
         for (var column = 0; column < columns; column++)
         {
-            source.Line($"                    var b{column} = {vector.Create}(b[{column}]);");
+            // In the narrowest vectors a value is multiplied by as it is: a
+            // processor that has an instruction for it spreads nothing.
+            source.Line(isByValue
+                ? $"                    var b{column} = b[{column}];"
+                : $"                    var b{column} = {vector.Create}(b[{column}]);");
             for (var vectorRow = 0; vectorRow < rows; vectorRow++)
             {
-                source.Line($"                    s{vectorRow}x{column} = TArithmetic.MultiplyAdd(a{vectorRow}, b{column}, s{vectorRow}x{column});");
+                source.Line($"                    s{vectorRow}x{column} = TArithmetic.{(isByValue ? "MultiplyAddByScalar" : "MultiplyAdd")}(a{vectorRow}, b{column}, s{vectorRow}x{column});");
             }
         }
 

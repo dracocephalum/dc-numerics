@@ -558,22 +558,22 @@ internal static unsafe partial class MatrixProduct
                     var a0 = Vector128.Load(a);
                     var a1 = Vector128.Load(a + (1 * lanes));
                     var a2 = Vector128.Load(a + (2 * lanes));
-                    var b0 = Vector128.Create(b[0]);
-                    s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
-                    s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
-                    s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
-                    var b1 = Vector128.Create(b[1]);
-                    s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
-                    s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
-                    s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
-                    var b2 = Vector128.Create(b[2]);
-                    s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
-                    s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
-                    s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
-                    var b3 = Vector128.Create(b[3]);
-                    s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
-                    s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
-                    s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                    var b0 = b[0];
+                    s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                    s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                    s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                    var b1 = b[1];
+                    s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                    s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                    s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                    var b2 = b[2];
+                    s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                    s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                    s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                    var b3 = b[3];
+                    s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                    s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                    s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
                 }
 
                 s0x0.Store(at);
@@ -617,14 +617,14 @@ internal static unsafe partial class MatrixProduct
                 for (var step = 0; step < depth; step++, a += tall, b += 4)
                 {
                     var a0 = Vector128.Load(a);
-                    var b0 = Vector128.Create(b[0]);
-                    s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
-                    var b1 = Vector128.Create(b[1]);
-                    s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
-                    var b2 = Vector128.Create(b[2]);
-                    s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
-                    var b3 = Vector128.Create(b[3]);
-                    s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                    var b0 = b[0];
+                    s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                    var b1 = b[1];
+                    s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                    var b2 = b[2];
+                    s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                    var b3 = b[3];
+                    s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
                 }
 
                 s0x0.Store(at);
@@ -661,10 +661,10 @@ internal static unsafe partial class MatrixProduct
                     var a0 = Vector128.Load(a);
                     var a1 = Vector128.Load(a + (1 * lanes));
                     var a2 = Vector128.Load(a + (2 * lanes));
-                    var b0 = Vector128.Create(b[0]);
-                    s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
-                    s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
-                    s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                    var b0 = b[0];
+                    s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                    s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                    s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
                 }
 
                 s0x0.Store(at);
@@ -696,8 +696,8 @@ internal static unsafe partial class MatrixProduct
                 for (var step = 0; step < depth; step++, a += tall, b += 1)
                 {
                     var a0 = Vector128.Load(a);
-                    var b0 = Vector128.Create(b[0]);
-                    s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                    var b0 = b[0];
+                    s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                 }
 
                 s0x0.Store(at);

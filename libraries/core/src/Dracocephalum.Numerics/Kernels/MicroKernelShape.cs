@@ -69,7 +69,9 @@ internal readonly record struct MicroKernelShape(MicroKernelShape.VectorKind Vec
     /// faster by a quarter, with blocks of 256 of the shared dimension.
     /// At 256 bits 3 by 4 fills the 16 registers a processor of that
     /// width has, and 2 by 6, 4 by 3 and 1 by 12 were each slower; at 128
-    /// bits it is kept unmeasured, for a processor of Arm64 to say.
+    /// bits it is kept, and on an Arm processor came within a tenth of a
+    /// library of linear algebra once its values were multiplied by where
+    /// they lie. A taller tile was not tried there.
     /// </remarks>
     internal static IReadOnlyList<MicroKernelShape> OrderedTiles { get; } =
     [

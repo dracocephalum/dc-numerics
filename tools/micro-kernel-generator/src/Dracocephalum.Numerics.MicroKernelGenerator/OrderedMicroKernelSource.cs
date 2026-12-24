@@ -410,14 +410,20 @@ internal static class OrderedMicroKernelSource
                 : $"{indent}    var a{vectorRow} = {vector.Load}({(vectorRow == 0 ? "a" : $"a + ({vectorRow} * lanes)")});");
         }
 
+        // In the narrowest vectors a value of the second matrix is multiplied
+        // by as it is, which a processor that has an instruction for it
+        // does without spreading it over a vector first; wider vectors
+        // are of processors that spread one for nothing.
+        var isByValue = shape.Vectors == MicroKernelShape.VectorKind.Bits128;
         for (var column = 0; column < shape.Columns; column++)
         {
-            line(isInPlace
-                ? $"{indent}    var b{column} = {vector.Create}(right{column}[step]);"
-                : $"{indent}    var b{column} = {vector.Create}(b[{column}]);");
+            var value = isInPlace ? $"right{column}[step]" : $"b[{column}]";
+            line(isByValue
+                ? $"{indent}    var b{column} = {value};"
+                : $"{indent}    var b{column} = {vector.Create}({value});");
             for (var vectorRow = 0; vectorRow < shape.Rows; vectorRow++)
             {
-                line($"{indent}    s{vectorRow}x{column} = TArithmetic.MultiplyAdd(a{vectorRow}, b{column}, s{vectorRow}x{column});");
+                line($"{indent}    s{vectorRow}x{column} = TArithmetic.{(isByValue ? "MultiplyAddByScalar" : "MultiplyAdd")}(a{vectorRow}, b{column}, s{vectorRow}x{column});");
             }
         }
 
