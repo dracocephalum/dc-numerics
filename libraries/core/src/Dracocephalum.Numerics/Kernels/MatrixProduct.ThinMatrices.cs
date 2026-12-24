@@ -400,9 +400,10 @@ internal static unsafe partial class MatrixProduct
         // that fill none, by eight columns. One vector by four columns
         // leaves half of what the processor could do idle. Where the
         // processor has no mask, the rows that fill no vector are taken
-        // one element at a time.
+        // one element at a time. The rows before <c>from</c> are another's,
+        // taken already: so many that they fill pairs of vectors.
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
-        private static void MultiplySmallWide<T, TArithmetic, TVector, TWidth>(T* left, long leftColumnStride, T* right, long rightColumnStride, T* product, long rows, long columns, long shared, long part)
+        private static void MultiplySmallWide<T, TArithmetic, TVector, TWidth>(T* left, long leftColumnStride, T* right, long rightColumnStride, T* product, long rows, long columns, long shared, long part, long from)
             where T : unmanaged, INumber<T>
             where TArithmetic : struct, IKernelArithmetic<T>
             where TVector : unmanaged
@@ -414,7 +415,7 @@ internal static unsafe partial class MatrixProduct
             var isMasked = whole < rows && TWidth.HasMasks;
             var mask = isMasked ? TWidth.CreateMask(rows - whole) : default;
             var vectored = isMasked ? rows : whole;
-            for (long column = 0; paired > 0 && column < columns; column += 4)
+            for (long column = 0; paired > from && column < columns; column += 4)
             {
                 var count = columns - column;
                 var b0 = right + (column * rightColumnStride);
@@ -422,7 +423,7 @@ internal static unsafe partial class MatrixProduct
                 var b2 = count > 2 ? b1 + rightColumnStride : b0;
                 var b3 = count > 3 ? b2 + rightColumnStride : b0;
                 var at = product + (column * rows);
-                for (long row = 0; row < paired; row += 2 * lanes)
+                for (var row = from; row < paired; row += 2 * lanes)
                 {
                     TVector total00 = default, total01 = default, total02 = default, total03 = default;
                     TVector total10 = default, total11 = default, total12 = default, total13 = default;
@@ -621,6 +622,126 @@ internal static unsafe partial class MatrixProduct
 
                     product[row + (column * rows)] = total;
                 }
+            }
+        }
+
+        // The rows of a small product that fill four vectors, four vectors
+        // at a time by four columns: sixteen sums under way, which share
+        // four values of the second matrix spread over a vector each.
+        // Where spreading a value costs what a product and its sum cost,
+        // eight sums to four values leave a third of the processor's work
+        // to the spreading, and sixteen a fifth. A part's sums go to the
+        // product as the part ends, the first's stored and each later
+        // one's added to what is there: thirty-two registers hold the
+        // sums, the rows and a value, and none is left for a total.
+        // Gives how many rows it took, which the loops of pairs then pass
+        // over; none where there is nothing to sum.
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        private static long MultiplySmallTall<T, TArithmetic, TVector, TWidth>(T* left, long leftColumnStride, T* right, long rightColumnStride, T* product, long rows, long columns, long shared, long part)
+            where T : unmanaged, INumber<T>
+            where TArithmetic : struct, IKernelArithmetic<T>
+            where TVector : unmanaged
+            where TWidth : struct, IKernelVector<TVector, T>
+        {
+            var lanes = TWidth.Count;
+            var tall = rows / (4 * lanes) * (4 * lanes);
+            if (tall == 0 || shared <= 0)
+            {
+                return 0;
+            }
+
+            for (long column = 0; column < columns; column += 4)
+            {
+                var count = columns - column;
+                var b0 = right + (column * rightColumnStride);
+                var b1 = count > 1 ? b0 + rightColumnStride : b0;
+                var b2 = count > 2 ? b1 + rightColumnStride : b0;
+                var b3 = count > 3 ? b2 + rightColumnStride : b0;
+                var at = product + (column * rows);
+                for (long row = 0; row < tall; row += 4 * lanes)
+                {
+                    for (long first = 0; first < shared; first += part)
+                    {
+                        var last = Math.Min(shared, first + part);
+                        TVector sum00 = default, sum10 = default, sum20 = default, sum30 = default;
+                        TVector sum01 = default, sum11 = default, sum21 = default, sum31 = default;
+                        TVector sum02 = default, sum12 = default, sum22 = default, sum32 = default;
+                        TVector sum03 = default, sum13 = default, sum23 = default, sum33 = default;
+                        var a = left + row + (first * leftColumnStride);
+                        for (var step = first; step < last; step++, a += leftColumnStride)
+                        {
+                            var rows0 = TWidth.Load(a);
+                            var rows1 = TWidth.Load(a + lanes);
+                            var rows2 = TWidth.Load(a + (2 * lanes));
+                            var rows3 = TWidth.Load(a + (3 * lanes));
+                            var of0 = TWidth.Create(b0[step]);
+                            sum00 = TWidth.MultiplyAdd<TArithmetic>(rows0, of0, sum00);
+                            sum10 = TWidth.MultiplyAdd<TArithmetic>(rows1, of0, sum10);
+                            sum20 = TWidth.MultiplyAdd<TArithmetic>(rows2, of0, sum20);
+                            sum30 = TWidth.MultiplyAdd<TArithmetic>(rows3, of0, sum30);
+                            var of1 = TWidth.Create(b1[step]);
+                            sum01 = TWidth.MultiplyAdd<TArithmetic>(rows0, of1, sum01);
+                            sum11 = TWidth.MultiplyAdd<TArithmetic>(rows1, of1, sum11);
+                            sum21 = TWidth.MultiplyAdd<TArithmetic>(rows2, of1, sum21);
+                            sum31 = TWidth.MultiplyAdd<TArithmetic>(rows3, of1, sum31);
+                            var of2 = TWidth.Create(b2[step]);
+                            sum02 = TWidth.MultiplyAdd<TArithmetic>(rows0, of2, sum02);
+                            sum12 = TWidth.MultiplyAdd<TArithmetic>(rows1, of2, sum12);
+                            sum22 = TWidth.MultiplyAdd<TArithmetic>(rows2, of2, sum22);
+                            sum32 = TWidth.MultiplyAdd<TArithmetic>(rows3, of2, sum32);
+                            var of3 = TWidth.Create(b3[step]);
+                            sum03 = TWidth.MultiplyAdd<TArithmetic>(rows0, of3, sum03);
+                            sum13 = TWidth.MultiplyAdd<TArithmetic>(rows1, of3, sum13);
+                            sum23 = TWidth.MultiplyAdd<TArithmetic>(rows2, of3, sum23);
+                            sum33 = TWidth.MultiplyAdd<TArithmetic>(rows3, of3, sum33);
+                        }
+
+                        var isFirst = first == 0;
+                        StoreTall<T, TVector, TWidth>(sum00, sum10, sum20, sum30, at + row, isFirst);
+                        if (count > 1)
+                        {
+                            StoreTall<T, TVector, TWidth>(sum01, sum11, sum21, sum31, at + rows + row, isFirst);
+                        }
+
+                        if (count > 2)
+                        {
+                            StoreTall<T, TVector, TWidth>(sum02, sum12, sum22, sum32, at + (2 * rows) + row, isFirst);
+                        }
+
+                        if (count > 3)
+                        {
+                            StoreTall<T, TVector, TWidth>(sum03, sum13, sum23, sum33, at + (3 * rows) + row, isFirst);
+                        }
+                    }
+                }
+            }
+
+            return tall;
+        }
+
+        // Puts four vectors of a part's sums where the product has them:
+        // the first part's as they are, a later one's added to what the
+        // parts before it left there.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void StoreTall<T, TVector, TWidth>(TVector sums0, TVector sums1, TVector sums2, TVector sums3, T* at, bool isFirst)
+            where T : unmanaged, INumber<T>
+            where TVector : unmanaged
+            where TWidth : struct, IKernelVector<TVector, T>
+        {
+            var lanes = TWidth.Count;
+            if (isFirst)
+            {
+                TWidth.Store(sums0, at);
+                TWidth.Store(sums1, at + lanes);
+                TWidth.Store(sums2, at + (2 * lanes));
+                TWidth.Store(sums3, at + (3 * lanes));
+            }
+            else
+            {
+                TWidth.Store(TWidth.Add(TWidth.Load(at), sums0), at);
+                TWidth.Store(TWidth.Add(TWidth.Load(at + lanes), sums1), at + lanes);
+                TWidth.Store(TWidth.Add(TWidth.Load(at + (2 * lanes)), sums2), at + (2 * lanes));
+                TWidth.Store(TWidth.Add(TWidth.Load(at + (3 * lanes)), sums3), at + (3 * lanes));
             }
         }
 

@@ -44,6 +44,15 @@ internal static class KernelVectors
     /// <summary>Gets a value indicating whether a routine has 32 registers of vectors to keep its sums in, where others have 16: a processor of the x64 architecture that has the instructions of AVX-512 for its narrower vectors too, and every one of Arm64.</summary>
     internal static bool HasThirtyTwoRegisters => Avx512F.VL.IsSupported || AdvSimd.Arm64.IsSupported;
 
+    /// <summary>
+    /// Gets a value indicating whether a small product takes its rows four
+    /// vectors at a time: where the vectors are narrow and the registers
+    /// many, and spreading a value over a vector costs what a product and
+    /// its sum cost, as on an Arm processor. Sixteen sums then share four
+    /// values spread, where eight shared them.
+    /// </summary>
+    internal static bool TakesFourVectorsOfRows => AdvSimd.Arm64.IsSupported;
+
     /// <summary>Gets a value indicating whether the kernel takes vectors at all, or works one element at a time.</summary>
     /// <typeparam name="T">The type of an element.</typeparam>
     /// <param name="maxBitWidth">The most bits a vector may have, as the kernel's options have it.</param>

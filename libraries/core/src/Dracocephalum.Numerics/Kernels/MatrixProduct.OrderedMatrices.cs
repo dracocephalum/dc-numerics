@@ -451,7 +451,7 @@ internal static unsafe partial class MatrixProduct
         internal static void MultiplyOrderedSmall<T, TArithmetic>(T* left, long leftColumnStride, T* right, long rightColumnStride, T* product, long rows, long columns, long shared, SummationOrder order, MicroKernelShape.VectorKind vectors)
             where T : unmanaged, INumber<T>
             where TArithmetic : struct, IKernelArithmetic<T> =>
-            MultiplyOrderedSmall<T, TArithmetic>(left, leftColumnStride, right, rightColumnStride, product, rows, columns, shared, order, vectors, KernelVectors.HasThirtyTwoRegisters);
+            MultiplyOrderedSmall<T, TArithmetic>(left, leftColumnStride, right, rightColumnStride, product, rows, columns, shared, order, vectors, KernelVectors.HasThirtyTwoRegisters, KernelVectors.TakesFourVectorsOfRows);
 
         /// <summary>Gives a very small product of two matrices in the order given, by plain loops, with the rows taken two vectors at a time or one as it is told.</summary>
         /// <typeparam name="T">The type of an element, one the platform's vectors take.</typeparam>
@@ -470,12 +470,33 @@ internal static unsafe partial class MatrixProduct
         [MethodImpl(MethodImplOptions.AggressiveOptimization)]
         internal static void MultiplyOrderedSmall<T, TArithmetic>(T* left, long leftColumnStride, T* right, long rightColumnStride, T* product, long rows, long columns, long shared, SummationOrder order, MicroKernelShape.VectorKind vectors, bool usePairsOfRows)
             where T : unmanaged, INumber<T>
+            where TArithmetic : struct, IKernelArithmetic<T> =>
+            MultiplyOrderedSmall<T, TArithmetic>(left, leftColumnStride, right, rightColumnStride, product, rows, columns, shared, order, vectors, usePairsOfRows, useFourVectorsOfRows: false);
+
+        /// <summary>Gives a very small product of two matrices in the order given, by plain loops, with the rows taken four vectors at a time, two or one as it is told.</summary>
+        /// <typeparam name="T">The type of an element, one the platform's vectors take.</typeparam>
+        /// <typeparam name="TArithmetic">The arithmetic each product and sum is taken in.</typeparam>
+        /// <param name="left">The first element of the first matrix, whose rows lie one after another.</param>
+        /// <param name="leftColumnStride">How many elements lie from one column of the first matrix to the next.</param>
+        /// <param name="right">The first element of the second matrix, whose rows lie one after another.</param>
+        /// <param name="rightColumnStride">How many elements lie from one column of the second matrix to the next.</param>
+        /// <param name="product">The first element of the product, whose elements lie one after another, column after column; it shares no storage with either matrix.</param>
+        /// <param name="rows">How many rows the first matrix and the product have.</param>
+        /// <param name="columns">How many columns the second matrix and the product have.</param>
+        /// <param name="shared">How many columns the first matrix has, and rows the second.</param>
+        /// <param name="order">An order that <see cref="IsOneBlock"/> holds of for this length.</param>
+        /// <param name="vectors">The widest vectors the plan takes; the tests take each, whatever the platform has.</param>
+        /// <param name="usePairsOfRows">Whether rows that fill more than one vector are taken two vectors at a time, which pays where the processor has registers for sixteen sums: <see cref="KernelVectors.HasThirtyTwoRegisters"/>. The tests take both, whatever the processor.</param>
+        /// <param name="useFourVectorsOfRows">Whether rows that fill four vectors are taken four at a time, before the pairs: <see cref="KernelVectors.TakesFourVectorsOfRows"/>. It is of use with pairs alone. The tests take both, whatever the processor.</param>
+        [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+        internal static void MultiplyOrderedSmall<T, TArithmetic>(T* left, long leftColumnStride, T* right, long rightColumnStride, T* product, long rows, long columns, long shared, SummationOrder order, MicroKernelShape.VectorKind vectors, bool usePairsOfRows, bool useFourVectorsOfRows)
+            where T : unmanaged, INumber<T>
             where TArithmetic : struct, IKernelArithmetic<T>
         {
             RequireBlocksInTurn(order, shared);
             if (!IsOneBlock(order, shared))
             {
-                MultiplySmallInBlocks<T, TArithmetic>(left, leftColumnStride, right, rightColumnStride, product, rows, columns, shared, order, vectors, usePairsOfRows);
+                MultiplySmallInBlocks<T, TArithmetic>(left, leftColumnStride, right, rightColumnStride, product, rows, columns, shared, order, vectors, usePairsOfRows, useFourVectorsOfRows);
                 return;
             }
 
@@ -517,12 +538,17 @@ internal static unsafe partial class MatrixProduct
             // four columns, or one by eight. With one vector of rows and
             // four columns or fewer there are no more than four to have.
             var isWide = usePairsOfRows && (rows > MicroKernelShape.GetLaneCount<T>(kind) || grouped > 4);
+
+            // And sixteen where it is told: the rows that fill four
+            // vectors, four at a time, before the pairs take the rest.
+            var isTall = isWide && useFourVectorsOfRows;
             switch (kind)
             {
                 case MicroKernelShape.VectorKind.Bits512:
                     if (isWide)
                     {
-                        MultiplySmallWide<T, TArithmetic, Vector512<T>, KernelVector512<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part);
+                        var taken = isTall ? MultiplySmallTall<T, TArithmetic, Vector512<T>, KernelVector512<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part) : 0;
+                        MultiplySmallWide<T, TArithmetic, Vector512<T>, KernelVector512<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part, taken);
                     }
                     else
                     {
@@ -538,7 +564,8 @@ internal static unsafe partial class MatrixProduct
                 case MicroKernelShape.VectorKind.Bits256:
                     if (isWide)
                     {
-                        MultiplySmallWide<T, TArithmetic, Vector256<T>, KernelVector256<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part);
+                        var taken = isTall ? MultiplySmallTall<T, TArithmetic, Vector256<T>, KernelVector256<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part) : 0;
+                        MultiplySmallWide<T, TArithmetic, Vector256<T>, KernelVector256<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part, taken);
                     }
                     else
                     {
@@ -554,7 +581,8 @@ internal static unsafe partial class MatrixProduct
                 default:
                     if (isWide)
                     {
-                        MultiplySmallWide<T, TArithmetic, Vector128<T>, KernelVector128<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part);
+                        var taken = isTall ? MultiplySmallTall<T, TArithmetic, Vector128<T>, KernelVector128<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part) : 0;
+                        MultiplySmallWide<T, TArithmetic, Vector128<T>, KernelVector128<T>>(left, leftColumnStride, right, rightColumnStride, product, rows, grouped, shared, part, taken);
                     }
                     else
                     {
@@ -577,7 +605,7 @@ internal static unsafe partial class MatrixProduct
         // where it has few rows and columns, having more to set up for
         // every block than the block has to do.
         [SkipLocalsInit]
-        private static void MultiplySmallInBlocks<T, TArithmetic>(T* left, long leftColumnStride, T* right, long rightColumnStride, T* product, long rows, long columns, long shared, SummationOrder order, MicroKernelShape.VectorKind vectors, bool usePairsOfRows)
+        private static void MultiplySmallInBlocks<T, TArithmetic>(T* left, long leftColumnStride, T* right, long rightColumnStride, T* product, long rows, long columns, long shared, SummationOrder order, MicroKernelShape.VectorKind vectors, bool usePairsOfRows, bool useFourVectorsOfRows)
             where T : unmanaged, INumber<T>
             where TArithmetic : struct, IKernelArithmetic<T>
         {
@@ -596,7 +624,7 @@ internal static unsafe partial class MatrixProduct
             for (long first = 0; first < shared; first += order.BlockDepth)
             {
                 var depth = Math.Min(order.BlockDepth, shared - first);
-                MultiplyOrderedSmall<T, TArithmetic>(left + (first * leftColumnStride), leftColumnStride, right + first, rightColumnStride, first == 0 ? product : ofBlock, rows, columns, depth, order, vectors, usePairsOfRows);
+                MultiplyOrderedSmall<T, TArithmetic>(left + (first * leftColumnStride), leftColumnStride, right + first, rightColumnStride, first == 0 ? product : ofBlock, rows, columns, depth, order, vectors, usePairsOfRows, useFourVectorsOfRows);
                 if (first == 0)
                 {
                     continue;
