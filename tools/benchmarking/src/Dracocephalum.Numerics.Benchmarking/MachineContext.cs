@@ -18,19 +18,55 @@ internal sealed record MachineContext(string Processor, string Architecture, int
     public static MachineContext Read() =>
         new(ReadProcessor(), RuntimeInformation.ProcessArchitecture.ToString(), Environment.ProcessorCount, RuntimeInformation.OSDescription.Trim());
 
+    /// <summary>Names a processor from the lines a Linux system lists its processors in.</summary>
+    /// <param name="lines">The lines of the list, as <c>/proc/cpuinfo</c> has them.</param>
+    /// <returns>The name the list gives; where it gives none, as on Arm, the maker's and the part's numbers, with the part's name where it is one known here; and <see langword="null"/> where it has neither.</returns>
+    internal static string? NameProcessor(IEnumerable<string> lines)
+    {
+        string? implementer = null;
+        string? part = null;
+        foreach (var line in lines)
+        {
+            if (line.IndexOf(':', StringComparison.Ordinal) is not (> 0 and var colon))
+            {
+                continue;
+            }
+
+            var key = line[..colon].Trim();
+            var value = line[(colon + 1)..].Trim();
+            if (key == "model name" && value.Length > 0)
+            {
+                return value;
+            }
+
+            // The first processor's: a machine of several kinds of core
+            // is told by its first here, and by no more.
+            if (key == "CPU implementer")
+            {
+                implementer ??= value;
+            }
+            else if (key == "CPU part")
+            {
+                part ??= value;
+            }
+        }
+
+        if (implementer is null || part is null)
+        {
+            return null;
+        }
+
+        var numbers = $"implementer {implementer}, part {part}";
+        return NamePart(implementer, part) is { } known ? $"{known} ({numbers})" : numbers;
+    }
+
     private static string ReadProcessor()
     {
         try
         {
-            if (OperatingSystem.IsLinux() && File.Exists("/proc/cpuinfo"))
+            if (OperatingSystem.IsLinux() && File.Exists("/proc/cpuinfo") && NameProcessor(File.ReadLines("/proc/cpuinfo")) is { } name)
             {
-                foreach (var line in File.ReadLines("/proc/cpuinfo"))
-                {
-                    if (line.StartsWith("model name", StringComparison.Ordinal) && line.IndexOf(':', StringComparison.Ordinal) is > 0 and var colon)
-                    {
-                        return line[(colon + 1)..].Trim();
-                    }
-                }
+                return name;
             }
         }
         catch (IOException)
@@ -42,4 +78,17 @@ internal sealed record MachineContext(string Processor, string Architecture, int
         // without a program run for it.
         return Environment.GetEnvironmentVariable("PROCESSOR_IDENTIFIER") ?? "unknown";
     }
+
+    // The few parts met on the machines the benchmarks run on. A part not
+    // here is given by its numbers, which say as much to whoever looks
+    // them up, and a wrong name would say more than is known.
+    private static string? NamePart(string implementer, string part) =>
+        (implementer.ToUpperInvariant(), part.ToUpperInvariant()) switch
+        {
+            ("0X41", "0XD0C") => "Arm Neoverse-N1",
+            ("0X41", "0XD40") => "Arm Neoverse-V1",
+            ("0X41", "0XD49") => "Arm Neoverse-N2",
+            ("0X41", "0XD4F") => "Arm Neoverse-V2",
+            _ => null,
+        };
 }
