@@ -19,6 +19,14 @@ undecided adds it here rather than mentioning it once in a conversation.
       what is the kernel's out of the sections left behind, and writes
       the page `PACKAGE.md` beside the library's project file before its
       first release.
+- [ ] **A run on an Arm processor does not say which.** The driver reads
+      a processor's name from the system's list of them, which names
+      none there, and a run says `unknown`. Close by: the name taken
+      from what that list does give, the maker's and the part's numbers.
+- [ ] **The benchmarks on the host's runners are Linux alone, with one
+      library.** Close by: the Windows runners, and a second library
+      of linear algebra as an input that is off unless asked for, on
+      the processors it is made for.
 - [ ] **The benchmarks set no runtime against the compilers.** The suite
       `matmul` times the kernel as a caller that holds a plan calls it.
       A contender that calls it through a runtime of a language, as

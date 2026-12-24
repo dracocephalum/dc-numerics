@@ -11,9 +11,6 @@
 name: Benchmark
 
 on:
-  # TEMPORARY, for the trial of this workflow before it is merged.
-  push:
-    branches: [benchmark-workflow]
   workflow_dispatch:
     inputs:
       preset:
