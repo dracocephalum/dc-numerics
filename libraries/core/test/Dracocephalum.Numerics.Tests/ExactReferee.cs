@@ -14,8 +14,8 @@ namespace Dracocephalum.Numerics.Tests;
 /// holds it with no rounding at all. The power the whole numbers are
 /// counted in is the least the values given have, and not the least a
 /// double can have: the sums are the same and far shorter, which is
-/// most of what a test that asks the referee waits for. Values of single precision are doubles exactly. The values given
-/// are finite.
+/// most of what a test that asks the referee waits for. Values of
+/// single precision are doubles exactly. The values given are finite.
 /// </remarks>
 internal static class ExactReferee
 {
