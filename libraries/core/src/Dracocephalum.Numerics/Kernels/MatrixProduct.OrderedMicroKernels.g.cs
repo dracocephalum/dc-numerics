@@ -686,7 +686,498 @@ internal static unsafe partial class MatrixProduct
                 var a = left;
                 var b = right;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector512<T>.Zero;
+                        var s1x0 = Vector512<T>.Zero;
+                        var s0x1 = Vector512<T>.Zero;
+                        var s1x1 = Vector512<T>.Zero;
+                        var s0x2 = Vector512<T>.Zero;
+                        var s1x2 = Vector512<T>.Zero;
+                        var s0x3 = Vector512<T>.Zero;
+                        var s1x3 = Vector512<T>.Zero;
+                        var s0x4 = Vector512<T>.Zero;
+                        var s1x4 = Vector512<T>.Zero;
+                        var s0x5 = Vector512<T>.Zero;
+                        var s1x5 = Vector512<T>.Zero;
+                        var s0x6 = Vector512<T>.Zero;
+                        var s1x6 = Vector512<T>.Zero;
+                        var s0x7 = Vector512<T>.Zero;
+                        var s1x7 = Vector512<T>.Zero;
+                        var s0x8 = Vector512<T>.Zero;
+                        var s1x8 = Vector512<T>.Zero;
+                        var s0x9 = Vector512<T>.Zero;
+                        var s1x9 = Vector512<T>.Zero;
+                        var s0x10 = Vector512<T>.Zero;
+                        var s1x10 = Vector512<T>.Zero;
+                        var s0x11 = Vector512<T>.Zero;
+                        var s1x11 = Vector512<T>.Zero;
+                        var s0x12 = Vector512<T>.Zero;
+                        var s1x12 = Vector512<T>.Zero;
+                        var s0x13 = Vector512<T>.Zero;
+                        var s1x13 = Vector512<T>.Zero;
+                        {
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            var b4 = Vector512.Create(b[4]);
+                            s0x4 = TArithmetic.MultiplyAdd(a0, b4, s0x4);
+                            s1x4 = TArithmetic.MultiplyAdd(a1, b4, s1x4);
+                            var b5 = Vector512.Create(b[5]);
+                            s0x5 = TArithmetic.MultiplyAdd(a0, b5, s0x5);
+                            s1x5 = TArithmetic.MultiplyAdd(a1, b5, s1x5);
+                            var b6 = Vector512.Create(b[6]);
+                            s0x6 = TArithmetic.MultiplyAdd(a0, b6, s0x6);
+                            s1x6 = TArithmetic.MultiplyAdd(a1, b6, s1x6);
+                            var b7 = Vector512.Create(b[7]);
+                            s0x7 = TArithmetic.MultiplyAdd(a0, b7, s0x7);
+                            s1x7 = TArithmetic.MultiplyAdd(a1, b7, s1x7);
+                            var b8 = Vector512.Create(b[8]);
+                            s0x8 = TArithmetic.MultiplyAdd(a0, b8, s0x8);
+                            s1x8 = TArithmetic.MultiplyAdd(a1, b8, s1x8);
+                            var b9 = Vector512.Create(b[9]);
+                            s0x9 = TArithmetic.MultiplyAdd(a0, b9, s0x9);
+                            s1x9 = TArithmetic.MultiplyAdd(a1, b9, s1x9);
+                            var b10 = Vector512.Create(b[10]);
+                            s0x10 = TArithmetic.MultiplyAdd(a0, b10, s0x10);
+                            s1x10 = TArithmetic.MultiplyAdd(a1, b10, s1x10);
+                            var b11 = Vector512.Create(b[11]);
+                            s0x11 = TArithmetic.MultiplyAdd(a0, b11, s0x11);
+                            s1x11 = TArithmetic.MultiplyAdd(a1, b11, s1x11);
+                            var b12 = Vector512.Create(b[12]);
+                            s0x12 = TArithmetic.MultiplyAdd(a0, b12, s0x12);
+                            s1x12 = TArithmetic.MultiplyAdd(a1, b12, s1x12);
+                            var b13 = Vector512.Create(b[13]);
+                            s0x13 = TArithmetic.MultiplyAdd(a0, b13, s0x13);
+                            s1x13 = TArithmetic.MultiplyAdd(a1, b13, s1x13);
+                        }
+
+                        a += leftStepStride;
+                        b += 14;
+                        {
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            var b4 = Vector512.Create(b[4]);
+                            s0x4 = TArithmetic.MultiplyAdd(a0, b4, s0x4);
+                            s1x4 = TArithmetic.MultiplyAdd(a1, b4, s1x4);
+                            var b5 = Vector512.Create(b[5]);
+                            s0x5 = TArithmetic.MultiplyAdd(a0, b5, s0x5);
+                            s1x5 = TArithmetic.MultiplyAdd(a1, b5, s1x5);
+                            var b6 = Vector512.Create(b[6]);
+                            s0x6 = TArithmetic.MultiplyAdd(a0, b6, s0x6);
+                            s1x6 = TArithmetic.MultiplyAdd(a1, b6, s1x6);
+                            var b7 = Vector512.Create(b[7]);
+                            s0x7 = TArithmetic.MultiplyAdd(a0, b7, s0x7);
+                            s1x7 = TArithmetic.MultiplyAdd(a1, b7, s1x7);
+                            var b8 = Vector512.Create(b[8]);
+                            s0x8 = TArithmetic.MultiplyAdd(a0, b8, s0x8);
+                            s1x8 = TArithmetic.MultiplyAdd(a1, b8, s1x8);
+                            var b9 = Vector512.Create(b[9]);
+                            s0x9 = TArithmetic.MultiplyAdd(a0, b9, s0x9);
+                            s1x9 = TArithmetic.MultiplyAdd(a1, b9, s1x9);
+                            var b10 = Vector512.Create(b[10]);
+                            s0x10 = TArithmetic.MultiplyAdd(a0, b10, s0x10);
+                            s1x10 = TArithmetic.MultiplyAdd(a1, b10, s1x10);
+                            var b11 = Vector512.Create(b[11]);
+                            s0x11 = TArithmetic.MultiplyAdd(a0, b11, s0x11);
+                            s1x11 = TArithmetic.MultiplyAdd(a1, b11, s1x11);
+                            var b12 = Vector512.Create(b[12]);
+                            s0x12 = TArithmetic.MultiplyAdd(a0, b12, s0x12);
+                            s1x12 = TArithmetic.MultiplyAdd(a1, b12, s1x12);
+                            var b13 = Vector512.Create(b[13]);
+                            s0x13 = TArithmetic.MultiplyAdd(a0, b13, s0x13);
+                            s1x13 = TArithmetic.MultiplyAdd(a1, b13, s1x13);
+                        }
+
+                        a += leftStepStride;
+                        b += 14;
+                        {
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            var b4 = Vector512.Create(b[4]);
+                            s0x4 = TArithmetic.MultiplyAdd(a0, b4, s0x4);
+                            s1x4 = TArithmetic.MultiplyAdd(a1, b4, s1x4);
+                            var b5 = Vector512.Create(b[5]);
+                            s0x5 = TArithmetic.MultiplyAdd(a0, b5, s0x5);
+                            s1x5 = TArithmetic.MultiplyAdd(a1, b5, s1x5);
+                            var b6 = Vector512.Create(b[6]);
+                            s0x6 = TArithmetic.MultiplyAdd(a0, b6, s0x6);
+                            s1x6 = TArithmetic.MultiplyAdd(a1, b6, s1x6);
+                            var b7 = Vector512.Create(b[7]);
+                            s0x7 = TArithmetic.MultiplyAdd(a0, b7, s0x7);
+                            s1x7 = TArithmetic.MultiplyAdd(a1, b7, s1x7);
+                            var b8 = Vector512.Create(b[8]);
+                            s0x8 = TArithmetic.MultiplyAdd(a0, b8, s0x8);
+                            s1x8 = TArithmetic.MultiplyAdd(a1, b8, s1x8);
+                            var b9 = Vector512.Create(b[9]);
+                            s0x9 = TArithmetic.MultiplyAdd(a0, b9, s0x9);
+                            s1x9 = TArithmetic.MultiplyAdd(a1, b9, s1x9);
+                            var b10 = Vector512.Create(b[10]);
+                            s0x10 = TArithmetic.MultiplyAdd(a0, b10, s0x10);
+                            s1x10 = TArithmetic.MultiplyAdd(a1, b10, s1x10);
+                            var b11 = Vector512.Create(b[11]);
+                            s0x11 = TArithmetic.MultiplyAdd(a0, b11, s0x11);
+                            s1x11 = TArithmetic.MultiplyAdd(a1, b11, s1x11);
+                            var b12 = Vector512.Create(b[12]);
+                            s0x12 = TArithmetic.MultiplyAdd(a0, b12, s0x12);
+                            s1x12 = TArithmetic.MultiplyAdd(a1, b12, s1x12);
+                            var b13 = Vector512.Create(b[13]);
+                            s0x13 = TArithmetic.MultiplyAdd(a0, b13, s0x13);
+                            s1x13 = TArithmetic.MultiplyAdd(a1, b13, s1x13);
+                        }
+
+                        a += leftStepStride;
+                        b += 14;
+                        {
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            var b4 = Vector512.Create(b[4]);
+                            s0x4 = TArithmetic.MultiplyAdd(a0, b4, s0x4);
+                            s1x4 = TArithmetic.MultiplyAdd(a1, b4, s1x4);
+                            var b5 = Vector512.Create(b[5]);
+                            s0x5 = TArithmetic.MultiplyAdd(a0, b5, s0x5);
+                            s1x5 = TArithmetic.MultiplyAdd(a1, b5, s1x5);
+                            var b6 = Vector512.Create(b[6]);
+                            s0x6 = TArithmetic.MultiplyAdd(a0, b6, s0x6);
+                            s1x6 = TArithmetic.MultiplyAdd(a1, b6, s1x6);
+                            var b7 = Vector512.Create(b[7]);
+                            s0x7 = TArithmetic.MultiplyAdd(a0, b7, s0x7);
+                            s1x7 = TArithmetic.MultiplyAdd(a1, b7, s1x7);
+                            var b8 = Vector512.Create(b[8]);
+                            s0x8 = TArithmetic.MultiplyAdd(a0, b8, s0x8);
+                            s1x8 = TArithmetic.MultiplyAdd(a1, b8, s1x8);
+                            var b9 = Vector512.Create(b[9]);
+                            s0x9 = TArithmetic.MultiplyAdd(a0, b9, s0x9);
+                            s1x9 = TArithmetic.MultiplyAdd(a1, b9, s1x9);
+                            var b10 = Vector512.Create(b[10]);
+                            s0x10 = TArithmetic.MultiplyAdd(a0, b10, s0x10);
+                            s1x10 = TArithmetic.MultiplyAdd(a1, b10, s1x10);
+                            var b11 = Vector512.Create(b[11]);
+                            s0x11 = TArithmetic.MultiplyAdd(a0, b11, s0x11);
+                            s1x11 = TArithmetic.MultiplyAdd(a1, b11, s1x11);
+                            var b12 = Vector512.Create(b[12]);
+                            s0x12 = TArithmetic.MultiplyAdd(a0, b12, s0x12);
+                            s1x12 = TArithmetic.MultiplyAdd(a1, b12, s1x12);
+                            var b13 = Vector512.Create(b[13]);
+                            s0x13 = TArithmetic.MultiplyAdd(a0, b13, s0x13);
+                            s1x13 = TArithmetic.MultiplyAdd(a1, b13, s1x13);
+                        }
+
+                        a += leftStepStride;
+                        b += 14;
+                        {
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            var b4 = Vector512.Create(b[4]);
+                            s0x4 = TArithmetic.MultiplyAdd(a0, b4, s0x4);
+                            s1x4 = TArithmetic.MultiplyAdd(a1, b4, s1x4);
+                            var b5 = Vector512.Create(b[5]);
+                            s0x5 = TArithmetic.MultiplyAdd(a0, b5, s0x5);
+                            s1x5 = TArithmetic.MultiplyAdd(a1, b5, s1x5);
+                            var b6 = Vector512.Create(b[6]);
+                            s0x6 = TArithmetic.MultiplyAdd(a0, b6, s0x6);
+                            s1x6 = TArithmetic.MultiplyAdd(a1, b6, s1x6);
+                            var b7 = Vector512.Create(b[7]);
+                            s0x7 = TArithmetic.MultiplyAdd(a0, b7, s0x7);
+                            s1x7 = TArithmetic.MultiplyAdd(a1, b7, s1x7);
+                            var b8 = Vector512.Create(b[8]);
+                            s0x8 = TArithmetic.MultiplyAdd(a0, b8, s0x8);
+                            s1x8 = TArithmetic.MultiplyAdd(a1, b8, s1x8);
+                            var b9 = Vector512.Create(b[9]);
+                            s0x9 = TArithmetic.MultiplyAdd(a0, b9, s0x9);
+                            s1x9 = TArithmetic.MultiplyAdd(a1, b9, s1x9);
+                            var b10 = Vector512.Create(b[10]);
+                            s0x10 = TArithmetic.MultiplyAdd(a0, b10, s0x10);
+                            s1x10 = TArithmetic.MultiplyAdd(a1, b10, s1x10);
+                            var b11 = Vector512.Create(b[11]);
+                            s0x11 = TArithmetic.MultiplyAdd(a0, b11, s0x11);
+                            s1x11 = TArithmetic.MultiplyAdd(a1, b11, s1x11);
+                            var b12 = Vector512.Create(b[12]);
+                            s0x12 = TArithmetic.MultiplyAdd(a0, b12, s0x12);
+                            s1x12 = TArithmetic.MultiplyAdd(a1, b12, s1x12);
+                            var b13 = Vector512.Create(b[13]);
+                            s0x13 = TArithmetic.MultiplyAdd(a0, b13, s0x13);
+                            s1x13 = TArithmetic.MultiplyAdd(a1, b13, s1x13);
+                        }
+
+                        a += leftStepStride;
+                        b += 14;
+                        {
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            var b4 = Vector512.Create(b[4]);
+                            s0x4 = TArithmetic.MultiplyAdd(a0, b4, s0x4);
+                            s1x4 = TArithmetic.MultiplyAdd(a1, b4, s1x4);
+                            var b5 = Vector512.Create(b[5]);
+                            s0x5 = TArithmetic.MultiplyAdd(a0, b5, s0x5);
+                            s1x5 = TArithmetic.MultiplyAdd(a1, b5, s1x5);
+                            var b6 = Vector512.Create(b[6]);
+                            s0x6 = TArithmetic.MultiplyAdd(a0, b6, s0x6);
+                            s1x6 = TArithmetic.MultiplyAdd(a1, b6, s1x6);
+                            var b7 = Vector512.Create(b[7]);
+                            s0x7 = TArithmetic.MultiplyAdd(a0, b7, s0x7);
+                            s1x7 = TArithmetic.MultiplyAdd(a1, b7, s1x7);
+                            var b8 = Vector512.Create(b[8]);
+                            s0x8 = TArithmetic.MultiplyAdd(a0, b8, s0x8);
+                            s1x8 = TArithmetic.MultiplyAdd(a1, b8, s1x8);
+                            var b9 = Vector512.Create(b[9]);
+                            s0x9 = TArithmetic.MultiplyAdd(a0, b9, s0x9);
+                            s1x9 = TArithmetic.MultiplyAdd(a1, b9, s1x9);
+                            var b10 = Vector512.Create(b[10]);
+                            s0x10 = TArithmetic.MultiplyAdd(a0, b10, s0x10);
+                            s1x10 = TArithmetic.MultiplyAdd(a1, b10, s1x10);
+                            var b11 = Vector512.Create(b[11]);
+                            s0x11 = TArithmetic.MultiplyAdd(a0, b11, s0x11);
+                            s1x11 = TArithmetic.MultiplyAdd(a1, b11, s1x11);
+                            var b12 = Vector512.Create(b[12]);
+                            s0x12 = TArithmetic.MultiplyAdd(a0, b12, s0x12);
+                            s1x12 = TArithmetic.MultiplyAdd(a1, b12, s1x12);
+                            var b13 = Vector512.Create(b[13]);
+                            s0x13 = TArithmetic.MultiplyAdd(a0, b13, s0x13);
+                            s1x13 = TArithmetic.MultiplyAdd(a1, b13, s1x13);
+                        }
+
+                        a += leftStepStride;
+                        b += 14;
+                        {
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            var b4 = Vector512.Create(b[4]);
+                            s0x4 = TArithmetic.MultiplyAdd(a0, b4, s0x4);
+                            s1x4 = TArithmetic.MultiplyAdd(a1, b4, s1x4);
+                            var b5 = Vector512.Create(b[5]);
+                            s0x5 = TArithmetic.MultiplyAdd(a0, b5, s0x5);
+                            s1x5 = TArithmetic.MultiplyAdd(a1, b5, s1x5);
+                            var b6 = Vector512.Create(b[6]);
+                            s0x6 = TArithmetic.MultiplyAdd(a0, b6, s0x6);
+                            s1x6 = TArithmetic.MultiplyAdd(a1, b6, s1x6);
+                            var b7 = Vector512.Create(b[7]);
+                            s0x7 = TArithmetic.MultiplyAdd(a0, b7, s0x7);
+                            s1x7 = TArithmetic.MultiplyAdd(a1, b7, s1x7);
+                            var b8 = Vector512.Create(b[8]);
+                            s0x8 = TArithmetic.MultiplyAdd(a0, b8, s0x8);
+                            s1x8 = TArithmetic.MultiplyAdd(a1, b8, s1x8);
+                            var b9 = Vector512.Create(b[9]);
+                            s0x9 = TArithmetic.MultiplyAdd(a0, b9, s0x9);
+                            s1x9 = TArithmetic.MultiplyAdd(a1, b9, s1x9);
+                            var b10 = Vector512.Create(b[10]);
+                            s0x10 = TArithmetic.MultiplyAdd(a0, b10, s0x10);
+                            s1x10 = TArithmetic.MultiplyAdd(a1, b10, s1x10);
+                            var b11 = Vector512.Create(b[11]);
+                            s0x11 = TArithmetic.MultiplyAdd(a0, b11, s0x11);
+                            s1x11 = TArithmetic.MultiplyAdd(a1, b11, s1x11);
+                            var b12 = Vector512.Create(b[12]);
+                            s0x12 = TArithmetic.MultiplyAdd(a0, b12, s0x12);
+                            s1x12 = TArithmetic.MultiplyAdd(a1, b12, s1x12);
+                            var b13 = Vector512.Create(b[13]);
+                            s0x13 = TArithmetic.MultiplyAdd(a0, b13, s0x13);
+                            s1x13 = TArithmetic.MultiplyAdd(a1, b13, s1x13);
+                        }
+
+                        a += leftStepStride;
+                        b += 14;
+                        {
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            var b4 = Vector512.Create(b[4]);
+                            s0x4 = TArithmetic.MultiplyAdd(a0, b4, s0x4);
+                            s1x4 = TArithmetic.MultiplyAdd(a1, b4, s1x4);
+                            var b5 = Vector512.Create(b[5]);
+                            s0x5 = TArithmetic.MultiplyAdd(a0, b5, s0x5);
+                            s1x5 = TArithmetic.MultiplyAdd(a1, b5, s1x5);
+                            var b6 = Vector512.Create(b[6]);
+                            s0x6 = TArithmetic.MultiplyAdd(a0, b6, s0x6);
+                            s1x6 = TArithmetic.MultiplyAdd(a1, b6, s1x6);
+                            var b7 = Vector512.Create(b[7]);
+                            s0x7 = TArithmetic.MultiplyAdd(a0, b7, s0x7);
+                            s1x7 = TArithmetic.MultiplyAdd(a1, b7, s1x7);
+                            var b8 = Vector512.Create(b[8]);
+                            s0x8 = TArithmetic.MultiplyAdd(a0, b8, s0x8);
+                            s1x8 = TArithmetic.MultiplyAdd(a1, b8, s1x8);
+                            var b9 = Vector512.Create(b[9]);
+                            s0x9 = TArithmetic.MultiplyAdd(a0, b9, s0x9);
+                            s1x9 = TArithmetic.MultiplyAdd(a1, b9, s1x9);
+                            var b10 = Vector512.Create(b[10]);
+                            s0x10 = TArithmetic.MultiplyAdd(a0, b10, s0x10);
+                            s1x10 = TArithmetic.MultiplyAdd(a1, b10, s1x10);
+                            var b11 = Vector512.Create(b[11]);
+                            s0x11 = TArithmetic.MultiplyAdd(a0, b11, s0x11);
+                            s1x11 = TArithmetic.MultiplyAdd(a1, b11, s1x11);
+                            var b12 = Vector512.Create(b[12]);
+                            s0x12 = TArithmetic.MultiplyAdd(a0, b12, s0x12);
+                            s1x12 = TArithmetic.MultiplyAdd(a1, b12, s1x12);
+                            var b13 = Vector512.Create(b[13]);
+                            s0x13 = TArithmetic.MultiplyAdd(a0, b13, s0x13);
+                            s1x13 = TArithmetic.MultiplyAdd(a1, b13, s1x13);
+                        }
+
+                        a += leftStepStride;
+                        b += 14;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                            s0x1 = Vector512.LoadUnsafe(ref *(held + (2 * lanes))) + s0x1;
+                            s1x1 = Vector512.LoadUnsafe(ref *(held + (3 * lanes))) + s1x1;
+                            s0x2 = Vector512.LoadUnsafe(ref *(held + (4 * lanes))) + s0x2;
+                            s1x2 = Vector512.LoadUnsafe(ref *(held + (5 * lanes))) + s1x2;
+                            s0x3 = Vector512.LoadUnsafe(ref *(held + (6 * lanes))) + s0x3;
+                            s1x3 = Vector512.LoadUnsafe(ref *(held + (7 * lanes))) + s1x3;
+                            s0x4 = Vector512.LoadUnsafe(ref *(held + (8 * lanes))) + s0x4;
+                            s1x4 = Vector512.LoadUnsafe(ref *(held + (9 * lanes))) + s1x4;
+                            s0x5 = Vector512.LoadUnsafe(ref *(held + (10 * lanes))) + s0x5;
+                            s1x5 = Vector512.LoadUnsafe(ref *(held + (11 * lanes))) + s1x5;
+                            s0x6 = Vector512.LoadUnsafe(ref *(held + (12 * lanes))) + s0x6;
+                            s1x6 = Vector512.LoadUnsafe(ref *(held + (13 * lanes))) + s1x6;
+                            s0x7 = Vector512.LoadUnsafe(ref *(held + (14 * lanes))) + s0x7;
+                            s1x7 = Vector512.LoadUnsafe(ref *(held + (15 * lanes))) + s1x7;
+                            s0x8 = Vector512.LoadUnsafe(ref *(held + (16 * lanes))) + s0x8;
+                            s1x8 = Vector512.LoadUnsafe(ref *(held + (17 * lanes))) + s1x8;
+                            s0x9 = Vector512.LoadUnsafe(ref *(held + (18 * lanes))) + s0x9;
+                            s1x9 = Vector512.LoadUnsafe(ref *(held + (19 * lanes))) + s1x9;
+                            s0x10 = Vector512.LoadUnsafe(ref *(held + (20 * lanes))) + s0x10;
+                            s1x10 = Vector512.LoadUnsafe(ref *(held + (21 * lanes))) + s1x10;
+                            s0x11 = Vector512.LoadUnsafe(ref *(held + (22 * lanes))) + s0x11;
+                            s1x11 = Vector512.LoadUnsafe(ref *(held + (23 * lanes))) + s1x11;
+                            s0x12 = Vector512.LoadUnsafe(ref *(held + (24 * lanes))) + s0x12;
+                            s1x12 = Vector512.LoadUnsafe(ref *(held + (25 * lanes))) + s1x12;
+                            s0x13 = Vector512.LoadUnsafe(ref *(held + (26 * lanes))) + s0x13;
+                            s1x13 = Vector512.LoadUnsafe(ref *(held + (27 * lanes))) + s1x13;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s1x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (4 * lanes)));
+                        s1x2.StoreUnsafe(ref *(held + (5 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (6 * lanes)));
+                        s1x3.StoreUnsafe(ref *(held + (7 * lanes)));
+                        s0x4.StoreUnsafe(ref *(held + (8 * lanes)));
+                        s1x4.StoreUnsafe(ref *(held + (9 * lanes)));
+                        s0x5.StoreUnsafe(ref *(held + (10 * lanes)));
+                        s1x5.StoreUnsafe(ref *(held + (11 * lanes)));
+                        s0x6.StoreUnsafe(ref *(held + (12 * lanes)));
+                        s1x6.StoreUnsafe(ref *(held + (13 * lanes)));
+                        s0x7.StoreUnsafe(ref *(held + (14 * lanes)));
+                        s1x7.StoreUnsafe(ref *(held + (15 * lanes)));
+                        s0x8.StoreUnsafe(ref *(held + (16 * lanes)));
+                        s1x8.StoreUnsafe(ref *(held + (17 * lanes)));
+                        s0x9.StoreUnsafe(ref *(held + (18 * lanes)));
+                        s1x9.StoreUnsafe(ref *(held + (19 * lanes)));
+                        s0x10.StoreUnsafe(ref *(held + (20 * lanes)));
+                        s1x10.StoreUnsafe(ref *(held + (21 * lanes)));
+                        s0x11.StoreUnsafe(ref *(held + (22 * lanes)));
+                        s1x11.StoreUnsafe(ref *(held + (23 * lanes)));
+                        s0x12.StoreUnsafe(ref *(held + (24 * lanes)));
+                        s1x12.StoreUnsafe(ref *(held + (25 * lanes)));
+                        s0x13.StoreUnsafe(ref *(held + (26 * lanes)));
+                        s1x13.StoreUnsafe(ref *(held + (27 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector512<T>.Zero;
@@ -1174,7 +1665,250 @@ internal static unsafe partial class MatrixProduct
                 var a = left;
                 var b = right;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector256<T>.Zero;
+                        var s1x0 = Vector256<T>.Zero;
+                        var s2x0 = Vector256<T>.Zero;
+                        var s0x1 = Vector256<T>.Zero;
+                        var s1x1 = Vector256<T>.Zero;
+                        var s2x1 = Vector256<T>.Zero;
+                        var s0x2 = Vector256<T>.Zero;
+                        var s1x2 = Vector256<T>.Zero;
+                        var s2x2 = Vector256<T>.Zero;
+                        var s0x3 = Vector256<T>.Zero;
+                        var s1x3 = Vector256<T>.Zero;
+                        var s2x3 = Vector256<T>.Zero;
+                        {
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = Vector256.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                            var b1 = Vector256.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
+                            var b2 = Vector256.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
+                            var b3 = Vector256.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = Vector256.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                            var b1 = Vector256.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
+                            var b2 = Vector256.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
+                            var b3 = Vector256.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = Vector256.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                            var b1 = Vector256.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
+                            var b2 = Vector256.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
+                            var b3 = Vector256.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = Vector256.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                            var b1 = Vector256.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
+                            var b2 = Vector256.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
+                            var b3 = Vector256.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = Vector256.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                            var b1 = Vector256.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
+                            var b2 = Vector256.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
+                            var b3 = Vector256.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = Vector256.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                            var b1 = Vector256.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
+                            var b2 = Vector256.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
+                            var b3 = Vector256.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = Vector256.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                            var b1 = Vector256.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
+                            var b2 = Vector256.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
+                            var b3 = Vector256.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = Vector256.Create(b[0]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAdd(a2, b0, s2x0);
+                            var b1 = Vector256.Create(b[1]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAdd(a2, b1, s2x1);
+                            var b2 = Vector256.Create(b[2]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAdd(a2, b2, s2x2);
+                            var b3 = Vector256.Create(b[3]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAdd(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                            s2x0 = Vector256.LoadUnsafe(ref *(held + (2 * lanes))) + s2x0;
+                            s0x1 = Vector256.LoadUnsafe(ref *(held + (3 * lanes))) + s0x1;
+                            s1x1 = Vector256.LoadUnsafe(ref *(held + (4 * lanes))) + s1x1;
+                            s2x1 = Vector256.LoadUnsafe(ref *(held + (5 * lanes))) + s2x1;
+                            s0x2 = Vector256.LoadUnsafe(ref *(held + (6 * lanes))) + s0x2;
+                            s1x2 = Vector256.LoadUnsafe(ref *(held + (7 * lanes))) + s1x2;
+                            s2x2 = Vector256.LoadUnsafe(ref *(held + (8 * lanes))) + s2x2;
+                            s0x3 = Vector256.LoadUnsafe(ref *(held + (9 * lanes))) + s0x3;
+                            s1x3 = Vector256.LoadUnsafe(ref *(held + (10 * lanes))) + s1x3;
+                            s2x3 = Vector256.LoadUnsafe(ref *(held + (11 * lanes))) + s2x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s2x0.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                        s1x1.StoreUnsafe(ref *(held + (4 * lanes)));
+                        s2x1.StoreUnsafe(ref *(held + (5 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (6 * lanes)));
+                        s1x2.StoreUnsafe(ref *(held + (7 * lanes)));
+                        s2x2.StoreUnsafe(ref *(held + (8 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (9 * lanes)));
+                        s1x3.StoreUnsafe(ref *(held + (10 * lanes)));
+                        s2x3.StoreUnsafe(ref *(held + (11 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector256<T>.Zero;
@@ -1541,7 +2275,250 @@ internal static unsafe partial class MatrixProduct
                 var a = left;
                 var b = right;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector128<T>.Zero;
+                        var s1x0 = Vector128<T>.Zero;
+                        var s2x0 = Vector128<T>.Zero;
+                        var s0x1 = Vector128<T>.Zero;
+                        var s1x1 = Vector128<T>.Zero;
+                        var s2x1 = Vector128<T>.Zero;
+                        var s0x2 = Vector128<T>.Zero;
+                        var s1x2 = Vector128<T>.Zero;
+                        var s2x2 = Vector128<T>.Zero;
+                        var s0x3 = Vector128<T>.Zero;
+                        var s1x3 = Vector128<T>.Zero;
+                        var s2x3 = Vector128<T>.Zero;
+                        {
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = b[0];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                            var b1 = b[1];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                            var b2 = b[2];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                            var b3 = b[3];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = b[0];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                            var b1 = b[1];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                            var b2 = b[2];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                            var b3 = b[3];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = b[0];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                            var b1 = b[1];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                            var b2 = b[2];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                            var b3 = b[3];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = b[0];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                            var b1 = b[1];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                            var b2 = b[2];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                            var b3 = b[3];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = b[0];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                            var b1 = b[1];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                            var b2 = b[2];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                            var b3 = b[3];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = b[0];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                            var b1 = b[1];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                            var b2 = b[2];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                            var b3 = b[3];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = b[0];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                            var b1 = b[1];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                            var b2 = b[2];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                            var b3 = b[3];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+                        {
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
+                            var b0 = b[0];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            s2x0 = TArithmetic.MultiplyAddByScalar(a2, b0, s2x0);
+                            var b1 = b[1];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            s2x1 = TArithmetic.MultiplyAddByScalar(a2, b1, s2x1);
+                            var b2 = b[2];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            s2x2 = TArithmetic.MultiplyAddByScalar(a2, b2, s2x2);
+                            var b3 = b[3];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                            s2x3 = TArithmetic.MultiplyAddByScalar(a2, b3, s2x3);
+                        }
+
+                        a += leftStepStride;
+                        b += 4;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                            s2x0 = Vector128.LoadUnsafe(ref *(held + (2 * lanes))) + s2x0;
+                            s0x1 = Vector128.LoadUnsafe(ref *(held + (3 * lanes))) + s0x1;
+                            s1x1 = Vector128.LoadUnsafe(ref *(held + (4 * lanes))) + s1x1;
+                            s2x1 = Vector128.LoadUnsafe(ref *(held + (5 * lanes))) + s2x1;
+                            s0x2 = Vector128.LoadUnsafe(ref *(held + (6 * lanes))) + s0x2;
+                            s1x2 = Vector128.LoadUnsafe(ref *(held + (7 * lanes))) + s1x2;
+                            s2x2 = Vector128.LoadUnsafe(ref *(held + (8 * lanes))) + s2x2;
+                            s0x3 = Vector128.LoadUnsafe(ref *(held + (9 * lanes))) + s0x3;
+                            s1x3 = Vector128.LoadUnsafe(ref *(held + (10 * lanes))) + s1x3;
+                            s2x3 = Vector128.LoadUnsafe(ref *(held + (11 * lanes))) + s2x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s2x0.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                        s1x1.StoreUnsafe(ref *(held + (4 * lanes)));
+                        s2x1.StoreUnsafe(ref *(held + (5 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (6 * lanes)));
+                        s1x2.StoreUnsafe(ref *(held + (7 * lanes)));
+                        s2x2.StoreUnsafe(ref *(held + (8 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (9 * lanes)));
+                        s1x3.StoreUnsafe(ref *(held + (10 * lanes)));
+                        s2x3.StoreUnsafe(ref *(held + (11 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector128<T>.Zero;
@@ -1863,7 +2840,198 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector512<T>.Zero;
+                        var s1x0 = Vector512<T>.Zero;
+                        var s0x1 = Vector512<T>.Zero;
+                        var s1x1 = Vector512<T>.Zero;
+                        var s0x2 = Vector512<T>.Zero;
+                        var s1x2 = Vector512<T>.Zero;
+                        var s0x3 = Vector512<T>.Zero;
+                        var s1x3 = Vector512<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                            s0x1 = Vector512.LoadUnsafe(ref *(held + (2 * lanes))) + s0x1;
+                            s1x1 = Vector512.LoadUnsafe(ref *(held + (3 * lanes))) + s1x1;
+                            s0x2 = Vector512.LoadUnsafe(ref *(held + (4 * lanes))) + s0x2;
+                            s1x2 = Vector512.LoadUnsafe(ref *(held + (5 * lanes))) + s1x2;
+                            s0x3 = Vector512.LoadUnsafe(ref *(held + (6 * lanes))) + s0x3;
+                            s1x3 = Vector512.LoadUnsafe(ref *(held + (7 * lanes))) + s1x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s1x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (4 * lanes)));
+                        s1x2.StoreUnsafe(ref *(held + (5 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (6 * lanes)));
+                        s1x3.StoreUnsafe(ref *(held + (7 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector512<T>.Zero;
@@ -2103,7 +3271,146 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector512<T>.Zero;
+                        var s0x1 = Vector512<T>.Zero;
+                        var s0x2 = Vector512<T>.Zero;
+                        var s0x3 = Vector512<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s0x1 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                            s0x2 = Vector512.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                            s0x3 = Vector512.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector512<T>.Zero;
@@ -2280,7 +3587,108 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector512<T>.Zero;
+                        var s1x0 = Vector512<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector512<T>.Zero;
@@ -2427,7 +3835,89 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector512<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector512<T>.Zero;
@@ -2618,7 +4108,146 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector512<T>.Zero;
+                        var s0x1 = Vector512<T>.Zero;
+                        var s0x2 = Vector512<T>.Zero;
+                        var s0x3 = Vector512<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector512.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector512.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector512.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s0x1 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                            s0x2 = Vector512.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                            s0x3 = Vector512.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector512<T>.Zero;
@@ -2785,7 +4414,89 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector512<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = KernelVector512<T>.LoadFirst(a, mask);
+                            var b0 = Vector512.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector512<T>.Zero;
@@ -3025,7 +4736,198 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector256<T>.Zero;
+                        var s1x0 = Vector256<T>.Zero;
+                        var s0x1 = Vector256<T>.Zero;
+                        var s1x1 = Vector256<T>.Zero;
+                        var s0x2 = Vector256<T>.Zero;
+                        var s1x2 = Vector256<T>.Zero;
+                        var s0x3 = Vector256<T>.Zero;
+                        var s1x3 = Vector256<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAdd(a1, b1, s1x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAdd(a1, b2, s1x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAdd(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                            s0x1 = Vector256.LoadUnsafe(ref *(held + (2 * lanes))) + s0x1;
+                            s1x1 = Vector256.LoadUnsafe(ref *(held + (3 * lanes))) + s1x1;
+                            s0x2 = Vector256.LoadUnsafe(ref *(held + (4 * lanes))) + s0x2;
+                            s1x2 = Vector256.LoadUnsafe(ref *(held + (5 * lanes))) + s1x2;
+                            s0x3 = Vector256.LoadUnsafe(ref *(held + (6 * lanes))) + s0x3;
+                            s1x3 = Vector256.LoadUnsafe(ref *(held + (7 * lanes))) + s1x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s1x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (4 * lanes)));
+                        s1x2.StoreUnsafe(ref *(held + (5 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (6 * lanes)));
+                        s1x3.StoreUnsafe(ref *(held + (7 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector256<T>.Zero;
@@ -3265,7 +5167,146 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector256<T>.Zero;
+                        var s0x1 = Vector256<T>.Zero;
+                        var s0x2 = Vector256<T>.Zero;
+                        var s0x3 = Vector256<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s0x1 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                            s0x2 = Vector256.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                            s0x3 = Vector256.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector256<T>.Zero;
@@ -3442,7 +5483,108 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector256<T>.Zero;
+                        var s1x0 = Vector256<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector256<T>.Zero;
@@ -3589,7 +5731,89 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector256<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector256<T>.Zero;
@@ -3780,7 +6004,146 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector256<T>.Zero;
+                        var s0x1 = Vector256<T>.Zero;
+                        var s0x2 = Vector256<T>.Zero;
+                        var s0x3 = Vector256<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                            var b1 = Vector256.Create(right1[step]);
+                            s0x1 = TArithmetic.MultiplyAdd(a0, b1, s0x1);
+                            var b2 = Vector256.Create(right2[step]);
+                            s0x2 = TArithmetic.MultiplyAdd(a0, b2, s0x2);
+                            var b3 = Vector256.Create(right3[step]);
+                            s0x3 = TArithmetic.MultiplyAdd(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s0x1 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                            s0x2 = Vector256.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                            s0x3 = Vector256.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector256<T>.Zero;
@@ -3947,7 +6310,89 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector256<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = KernelVector256<T>.LoadFirst(a, mask);
+                            var b0 = Vector256.Create(right0[step]);
+                            s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector256<T>.Zero;
@@ -4187,7 +6632,198 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector128<T>.Zero;
+                        var s1x0 = Vector128<T>.Zero;
+                        var s0x1 = Vector128<T>.Zero;
+                        var s1x1 = Vector128<T>.Zero;
+                        var s0x2 = Vector128<T>.Zero;
+                        var s1x2 = Vector128<T>.Zero;
+                        var s0x3 = Vector128<T>.Zero;
+                        var s1x3 = Vector128<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            s1x1 = TArithmetic.MultiplyAddByScalar(a1, b1, s1x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            s1x2 = TArithmetic.MultiplyAddByScalar(a1, b2, s1x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                            s1x3 = TArithmetic.MultiplyAddByScalar(a1, b3, s1x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                            s0x1 = Vector128.LoadUnsafe(ref *(held + (2 * lanes))) + s0x1;
+                            s1x1 = Vector128.LoadUnsafe(ref *(held + (3 * lanes))) + s1x1;
+                            s0x2 = Vector128.LoadUnsafe(ref *(held + (4 * lanes))) + s0x2;
+                            s1x2 = Vector128.LoadUnsafe(ref *(held + (5 * lanes))) + s1x2;
+                            s0x3 = Vector128.LoadUnsafe(ref *(held + (6 * lanes))) + s0x3;
+                            s1x3 = Vector128.LoadUnsafe(ref *(held + (7 * lanes))) + s1x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s1x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (4 * lanes)));
+                        s1x2.StoreUnsafe(ref *(held + (5 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (6 * lanes)));
+                        s1x3.StoreUnsafe(ref *(held + (7 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector128<T>.Zero;
@@ -4427,7 +7063,146 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector128<T>.Zero;
+                        var s0x1 = Vector128<T>.Zero;
+                        var s0x2 = Vector128<T>.Zero;
+                        var s0x3 = Vector128<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s0x1 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                            s0x2 = Vector128.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                            s0x3 = Vector128.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector128<T>.Zero;
@@ -4604,7 +7379,108 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector128<T>.Zero;
+                        var s1x0 = Vector128<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector128<T>.Zero;
@@ -4751,7 +7627,89 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector128<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector128<T>.Zero;
@@ -4942,7 +7900,146 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector128<T>.Zero;
+                        var s0x1 = Vector128<T>.Zero;
+                        var s0x2 = Vector128<T>.Zero;
+                        var s0x3 = Vector128<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                            var b1 = right1[step];
+                            s0x1 = TArithmetic.MultiplyAddByScalar(a0, b1, s0x1);
+                            var b2 = right2[step];
+                            s0x2 = TArithmetic.MultiplyAddByScalar(a0, b2, s0x2);
+                            var b3 = right3[step];
+                            s0x3 = TArithmetic.MultiplyAddByScalar(a0, b3, s0x3);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                            s0x1 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                            s0x2 = Vector128.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                            s0x3 = Vector128.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                        s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                        s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector128<T>.Zero;
@@ -5109,7 +8206,89 @@ internal static unsafe partial class MatrixProduct
                 var at = product + row;
                 var a = left;
                 var count = 0;
-                for (var first = 0; first < depth; first += part)
+                var first = 0;
+                if (part == 8)
+                {
+                    for (; first <= depth - 8; first += 8)
+                    {
+                        var s0x0 = Vector128<T>.Zero;
+                        {
+                            var step = first + 0;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 1;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 2;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 3;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 4;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 5;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 6;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+                        {
+                            var step = first + 7;
+                            var a0 = KernelVector128<T>.LoadFirst(a, mask);
+                            var b0 = right0[step];
+                            s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
+                        }
+
+                        a += leftStepStride;
+
+                        var held = scratch;
+                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
+                        {
+                            s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        }
+
+                        s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                        count++;
+                    }
+                }
+
+                for (; first < depth; first += part)
                 {
                     var last = Math.Min(depth, first + part);
                     var s0x0 = Vector128<T>.Zero;
