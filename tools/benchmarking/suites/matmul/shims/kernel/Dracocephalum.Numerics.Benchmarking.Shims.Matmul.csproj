@@ -15,6 +15,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- What every shim of the suite written in C# shares. -->
+    <Compile Include="../shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The driver's tests hold this shim to what the Fortran shim gives of
          the same case. -->
     <InternalsVisibleTo Include="Dracocephalum.Numerics.Benchmarking.Tests" />
