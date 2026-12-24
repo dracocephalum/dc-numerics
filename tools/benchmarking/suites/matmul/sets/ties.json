@@ -1,0 +1,14 @@
+{
+  // How near at the worst: data made so that a sum loses to rounding
+  // all it can, each row trying a way of its own to meet an order of
+  // adding. Each contender's result is set against the referee's, once.
+  "measure": "nearness",
+  "generator": "lehmer",
+  "kind": "ties",
+  "types": [ "double", "single" ],
+  "seed": 1,
+  "cases": [
+    [ 320, 4, 8 ], [ 320, 4, 19 ], [ 320, 4, 28 ], [ 320, 4, 64 ], [ 320, 4, 135 ], [ 320, 4, 300 ], [ 320, 4, 1000 ], [ 320, 4, 2000 ], [ 320, 4, 5000 ],
+    [ 320, 1, 300 ], [ 320, 40, 300 ]
+  ]
+}

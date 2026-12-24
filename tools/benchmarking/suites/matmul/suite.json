@@ -228,8 +228,9 @@
     // What a runtime that calls the kernel adds to it, where a machine
     // can read that runtime's package.
     "runtime": { "sets": [ "quick" ], "contenders": [ "kernel-basic", "fortrania-basic", "kernel-higher", "fortrania-higher" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
-    // How near each comes to the sums correctly rounded.
-    "accuracy": { "sets": [ "accuracy" ] },
+    // How near each comes to the sums correctly rounded: on data as it
+    // comes, and on data made to lose all a sum can.
+    "accuracy": { "sets": [ "accuracy", "ties" ] },
     "full": { "sets": [ "quick", "ladder", "families" ], "rounds": 9, "minimumRounds": 5, "minimumMilliseconds": 50, "settleWithin": 0.02 }
   }
 }

@@ -237,6 +237,12 @@ read.
   rounding may cost each element, and each contender's farthest value
   is given in so many: the scale a ceiling is counted in, for those
   that promise none as well. Built.
+- **Data made to lose all a sum can**, the kind `ties`, which a shim
+  makes from the sizes alone: one product of one and products of half
+  a unit of it after, a way of meeting an order of adding to each
+  row. It reaches the ceilings of `Basic` and `Medium`. Built; data
+  that follows a sum which folds part sums, for `High` and `Higher`,
+  is not.
 - **Still to build**: data that cancels to a condition number asked
   for, which only the driver can make and so is handed to the shims;
   cases whose truth is known by how they were built, so that a fault
