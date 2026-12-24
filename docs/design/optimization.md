@@ -264,6 +264,16 @@ one, further down.
   1.06 at 64 a side, where a library of linear algebra took 0.77.
   `KernelVectors.TakesFourVectorsOfRows` says where; the order of no
   sum changes, and the tests take the loops so in every width.
+- **And there a value is multiplied by where it lies, not spread first.**
+  An Arm processor has an instruction that multiplies a vector by one
+  value in a register and adds, and one that multiplies so; the tall
+  loops take them, `MultiplyAddByScalar`, and the spreading is gone
+  from them altogether. The result is the same operation's, to the
+  bit. With it `Medium` took 0.69 of the reference compiler's time at
+  64 a side, from 1.06, and 0.30 at 24, from 0.45: under the library
+  of linear algebra's from 8 a side to 96, where it had stood at
+  nearly twice it. `Basic` gained a fifth from 20 a side to 128. On
+  another processor the same call spreads the value as before.
 
 ## A thin product has loops of its own
 

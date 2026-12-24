@@ -61,6 +61,12 @@ internal readonly unsafe struct KernelVector128<T> : IKernelVector<Vector128<T>,
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector128<T> MultiplyAddByScalar<TArithmetic>(Vector128<T> left, T right, Vector128<T> addend)
+        where TArithmetic : struct, IKernelArithmetic<T> =>
+        TArithmetic.MultiplyAddByScalar(left, right, addend);
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector128<T> CreateMask(long count) =>
         Vector128.LessThan(Vector128<T>.Indices, Vector128.Create(T.CreateTruncating(count)));
 

@@ -67,6 +67,15 @@ internal unsafe interface IKernelVector<TVector, T>
     static abstract TVector MultiplyAdd<TArithmetic>(TVector left, TVector right, TVector addend)
         where TArithmetic : struct, IKernelArithmetic<T>;
 
+    /// <summary>Gives the sum of the addend and the product of a vector and one value, element by element, in an arithmetic: the value as it is, where the processor multiplies by one without its being spread over a vector first.</summary>
+    /// <typeparam name="TArithmetic">The arithmetic each product and sum is taken in.</typeparam>
+    /// <param name="left">The first factors.</param>
+    /// <param name="right">The value each is multiplied by.</param>
+    /// <param name="addend">What the products are added to.</param>
+    /// <returns>The sums, each rounded as the arithmetic rounds it.</returns>
+    static abstract TVector MultiplyAddByScalar<TArithmetic>(TVector left, T right, TVector addend)
+        where TArithmetic : struct, IKernelArithmetic<T>;
+
     /// <summary>Makes the mask of a vector's first elements; only where <see cref="HasMasks"/>.</summary>
     /// <param name="count">How many, fewer than a vector holds.</param>
     /// <returns>The mask, which <see cref="LoadFirst"/> and <see cref="StoreFirst"/> take.</returns>

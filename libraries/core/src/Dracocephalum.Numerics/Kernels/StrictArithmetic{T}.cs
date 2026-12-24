@@ -6,6 +6,7 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 
 namespace Dracocephalum.Numerics.Kernels;
 
@@ -34,6 +35,25 @@ internal readonly struct StrictArithmetic<T> : IKernelArithmetic<T>
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Vector128<T> MultiplyAdd(Vector128<T> left, Vector128<T> right, Vector128<T> addend) => addend + (left * right);
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector128<T> MultiplyAddByScalar(Vector128<T> left, T right, Vector128<T> addend)
+    {
+        // The product by the value where it lies, on an Arm processor,
+        // and then the sum: two roundings, as with the value spread.
+        if (AdvSimd.Arm64.IsSupported && typeof(T) == typeof(double))
+        {
+            return (addend.As<T, double>() + AdvSimd.Arm64.MultiplyByScalar(left.As<T, double>(), Vector64.CreateScalarUnsafe(Unsafe.BitCast<T, double>(right)))).As<double, T>();
+        }
+
+        if (AdvSimd.IsSupported && typeof(T) == typeof(float))
+        {
+            return (addend.As<T, float>() + AdvSimd.MultiplyByScalar(left.As<T, float>(), Vector64.CreateScalarUnsafe(Unsafe.BitCast<T, float>(right)))).As<float, T>();
+        }
+
+        return MultiplyAdd(left, Vector128.Create(right), addend);
+    }
 
     /// <inheritdoc/>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

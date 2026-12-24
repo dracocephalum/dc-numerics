@@ -38,6 +38,17 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Decisions pending
 
+- [ ] **Fifty-five of the library's tests fail on an Arm processor, and
+      no pipeline runs them there.** They are two tests of values that
+      are no number, infinite or zero, in every routine: the routine's
+      result is held to the scalar backend's bytes, which differ there.
+      Why is not looked into yet; the likeliest is the sign and the
+      rest of a value that is no number, which a processor is free to
+      choose where an operation meets two of them. Every other test
+      passes there, the 41,458. Close by: saying what the promise of the same
+      bits is for a value that is no number, in `DESIGN.md`, the two
+      tests held to that, and the tests run on an Arm runner by a
+      pipeline.
 - [ ] **The registry keeps a hundred ci versions, for now.** Twenty is
       what the pipeline came with, and while the library changes several
       times a day twenty last a few days: a repository that builds

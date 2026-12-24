@@ -47,6 +47,13 @@ internal interface IKernelArithmetic<T>
     /// <returns>The sums, each rounded as the arithmetic rounds it.</returns>
     static abstract Vector128<T> MultiplyAdd(Vector128<T> left, Vector128<T> right, Vector128<T> addend);
 
+    /// <summary>Gives the sum of the addend and the product of a vector and one value, element by element: what <see cref="MultiplyAdd(Vector128{T}, Vector128{T}, Vector128{T})"/> gives of the value spread over a vector, by the instruction that takes the value as it is where a processor has one.</summary>
+    /// <param name="left">The vector to multiply.</param>
+    /// <param name="right">The value each of its elements is multiplied by.</param>
+    /// <param name="addend">What each product is added to.</param>
+    /// <returns>The sums.</returns>
+    static abstract Vector128<T> MultiplyAddByScalar(Vector128<T> left, T right, Vector128<T> addend);
+
     /// <summary>Gives the sum of the addend and the product of the other two, element by element.</summary>
     /// <param name="left">The first factors.</param>
     /// <param name="right">The second factors.</param>
