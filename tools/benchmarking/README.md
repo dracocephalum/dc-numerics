@@ -169,6 +169,23 @@ the suite's file gives each contender. A runtime that calls the kernel
 for a language of its own is to be a contender beside it, which shows
 what such a caller adds: [`TODO.md`](../../TODO.md).
 
+## On the host's runners
+
+The workflow `Benchmark`, started by hand and by nothing else, runs a
+preset on each of the host's runners it lists, each another processor:
+
+    gh workflow run Benchmark -f preset=libraries
+    gh workflow run Benchmark -f preset=quick -f sets=ladder -f contenders=openblas,kernel-medium,kernel-higher
+
+A runner has the reference compiler, and the workflow installs the
+library it links by name; a contender that wants what a runner has not
+is left out there, as on any machine. Each runner's report is in its
+job's summary and its file an artifact of the run, which records the
+processor and the system and nothing else of the machine. A shared
+machine's times say little alone: read each contender against the
+reference of the same run, and against how far the reference stands
+from itself.
+
 ## Reading a run
 
     case                    gfortran, ns        gfortran-O0
