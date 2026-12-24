@@ -2,10 +2,17 @@
 
 What chooses how a routine of the kernel is worked out on a machine, and
 the plans it works to. One of the parts of what is planned, which
-[`PLANNED.md`](https://github.com/fortrania/dc-fortrania/blob/main/PLANNED.md) lists, beside
+[`PLANNED.md`](../../PLANNED.md) lists, beside
 [`optimization.md`](optimization.md), which has what was measured. What
 is built of it is in
 [`docs/design/optimization.md`](../design/optimization.md).
+
+The kernel was written beside its first caller, the runtime of
+[Fortrania](https://github.com/fortrania/dc-fortrania), a translator of
+Fortran, and what follows was planned there. Where it says a context,
+a translation or a translated program, that caller is meant; a setting
+named for Fortrania is that caller's own, which the kernel does not
+read.
 
 ## What a plan is made from
 
@@ -100,7 +107,8 @@ is built of it is in
   how a processor reads ahead. None changes a choice.
 - **The sizes come from what the machine reports, and a name only
   where that is not enough**: the first of these four that has them.
-  - **A setting**, of the process and later of `fortrania.json`, which
+  - **A setting**, the caller's to read and to hand the kernel, of the
+    process and later of a file of the caller's own, which
     a tool that times the machine once may write, so that nothing is
     timed as a program runs. It is also how what no processor reports
     is found for a machine nobody has met: how many sums must be under
@@ -237,11 +245,11 @@ is built of it is in
   caches by are choices of a plan**, kept though none gained anything on
   the one processor measured: narrower cores, and many threads sharing
   memory, are where they are expected to pay.
-- **The kernel leans on nothing else of the runtime**: its routines
-  take spans, pointers and a plan, and know nothing of an array of the
-  language or of a context, which the runtime's routines for `MATMUL`
-  hand over. It is to be of use outside a translation some day:
-  [`ROADMAP.md`](https://github.com/fortrania/dc-fortrania/blob/main/ROADMAP.md), *Beside the stages*.
+- **The kernel leans on nothing of a caller**: its routines take
+  pointers and a plan, and know nothing of an array of a language or of
+  a context, which its first caller's routines for `MATMUL` hand over.
+  That is what let it become this library, and is to let it be of use
+  outside a translation.
 - **Strict arithmetic keeps its bits under all of it**: packing moves
   values, blocks and threads divide the product by its elements, and
   its micro-kernel adds each block's products to the element's sum so

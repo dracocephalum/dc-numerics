@@ -2,7 +2,8 @@
 
 A base library of numerics for .NET: kernels for work over many elements
 at once, with a chosen arithmetic accuracy and results that are the same
-bits on every machine.
+bits on every machine. Its main purpose, for now, is to serve Fortrania,
+a translator of Fortran whose runtime is its first caller: `README.md`.
 
 Toolchain: .NET. Namespace prefix: `Dracocephalum.Numerics`.
 

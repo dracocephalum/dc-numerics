@@ -8,6 +8,15 @@ A base library of numerics for .NET: kernels for work over many elements
 at once, with a chosen arithmetic accuracy and results that are the same
 bits on every machine.
 
+**Its main purpose, for now, is to serve
+[Fortrania](https://github.com/fortrania/dc-fortrania)**, a translator of
+Fortran to C#, whose runtime calls it for the language's product of
+matrices and is its first caller. It was written there and has a
+repository of its own because nothing in it is Fortran's: it knows
+nothing of who calls it, and is meant to serve other callers in time.
+Until then, what it gains and in what order follows what Fortrania
+needs.
+
 ## What is in here
 
 Each category folder holds independent components, one solution each. The

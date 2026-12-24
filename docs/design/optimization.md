@@ -9,13 +9,15 @@ order of a sum is its own is in
 
 ## The kernel's routines give the textbook's bits at their first level, as fast as that allows
 
-The kernel is a library of its own, `Dracocephalum.Numerics`, in a
-[repository of its own](https://github.com/dracocephalum/dc-numerics), which the
-runtime refers to as a package: the routines
-that work over many elements at once, entered by its class `Kernel`,
-which a context of the runtime holds and generated code reaches through
-`Fortran`, the runtime's core. Its routines of the product of matrices
-are `MatrixProduct`. Not a kernel of SPICE's, which is a file of data.
+The kernel is this library, `Dracocephalum.Numerics`: the routines that
+work over many elements at once, entered by its class `Kernel`, which a
+caller makes of its options and keeps. Its routines of the product of
+matrices are `MatrixProduct`. Its first caller is the runtime of
+[Fortrania](https://github.com/fortrania/dc-fortrania), a translator of
+Fortran, which holds a kernel in each of its contexts and takes the
+language's `MATMUL` by it. The kernel was written there, and where a
+figure below is given as through a context, it was taken through one
+of those.
 At their first level, `Basic`, its routines take strict
 arithmetic: every operation rounded where the program writes it, and
 every sum taken from nothing in the definition's order. The levels
@@ -55,12 +57,14 @@ result at once; a product and a sum are two instructions, never one.
   are for.
 - **The vectors are the platform's own types**, which the platform's
   compiler turns into the processor's instructions: of the widest the
-  processor has, 512, 256 or 128 bits, or of fewer where a host says so,
+  processor has, 512, 256 or 128 bits, or of fewer where a caller says
+  so, `KernelOptions.MaxVectorBitWidth`. What was measured of the
+  widths is in the first caller's design, with its settings for them:
   [*The kernel takes vectors of 512 bits where the processor has
   them*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#the-kernel-takes-vectors-of-512-bits-where-the-processor-has-them).
   A narrower or a wider vector changes the speed and not a bit.
-- **No vectors at all gives the same bits**: a context or a process held
-  to none by that setting has the dispatch take `Scalar`, and so has
+- **No vectors at all gives the same bits**: a kernel held to none by
+  that option has the dispatch take `Scalar`, and so has
   the platform's `DOTNET_EnableHWIntrinsic=0` for a whole process. That
   is how a result is diagnosed: a difference that stays is not the
   kernel's. The kernel's tests pass so too.
@@ -78,7 +82,9 @@ result at once; a product and a sum are two instructions, never one.
 `MatrixProduct.Simd.MultiplyPacked`, taken where a product is large enough
 to pay for packing: from 192 by 192 by 192 products in vectors of 512
 bits, and from 352 by 352 by 352 in narrower ones. Its loops are BLIS's,
-around micro-kernels the runtime's generator writes:
+around micro-kernels a tool of this repository writes,
+[`tools/micro-kernel-generator`](../../tools/micro-kernel-generator/README.md);
+what is planned of them is in
 [`docs/planned/planner.md`](../planned/planner.md).
 
 - **The loops.** The product's columns 4,096 at a time, the shared
@@ -88,8 +94,10 @@ around micro-kernels the runtime's generator writes:
   another; each block of the first into panels as tall as a tile, each
   step its rows one after another; and the micro-kernel is then run over
   each tile of the product. The panels are in the workspace the caller
-  brings, [*The kernel's workspace is the caller's, and a context takes
-  it from its
+  brings: a plan says how many bytes, `MatrixProductPlan.WorkspaceBytes`,
+  and the kernel takes no memory of its own. Where the first caller
+  gets them is [*The kernel's workspace is the caller's, and a context
+  takes it from its
   heap*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#the-kernels-workspace-is-the-callers-and-a-context-takes-it-from-its-heap).
 - **A micro-kernel calls nothing.** The platform's compiler gives a
   routine that calls nothing every register the processor has; in one
@@ -99,7 +107,7 @@ around micro-kernels the runtime's generator writes:
   nothing: in its machine code the 4 by 6 tile of 512 bits takes its 24
   fused operations in registers up to the 32nd, and the 3 by 4 tile of
   256 bits its 12, and neither loop touches the stack.
-- **Their shapes are the runtime's list, `MicroKernelShape.Tiles`**: 4
+- **Their shapes are the kernel's list, `MicroKernelShape.Tiles`**: 4
   vectors of rows by 6 columns in vectors of 512 bits, 24 sums, which came
   nearest the processor's peak; 3 by 4 in vectors of 256 and of 128
   bits, 12 sums, as fast as larger tiles in vectors of 256 bits and
@@ -399,13 +407,15 @@ turn, in vectors of 512 bits, by those loops and by its own.
 ## A small product is not charged for what it does not use
 
 A product of 3 by 3 spent more on being planned and reached than on its
-27 products. Figures are through a context, as translated code calls
-it, against a plain loop written in C#, in one process, in turn.
+27 products. Figures are through a context of the first caller, as code
+translated from Fortran calls the kernel, against a plain loop written
+in C#, in one process, in turn.
 
-- **A context keeps the plans of the products last asked for**, eight
-  of them, each shape in the place its sizes give it: a program takes
-  the same few shapes over and over. A plan follows from the settings,
-  the type and the sizes alone, and a context's settings never change.
+- **A caller keeps the plans of the products it asks for.** The first
+  caller's context keeps eight, the last asked for, each shape in the
+  place its sizes give it: a program takes the same few shapes over
+  and over. A plan follows from the kernel's options, the type and the
+  sizes alone, and a kernel's options never change.
 - **Planning cost as much as a product of 3 by 3.** A plan and an order
   are small structures, and the code the platform's compiler writes for
   them stores one piece by piece and then reads it whole, which a
@@ -441,12 +451,13 @@ it, against a plain loop written in C#, in one process, in turn.
 
   Planned at each call, the first five took 1.7 to 4.6 times the plain
   loop's time. What is left over the plain loop is the
-  call through the context, the plan looked up, and the routine found.
+  call through the caller's context, the plan looked up, and the
+  routine found.
 - **Tested**: every shape of the kernel's tests by the entry that
   plans, the smallest among them with sums of one part and of several;
-  a context given products that take one place among its plans, and
-  one of another type with the same sizes; and a plan kept, that it
-  serves its type and sizes alone. A plan matched without the length
+  and, among the first caller's tests, a context given products that
+  take one place among its plans, and one of another type with the
+  same sizes; and a plan kept, that it serves its type and sizes alone. A plan matched without the length
   of its sums fails 1 case; lanes from 8 products on one element, 1;
   the smallest products keeping the last part alone, 64; a wrong part
   for a column of one row, 112; and the smallest taken one element at a
@@ -539,7 +550,7 @@ gained against the choice not taken, and no more.
 
   | Contender | Version | Built or called with |
   |---|---|---|
-  | The kernel | this repository at commit `4d22285`, .NET SDK 10.0.404 and runtime 10.0.15, a release build | the default settings, which are strict arithmetic; and fused arithmetic at each level |
+  | The kernel | as it stood in the first caller's repository at that repository's commit `4d22285`, .NET SDK 10.0.404 and runtime 10.0.15, a release build | the default settings, which are strict arithmetic; and fused arithmetic at each level |
   | gfortran, the reference compiler | GNU Fortran 16.2.0, MinGW-W64 | `-O3 -march=native` |
   | ifx | Intel Fortran Compiler 2026.2.0 | `/O3 /QxHost`; and the same with `/Qopt-matmul`, which gives `MATMUL` to its library |
   | oneMKL | Intel oneMKL 2026.3 | `DGEMM`, its sequential layer |
@@ -547,8 +558,8 @@ gained against the choice not taken, and no more.
   | OpenBLAS | commit `586784f`, 0.3.34 in development | `DGEMM`, `TARGET=SKYLAKEX`, without threads |
 
 - **What was timed** is the whole of each: one source,
-  `C = MATMUL ( A, B )` in double precision, translated and compiled
-  for the kernel and compiled by each compiler, and each library called
+  `C = MATMUL ( A, B )` in double precision, translated by Fortrania
+  and compiled for the kernel, and compiled by each compiler, and each library called
   with the same matrices. In one process every contender runs in turn,
   fifteen rounds, and a contender's figure is the middle one of its
   times over the reference compiler's of the same round. Each
@@ -674,9 +685,9 @@ gained against the choice not taken, and no more.
 - **BLIS is not made for the smallest products**, which it packs as it
   does the large; its figures there say so and nothing else of it.
 - **One contender needed a larger stack than a thread is given**; the
-  race ran on a thread with one of 512 MB for it. [*The kernel's
-  workspace is the caller's*, above](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#the-kernels-workspace-is-the-callers-and-a-context-takes-it-from-its-heap),
-  has what the kernel keeps there.
+  race ran on a thread with one of 512 MB for it. The kernel keeps
+  nothing there but what a routine's own variables take: its panels
+  are in the caller's workspace.
 
 ## Made fast on one machine, and one result on every machine tried
 
@@ -700,7 +711,7 @@ of them.
   what is known to want measuring.
 - **What a machine gives was checked on every kind that could be had**,
   by a probe run on the hosted runners of the repository's host: for
-  strict arithmetic and for each level of fused, with a context held to
+  strict arithmetic and for each level of fused, with a kernel held to
   vectors of none, 128, 256 and 512 bits, in double and in single
   precision, over shapes that reach every routine, with the rows of
   each matrix together and apart as a section with a step has them, it
@@ -735,8 +746,7 @@ of them.
   nothing of speed.
 - **The probe is kept apart from this repository**, with others of its
   kind, and is run by hand against any commit of this one. It is to
-  become a check of this repository's own, run at the checkpoints the
-  tests on the other byte order are.
+  become a check of this repository's own.
 - **A processor with no fused instruction gives the same bits.** The
   platform's fused operation rounds once whether the processor has the
   instruction or the platform works it out in software. Tried on the
@@ -755,16 +765,19 @@ of one machine.
 
 Of the arithmetic and its levels:
 
-- **A loop a program wrote keeps its order, always.** Its sums gain
-  nothing from an order of the kernel's, and a single sum little from
-  vectors, which wait on its last addition. Relaxing the order is an
-  idea and no plan: `docs/planned/optimization.md`.
+- **A loop a program wrote is not the kernel's.** Its first caller
+  translates programs, and keeps the order of a loop as it was written,
+  always: the kernel is given what the language defines no order for,
+  a product of matrices. A written loop's sums would gain nothing from
+  an order of the kernel's, and a single sum little from vectors,
+  which wait on its last addition.
 - **`Basic` is one setting away and not where a kernel begins.** It
   is the plain loop's result, and takes about twice the time of the
   libraries of linear algebra from 33 a side, which sum in any order
   and fuse; and it is slower than `Higher`, by a quarter where it was
-  measured. A product of the language's own is no longer the reference
-  compiler's bit for bit unless a program asks.
+  measured. A caller that says nothing has `Higher`, and its products
+  are not a reference compiler's bit for bit unless it asks for
+  `Basic`.
 - **`Higher` is the level nobody chose.** It takes 1.2 to 1.6 times
   `Medium`'s time, most at 32 to 64 a side, for a ceiling of 19
   roundings on a sum where `Medium` has 135:
