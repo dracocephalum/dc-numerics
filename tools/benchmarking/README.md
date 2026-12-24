@@ -8,7 +8,7 @@ one of them: whatever they are written in.
 | Category | `tools/` |
 | Kind | tool |
 | Solution | `Dracocephalum.Numerics.Benchmarking.slnx` |
-| Projects | `src/Dracocephalum.Numerics.Benchmarking`, `test/Dracocephalum.Numerics.Benchmarking.Tests`, `suites/matmul/shims/kernel`, `suites/matmul/shims/referee` |
+| Projects | `src/Dracocephalum.Numerics.Benchmarking`, `test/Dracocephalum.Numerics.Benchmarking.Tests`, `suites/matmul/shims/kernel`, `suites/matmul/shims/referee`; and `suites/matmul/shims/fortrania`, which is in no solution |
 
 ## What it does
 
@@ -128,6 +128,7 @@ there, which says so, and nobody else is stopped by it:
 | `gfortran-loops` | the same as the textbook's loops alone, in line at every size and one element at a time: slow, and of strict arithmetic's bits throughout |
 | `kernel-basic` | the library's kernel as a caller that holds a plan calls it, [`shims/kernel`](suites/matmul/shims/kernel/KernelShim.cs), at its first level: the plain loop's bits |
 | `kernel-medium`, `-high`, `-higher`, `-highest` | the same at each level whose order of a sum is the kernel's own |
+| `fortrania-basic` to `-highest` | a runtime that calls the kernel for a language of its own, [`shims/fortrania`](suites/matmul/shims/fortrania/FortraniaProductContender.cs): its package, with the kernel of this tree under it, called through a context as translated Fortran calls it; wants `{fortrania-registry}` |
 | `ifx` | `matmul.f90` by the second compiler, as it is told to be fast with every product and sum rounded as written; wants `{ifx}` |
 | `mkl`, `blis`, `openblas` | a library's routine of the product each, on one thread: the same file with the product taken from [`gemm`](suites/matmul/shims/fortran/gemm/product_double.inc); want `{ifx}`, `{blis}` and `{openblas}` |
 | `exact` | the referee, [`shims/referee`](suites/matmul/shims/referee/RefereeShim.cs): each sum worked out with nothing rounded, and rounded once |
@@ -165,9 +166,21 @@ show in its bits.
 The kernel's shim is written in C#. It plans a case once and takes its
 workspace once, and what it times is the product alone, as a caller
 that keeps its plan pays for it. The level is its one argument, which
-the suite's file gives each contender. A runtime that calls the kernel
-for a language of its own is to be a contender beside it, which shows
-what such a caller adds: [`TODO.md`](../../TODO.md).
+the suite's file gives each contender.
+
+**A runtime that calls the kernel is a contender beside it**, by a shim
+of its own, and the preset `runtime` sets the two side by side: what
+such a caller adds to the kernel's time. The shim takes the runtime as
+its package and the kernel as this tree has it, so that a change to the
+kernel is timed under the runtime before either is published. The
+package is on its owner's registry, which a restore reads only where it
+is told how: the shim is in no solution, no pipeline builds it, and its
+contenders want `{fortrania-registry}`, the path of a copy of
+`nuget.config` with that registry added, its packages mapped to it and
+a token named by an environment variable. A repository ignores such a
+file, `nuget.local.config`. What the two shims share, the data of a
+product and its timing, is one file that each compiles:
+[`ProductShim`](suites/matmul/shims/shared/ProductShim.cs).
 
 ## On the host's runners
 

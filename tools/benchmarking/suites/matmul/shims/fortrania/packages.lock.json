@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "Fortrania.Runtime": {
+        "type": "Direct",
+        "requested": "[0.1.0-ci.265, )",
+        "resolved": "0.1.0-ci.265",
+        "contentHash": "yufrLR8bCletawOZomb+M5CDaxJar8E6yIhj5saY3pHihQYhkQj5jOkmCPTAWJ3OMlVU9dHyp01cs2d3zsKscA==",
+        "dependencies": {
+          "Dracocephalum.Numerics": "0.1.0-ci.3"
+        }
+      },
+      "Microsoft.CodeAnalysis.BannedApiAnalyzers": {
+        "type": "Direct",
+        "requested": "[5.6.0, )",
+        "resolved": "5.6.0",
+        "contentHash": "Kcobt3pnOdO0A+6CKiMHZdTEluJpsfxiV20axtZdmfBQnDmiWTKPJADlgAfdTuKNAnVarrkJa0UEGwuOo91muw=="
+      },
+      "StyleCop.Analyzers": {
+        "type": "Direct",
+        "requested": "[1.3.180, )",
+        "resolved": "1.3.180",
+        "contentHash": "/TDyrO3tUJOsnyTazvaX+qwwBt4aixQLNLtxmkyWQZE94IOZ9PnClHrwKUVn/NSXdXUUWrKMHTtlxUkZ1F8JWg=="
+      },
+      "benchmark": {
+        "type": "Project"
+      },
+      "dracocephalum.numerics": {
+        "type": "Project"
+      }
+    }
+  }
+}

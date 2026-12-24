@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>matmul-fortrania</AssemblyName>
+    <RootNamespace>Dracocephalum.Numerics.Benchmarking.Shims.Matmul</RootNamespace>
+    <!-- Every method is compiled once, with full optimization, when it is
+         first called, as in the kernel's shim. -->
+    <TieredCompilation>false</TieredCompilation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- What every shim of the suite written in C# shares. -->
+    <Compile Include="../shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A runtime that calls the kernel for a language of its own, as its
+         package has it. This project is in no solution, so that no
+         pipeline restores it: the package is on its owner's registry, which
+         a restore reads only where it is told how. -->
+    <PackageReference Include="Fortrania.Runtime" />
+
+    <!-- The kernel as it is in the tree, in place of the package of it the
+         runtime names: what is timed is the runtime's way to the kernel of
+         today. -->
+    <ProjectReference Include="../../../../../../libraries/core/src/Dracocephalum.Numerics/Dracocephalum.Numerics.csproj" />
+
+    <!-- The lines, the generator and the checksums are the driver's. -->
+    <ProjectReference Include="../../../../src/Dracocephalum.Numerics.Benchmarking/Dracocephalum.Numerics.Benchmarking.csproj" />
+  </ItemGroup>
+
+</Project>

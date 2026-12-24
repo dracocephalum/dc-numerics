@@ -6,6 +6,11 @@
     // Whatever runs the second compiler with its environment set: a
     // script that sets it and hands its arguments on.
     "ifx": "path/to/a/script/that/runs/ifx",
+    // The file that tells a restore how to read the registry a runtime's
+    // package is on: a copy of the repository's nuget.config with that
+    // registry added, its packages mapped to it, and a token by the name
+    // of an environment variable, never the token.
+    "fortrania-registry": "path/to/nuget.local.config",
     // Each library's file to link with.
     "blis": "path/to/libblis.a",
     "openblas": "path/to/libopenblas.a"

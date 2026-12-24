@@ -27,14 +27,17 @@ undecided adds it here rather than mentioning it once in a conversation.
       library.** Close by: the Windows runners, and a second library
       of linear algebra as an input that is off unless asked for, on
       the processors it is made for.
-- [ ] **The benchmarks set no runtime against the compilers.** The suite
-      `matmul` times the kernel as a caller that holds a plan calls it.
-      A contender that calls it through a runtime of a language, as
-      translated Fortran does, was in the suite where it was written and
-      is to be one again, as a shim of its own that restores that
-      runtime as a package and is in no solution a pipeline builds.
-      Close by: that shim and its contenders, once the runtime refers to
-      this library as a package.
+- [ ] **One shim of the benchmarks names a ci version of a runtime.**
+      `Fortrania.Runtime` has no release yet, so `Directory.Packages.props`
+      names a `-ci.` version of it, for
+      `tools/benchmarking/suites/matmul/shims/fortrania` alone. Its
+      owner's registry keeps the newest hundred, so the version is raised
+      before it is removed; and it is raised when that runtime is built
+      against a kernel whose callers this library has since broken. No
+      pipeline restores it, and no test holds the shim: it was held by
+      hand to the kernel's shim, the same checksums at two levels, whole
+      arrays and sections. Close by: that runtime's first release, which
+      the reference then names.
 
 ## Decisions pending
 

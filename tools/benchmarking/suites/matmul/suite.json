@@ -130,6 +130,57 @@
       },
       "league": "fastest"
     },
+    // A runtime that calls the kernel for a language of its own, as its
+    // package has it, with the kernel of this tree under it: what such a
+    // caller adds to the kernel's own time. {fortrania-registry} is the
+    // file that tells a restore how to read the registry the package is
+    // on, and each of these names it, so that a machine without one
+    // leaves them all out.
+    "fortrania-basic": {
+      "command": "dotnet",
+      "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "Basic" ],
+      "build": {
+        "command": "dotnet",
+        "arguments": [ "build", "shims/fortrania", "--configuration", "Release", "--nologo", "--verbosity", "quiet", "-p:RestoreConfigFile={fortrania-registry}" ]
+      },
+      "league": "textbook"
+    },
+    "fortrania-medium": {
+      "command": "dotnet",
+      "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "Medium" ],
+      "build": {
+        "command": "dotnet",
+        "arguments": [ "build", "shims/fortrania", "--configuration", "Release", "--nologo", "--verbosity", "quiet", "-p:RestoreConfigFile={fortrania-registry}" ]
+      },
+      "league": "fastest"
+    },
+    "fortrania-high": {
+      "command": "dotnet",
+      "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "High" ],
+      "build": {
+        "command": "dotnet",
+        "arguments": [ "build", "shims/fortrania", "--configuration", "Release", "--nologo", "--verbosity", "quiet", "-p:RestoreConfigFile={fortrania-registry}" ]
+      },
+      "league": "fastest"
+    },
+    "fortrania-higher": {
+      "command": "dotnet",
+      "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "Higher" ],
+      "build": {
+        "command": "dotnet",
+        "arguments": [ "build", "shims/fortrania", "--configuration", "Release", "--nologo", "--verbosity", "quiet", "-p:RestoreConfigFile={fortrania-registry}" ]
+      },
+      "league": "fastest"
+    },
+    "fortrania-highest": {
+      "command": "dotnet",
+      "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "Highest" ],
+      "build": {
+        "command": "dotnet",
+        "arguments": [ "build", "shims/fortrania", "--configuration", "Release", "--nologo", "--verbosity", "quiet", "-p:RestoreConfigFile={fortrania-registry}" ]
+      },
+      "league": "fastest"
+    },
     // The referee: each element of a product worked out with nothing
     // rounded, and rounded once. It is timed against nobody.
     "exact": {
@@ -150,6 +201,9 @@
     // The libraries and the second compiler, where a machine has them.
     "libraries": { "sets": [ "quick" ], "contenders": [ "ifx", "mkl", "blis", "openblas", "kernel-basic", "kernel-medium" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
     "libraries-sections": { "sets": [ "sections" ], "contenders": [ "ifx", "mkl", "blis", "openblas", "kernel-basic", "kernel-medium" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
+    // What a runtime that calls the kernel adds to it, where a machine
+    // can read that runtime's package.
+    "runtime": { "sets": [ "quick" ], "contenders": [ "kernel-basic", "fortrania-basic", "kernel-higher", "fortrania-higher" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
     // How near each comes to the sums correctly rounded.
     "accuracy": { "sets": [ "accuracy" ] },
     "full": { "sets": [ "quick", "ladder", "families" ], "rounds": 9, "minimumRounds": 5, "minimumMilliseconds": 50, "settleWithin": 0.02 }
