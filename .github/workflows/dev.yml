@@ -68,3 +68,13 @@ jobs:
     uses: ./.github/workflows/build.yml
     with:
       build-kind: dev
+
+  # The same on an Arm processor, this repository's own: the kernel has
+  # loops and instructions that are taken there alone, and a result that
+  # is to be the same on every processor is held to it on two.
+  build-and-test-on-arm:
+    name: Build and test on Arm
+    uses: ./.github/workflows/build.yml
+    with:
+      build-kind: dev
+      runner: ubuntu-24.04-arm

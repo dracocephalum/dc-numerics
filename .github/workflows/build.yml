@@ -20,6 +20,13 @@ on:
         required: false
         type: boolean
         default: false
+      # The runner the steps are taken on. This repository's own addition:
+      # the library has code for one kind of processor and for another,
+      # and each is tested where it runs.
+      runner:
+        required: false
+        type: string
+        default: ubuntu-latest
     outputs:
       packed:
         description: Whether a package was made; false for a repository that packs nothing.
@@ -44,7 +51,7 @@ jobs:
   # job, so the name here only has to say what the calling job's does not.
   build-and-test:
     name: Solutions
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     outputs:
       packed: ${{ steps.pack.outputs.packed }}
     steps:
