@@ -10,11 +10,9 @@ arithmetic and what both share are in
 
 ## Fused arithmetic rounds a product and its sum once, and takes a long sum in parts
 
-`FusedArithmetic<T>`, which a process chooses, as
-[`docs/planned/optimization.md`, *Choosing the arithmetic, and what runs
-it*](https://github.com/fortrania/dc-fortrania/blob/main/docs/planned/optimization.md#choosing-the-arithmetic-and-what-runs-it)
-has it. Built for `MATMUL` of reals of either precision; integers, whose
-products are exact, keep to strict arithmetic whatever is chosen.
+`FusedArithmetic<T>`, which every level above the first takes. Built
+for the product of matrices of reals of either precision; integers,
+whose products are exact, keep to strict arithmetic whatever is chosen.
 
 - **A product and its sum are one operation**, rounded once: the
   platform's `FusedMultiplyAdd`, of one value and of vectors of each
@@ -52,11 +50,11 @@ products are exact, keep to strict arithmetic whatever is chosen.
   every level above it fused. The planner reads the level once, as a
   product is planned, and the plan names the backend's routine built
   for the arithmetic, whose loops never see a setting.
-- **What is set against the reference compiler says `Basic`**, since a
-  kernel takes `Higher` where nobody says: the runtime's tests and the
-  translator's, by their projects' settings, a test holding that the
-  setting wins over the environment; and the programs the conformance
-  tool translates, by the project it writes for each.
+- **What is set against a reference compiler says `Basic`**, since a
+  kernel takes `Higher` where nobody says: the benchmarks' contender
+  that is held to that compiler's bits; and, in the first caller's
+  repository, its tests and the programs it translates to compare with
+  that compiler's builds of them.
 - **Tested**: under fused arithmetic as under strict, the SIMD backend
   gives the scalar backend's bytes, at every shape the kernel's tests
   take and over values of every kind, with vectors of either width and
@@ -86,21 +84,19 @@ names*](#a-fused-product-takes-each-sum-in-the-order-its-level-names).
 - **The level is `ArithmeticAccuracy`**, five of them: `Basic`, the
   plain loop's, and `Medium`, `High`, `Higher` and `Highest` above it.
   It is the kernel's options', and `Higher` where nobody says. The
-  runtime reads what the process names once, on its own side:
-  the application's setting `Fortrania.KernelArithmeticAccuracy`, and
-  where that is unset or empty the environment variable
-  `FORTRANIA_KernelArithmeticAccuracy`, in any case. A
-  context may say its own, [*The kernel takes vectors of 512 bits where
-  the processor has
-  them*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#the-kernel-takes-vectors-of-512-bits-where-the-processor-has-them).
-- **A level is named, and a name that is none stops the first routine
-  that asks**, saying which of the two held it. A misspelt level taken
+  kernel reads no setting and no environment variable: a caller that
+  takes its level from one reads it on its own side and hands the
+  kernel the level, as the first caller does.
+- **A level that is none is refused as a kernel is made.** The levels
+  have numbers to keep their order, 0 for `Basic` and 2 to 5 above it
+  with one kept free between; they are for programs compiled against
+  them, for which they are never changed, and a number that names no
+  level makes no kernel. A caller that reads a level from a setting
+  takes a name and never a number, and compares the name whole, as the
+  first caller does and the benchmarks' shim: a misspelt level taken
   for the default would give other bits than were asked for and say
-  nothing. A number is refused too, though the levels have numbers to
-  keep their order, 0 for `Basic` and 2 to 5 above it with one kept
-  free between: a setting names a level, and the numbers are for
-  programs compiled against them, for which they are never changed. Each name is compared whole, since the platform's
-  own reading of an enumeration takes numbers and lists of names.
+  nothing, and the platform's own reading of an enumeration takes
+  numbers and lists of names.
 - **The order is `SummationOrder`**, five numbers: the kind, of parts,
   tiers, a cascade, stripes or compensated; the length of a part; of a group; the
   depth of a block; and from how many blocks their adding is
@@ -122,13 +118,13 @@ names*](#a-fused-product-takes-each-sum-in-the-order-its-level-names).
   everywhere.
 - **Tested**: every kind's code written and read back to the same
   value; two dozen texts that are no code; each level's order at short
-  and long sums; the setting before the variable, an empty one as
-  unset, and what names no level refused with where it was said.
+  and long sums; and a kernel asked for of a level that is none, or of
+  fewer bits than none, refused.
 
 ## A fused product takes each sum in the order its level names
 
-`MATMUL` of reals under fused arithmetic. The order is
-`SummationOrder.Choose` of the context's level and the product's shape, as
+The product of matrices of reals under fused arithmetic. The order is
+`SummationOrder.Choose` of the kernel's level and the product's shape, as
 the section above has it; `Highest`'s is [*`Highest` keeps every
 rounding error of a sum*](#highest-keeps-every-rounding-error-of-a-sum).
 The blocks' additions are compensated as the
@@ -227,9 +223,8 @@ sum*](#the-adding-of-blocks-is-compensated-in-a-long-sum).
   time for the doubles and half for the singles. Rows between keep the
   wider, which was the faster under its mask, by 1.1 to 1.8. A width
   changes no bit.
-- **The packed areas are one workspace, the caller's to bring**, [*The
-  kernel's workspace is the caller's, and a context takes it from its
-  heap*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#the-kernels-workspace-is-the-callers-and-a-context-takes-it-from-its-heap).
+- **The packed areas are one workspace, the caller's to bring**: the
+  plan says how many bytes.
 - **Tested**: each path, packed and in place, of each width of vector,
   and the entry that chooses, against the scalar backend's bytes: for
   the orders the levels take and for ragged ones, at sizes around the
@@ -272,11 +267,11 @@ Every level but `Highest` asks it from eight blocks on, 2,048 products:
 - **Each block is planned in the vectors the whole was planned with**,
   and no wider. A plan says its vectors, and its workspace is what a
   block of those wants; a block planned afresh for the widest vectors
-  the process has, where a context had asked for narrower, was a packed
+  the process has, where the kernel's options had asked for narrower, was a packed
   product of another tile and wrote past the workspace. A test takes a
   long sum at each width with a guard after its workspace.
 - **The workspace grows by two matrices of the product's size**, the
-  block's sums and the errors, which the plan asks for and the context
+  block's sums and the errors, which the plan asks for and the caller
   brings.
 - **The routines that take a product by one path refuse a sum that is
   to be compensated**: that is the entry's to arrange, and a caller that

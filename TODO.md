@@ -9,16 +9,17 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Initialization
 
-- [ ] **The documents of the design were brought as they stood, and read
-      so.** Their sections came word for word from the repository the
-      kernel was written in: they still say "the runtime" and "a
-      context" for the kernel's first caller, name that repository's
-      settings, and link to its documents where a section stayed there.
-      Three sections that speak of both stayed behind. Close by: a
-      reading of `docs/` that words each part for this library, takes
-      what is the kernel's out of the sections left behind, and writes
-      the page `PACKAGE.md` beside the library's project file before its
-      first release.
+- [ ] **What is planned is still in its first caller's words in places.**
+      The documents under `docs/planned` were written beside Fortrania
+      and open with a note that says so. What they said that was no
+      longer true of this library is reworded, and the rest is left: the
+      tables of what compilers do to a translated program, and plans
+      that are as much that caller's as the kernel's. Nine sections that
+      speak of both stayed in that caller's repository whole. Close by: a
+      reading of `docs/planned` with that caller's, which sorts each
+      plan to the repository that is to build it; and the page
+      `PACKAGE.md` beside the library's project file before its first
+      release.
 - [ ] **A run on an Arm processor does not say which.** The driver reads
       a processor's name from the system's list of them, which names
       none there, and a run says `unknown`. Close by: the name taken

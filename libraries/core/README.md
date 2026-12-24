@@ -18,7 +18,9 @@ of integers, where they lie or in sections whose rows lie apart: planned
 for its sizes, taken by the vectors the processor has, and held to a level
 of accuracy the caller names. It knows nothing of who calls it, and reads
 no setting and no environment variable: the caller says what it is to
-work by.
+work by. Its first caller, and for now the one it is built for, is the
+runtime of [Fortrania](https://github.com/fortrania/dc-fortrania), which
+takes Fortran's `MATMUL` by it.
 
 ## Use it
 

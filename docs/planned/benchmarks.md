@@ -3,8 +3,15 @@
 How the kernel, and later whole programs, are timed and checked against
 others: one driver that knows nothing of what it runs, a small program
 around each contender, and cases kept as data. One of the parts of what
-is planned, which [`PLANNED.md`](https://github.com/fortrania/dc-fortrania/blob/main/PLANNED.md) lists. What is built
+is planned, which [`PLANNED.md`](../../PLANNED.md) lists. What is built
 of it is [`tools/benchmarking`](../../tools/benchmarking/README.md).
+
+The kernel was written beside its first caller, the runtime of
+[Fortrania](https://github.com/fortrania/dc-fortrania), a translator of
+Fortran, and what follows was planned there. Where it says a context,
+a translation or a translated program, that caller is meant; a setting
+named for Fortrania is that caller's own, which the kernel does not
+read.
 
 ## Why one of our own
 
@@ -113,14 +120,15 @@ of it is [`tools/benchmarking`](../../tools/benchmarking/README.md).
   which uses the language's `MATMUL`, for Fortrania's translation, for
   each compiler, and for a compiler told to hand `MATMUL` to a library;
   and `gemm.f90`, which calls a library's routine, for each library.
-- **The kernel has a shim of its own, in C#**, which calls it through a
-  context as translated code does. The lines, the timing, the generator
+- **The kernel has a shim of its own, in C#**, which calls it as a
+  caller that holds a plan does; and the first caller another, which
+  calls it through a context as translated code does. The lines, the timing, the generator
   and the checksums it takes from the driver, which has one of each for
   whatever is written in C#, so that a shim is its data and the thing
   it times; its tests hold them to what the Fortran shim gives. Whether
   shims in other languages want the like, a file each includes, is not
-  known until there are two in one language. It is what goes with
-  the kernel to the kernel's own repository.
+  known until there are two in one language: there are two in C# now,
+  and what they share is one file each compiles.
 - **`matmul.f90` is not translated yet.** It is written without what it
   knew the translator has not, arguments of the command line and files
   of stream access, and met three things more:
@@ -251,9 +259,9 @@ of it is [`tools/benchmarking`](../../tools/benchmarking/README.md).
 repository](https://github.com/dracocephalum/dc-numerics), one component: the
 driver, named `Dracocephalum.Numerics.Benchmarking`, with its
 tests; `suites/matmul` with the suite's file, its sets and its shims;
-and the folder of results, ignored. It goes with the kernel to the
-kernel's own repository, [`ROADMAP.md`](https://github.com/fortrania/dc-fortrania/blob/main/ROADMAP.md), where the
-suites of whole Fortran programs are to be as well: their cases stay
+and the folder of results, ignored. It came with the kernel to this
+repository, where the suites of whole Fortran programs are to be as
+well: their cases stay
 what they are, and a contender is how a program is built.
 
 It stands beside [`tools/benchmarks`](https://github.com/fortrania/dc-fortrania/blob/main/tools/benchmarks/README.md)

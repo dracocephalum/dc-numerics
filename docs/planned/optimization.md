@@ -2,11 +2,18 @@
 
 What was measured of the kernel beside compilers and libraries, and what
 is to be done of it. One of the parts of what is planned, which
-[`PLANNED.md`](https://github.com/fortrania/dc-fortrania/blob/main/PLANNED.md) lists. What is built is in
+[`PLANNED.md`](../../PLANNED.md) lists. What is built is in
 [`docs/design/optimization.md`](../design/optimization.md), where the
 reasoning of each part moves when it is built. What chooses how a
 routine is worked out on a machine, and the plans it works to, are in
 [`planner.md`](planner.md).
+
+The kernel was written beside its first caller, the runtime of
+[Fortrania](https://github.com/fortrania/dc-fortrania), a translator of
+Fortran, and what follows was planned there. Where it says a context,
+a translation or a translated program, that caller is meant; a setting
+named for Fortrania is that caller's own, which the kernel does not
+read.
 
 ## What was measured
 
@@ -199,13 +206,15 @@ measured by its results and its time alone, and not read.
 
 Fused arithmetic promises nearness, and a program may ask for more of
 it. Decided: the levels, their names, and that a level is a floor.
-Built: the setting, of the process and of a context, the order as a
+Built: the level as an option of the kernel, the order as a
 value, and the product of matrices in every order below, with the
 blocks' compensation, [`docs/design/fused-arithmetic.md`, *A fused product takes
 each sum in the order its level
 names*](../design/fused-arithmetic.md#a-fused-product-takes-each-sum-in-the-order-its-level-names).
 
-- **The setting is `FORTRANIA_KernelArithmeticAccuracy`**, or
+- **The level is the kernel's option, `KernelOptions.ArithmeticAccuracy`**,
+  which a caller gives as it makes a kernel. The first caller takes it
+  from a setting of its own, `FORTRANIA_KernelArithmeticAccuracy`, or
   `Fortrania.KernelArithmeticAccuracy` in the application's settings,
   read once by the process, as PyTorch's
   `set_float32_matmul_precision` is one setting of a process. Its values
@@ -214,8 +223,8 @@ names*](../design/fused-arithmetic.md#a-fused-product-takes-each-sum-in-the-orde
   name; their numbers keep the order for a comparison, are never
   changed once given, and are not a program's to write. It never
   changes a type or takes an approximate function. A routine of the
-  kernel takes its context's level, where a host gives a context one
-  for a part of its work.
+  kernel takes the level of the kernel it was planned by, so that a
+  caller may hold kernels of several levels for parts of its work.
 - **There is no level below `Medium`.** One sum for each block, as the
   two libraries above take it, costs the same as `Medium` and is
   further.
@@ -287,7 +296,7 @@ and tabled, `docs/design/fused-arithmetic.md`. Two things follow it:
   then says each contender's error in half units of the sizes, beside
   the level's ceiling, and a kernel past its own fails the run.
 - **A program asks for a ceiling and is given the level.** The chain is
-  inside the runtime; a way to ask it from outside, or to choose a
+  inside the kernel; a way to ask it from outside, or to choose a
   level by the roundings a program can bear, waits for a caller.
 
 Every level but `Highest` was faster than libgfortran. Tiers of 8 and 64
@@ -306,8 +315,8 @@ seventh more than parts of 8 for a twenty-fifth less error: left out.
   the machine.** Tiles, blocks of rows and threads change no bit, and
   an element's sum is taken in one place of a vector whatever the
   vector's width. So one rule, a function of the level and the sizes
-  alone, serves the runtime and is to serve the translator, where a
-  size is a constant. It asks two things: that the depth of a block
+  alone, serves a caller as it runs and is to serve one that knows its
+  sizes beforehand, as a translator does, where a size is a constant. It asks two things: that the depth of a block
   belongs to the level and not to the caches, which a tile's width can
   make up for; and that threads divide rows and columns, or divide a
   sum only into blocks gathered in an order fixed beforehand. Held on
@@ -648,7 +657,8 @@ to be seen, not to be closed. What follows, by what it would gain:
   reals gives: that wants the scalar definition, tiles of its own from
   the generator, and first what the two compilers do in forming the
   product, measured. The fused part may come at any time; the strict
-  part with the kernel's own repository, [`ROADMAP.md`](https://github.com/fortrania/dc-fortrania/blob/main/ROADMAP.md).
+  part with the complex types themselves, which are still its first
+  caller's: [`ROADMAP.md`](https://github.com/fortrania/dc-fortrania/blob/main/ROADMAP.md).
 - **Singles are timed against doubles, and not yet against a
   library.** On whole vectors they take 0.45 to 0.65 of the doubles'
   time at every level, twice the elements to a vector. The sizes at
@@ -700,11 +710,11 @@ to be seen, not to be closed. What follows, by what it would gain:
   its own with its own bits and not a faster `D2`, and where most sums
   cancel it costs more than `D2` does. An idea, neither looked up nor
   measured; after threads, which gain more of `D2`'s time for less.
-- **The size of a block as a context's setting, later.** Two sizes
+- **The size of a block as an option of the kernel, later.** Two sizes
   are fixed in the kernel: two megabytes for a block of singles
   converted to doubles, and half a megabyte for a block of rows that
-  lie apart brought together. Both trade memory a context keeps for
-  speed and change no bit, so a host could set them for a context as
+  lie apart brought together. Both trade memory a caller keeps for
+  speed and change no bit, so a caller could set them for a kernel as
   it sets the widest vector: less where memory is short, more where
   products are large. Not needed yet; with the planner's sizes for
   other processors, which are of the same kind.
