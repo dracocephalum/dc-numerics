@@ -549,13 +549,11 @@ to be seen, not to be closed. What follows, by what it would gain:
 - **`Highest` in a packed tile**: tried at 4 to 7 times `Medium`'s time
   where the loops built take 8 to 11, but against a `Medium` slower
   than the one built since; to be measured again.
-- **The levels' speed on other processors.** That a level gives one
-  result on all of them is held, `docs/design/optimization.md`; how
-  fast it is was measured on one.
-- **The tile of 128 bits on a processor of Arm64**, which has 32
-  registers where one of x64 without vectors of 512 bits has 16: the
-  tile there is the one measured for 256 bits, and may want to be
-  larger.
+- **The packed tile of 128 bits on a processor of Arm64**, which has
+  32 registers where one of x64 without vectors of 512 bits has 16:
+  the tile there is the one measured for 256 bits, and may want to be
+  larger. The small product's loops take four vectors of rows there
+  already, `docs/design/optimization.md`.
 - **Vectors of 256 bits against a library held to them.** The race so
   far sets the kernel held to 256 bits beside libraries that take 512,
   which says nothing of a processor that has no more than 256.
