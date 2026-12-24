@@ -251,6 +251,19 @@ one, further down.
   cases; the second of a pair stored over the first, 274; a wrong
   column among eight of a whole vector, 38, and of one under a mask,
   146; a vector that makes no pair left out, 320.
+- **On an Arm processor the rows go four vectors at a time**, sixteen
+  sums under way that share four values of the second matrix, each
+  spread over a vector. Its vectors are of 128 bits and its registers
+  32, and spreading a value takes one of the two places a product and
+  its sum are worked in: with eight sums to four values a third of
+  that work was the spreading, which the platform's own listing of
+  the loop showed, and with sixteen a fifth. A part's sums go to the
+  product as the part ends, since no register is left for a total.
+  On a Neoverse-N2 the loops took some three quarters of their time
+  so from 8 a side to 96, `Medium` going from 1.39 of the reference compiler's time to
+  1.06 at 64 a side, where a library of linear algebra took 0.77.
+  `KernelVectors.TakesFourVectorsOfRows` says where; the order of no
+  sum changes, and the tests take the loops so in every width.
 
 ## A thin product has loops of its own
 
@@ -784,6 +797,11 @@ Of the machine:
   processors are given the same, or what that machine gave with its
   wider vectors switched off. Narrower vectors keep 128 a side for
   packing, which was not measured again when 512 bits went to 176.
+- **Four vectors of rows at a time is taken on Arm alone**, where it
+  was measured. A processor of 32 registers and wider vectors keeps
+  pairs, which were not tried against four there; and above the size
+  packing begins at, an Arm processor still takes tiles of twelve
+  sums, and stands where it stood.
 - **The planner is to take these from the machine.** Until it does,
   each of the limits above is a guess for any other processor:
   `docs/planned/planner.md`.
