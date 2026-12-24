@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using Dracocephalum.Numerics.Kernels;
 using Shouldly;
@@ -11,6 +12,10 @@ namespace Dracocephalum.Numerics.Tests;
 /// </summary>
 public unsafe class MatrixProductWidthTests
 {
+    // The scalar backend's product of the one pair of matrices here, by
+    // the order it was taken in.
+    private static readonly ConcurrentDictionary<SummationOrder, Lazy<double[]>> ScalarProducts = new();
+
     [Theory]
     [InlineData(256)]
     [InlineData(128)]
@@ -41,17 +46,28 @@ public unsafe class MatrixProductWidthTests
         }
 
         var product = new double[Rows * Columns];
-        var expected = new double[Rows * Columns];
         var bytes = (nuint)Math.Max(64, plan.WorkspaceBytes);
         var workspace = (byte*)NativeMemory.AlignedAlloc(bytes + Guard, 64);
         new Span<byte>(workspace + bytes, Guard).Fill(0xA5);
 
         // Act
-        fixed (double* l = left, r = right, p = product, e = expected)
+        fixed (double* l = left, r = right, p = product)
         {
             MatrixProduct.MultiplyMatrices(plan, l, Rows, r, Shared, p, Rows, Columns, Shared, workspace);
-            MatrixProduct.Scalar.MultiplyMatrices<double, FusedArithmetic<double>>(l, Rows, r, Shared, e, Rows, Columns, Shared, plan.Order);
         }
+
+        // The order follows nothing of the width, so the scalar backend's
+        // product is one for every width, and is worked out once.
+        var expected = ScalarProducts.GetOrAdd(plan.Order, order => new(() =>
+        {
+            var scalar = new double[Rows * Columns];
+            fixed (double* l = left, r = right, e = scalar)
+            {
+                MatrixProduct.Scalar.MultiplyMatrices<double, FusedArithmetic<double>>(l, Rows, r, Shared, e, Rows, Columns, Shared, order);
+            }
+
+            return scalar;
+        })).Value;
 
         var isGuardWhole = new Span<byte>(workspace + bytes, Guard).IndexOfAnyExcept((byte)0xA5) < 0;
         NativeMemory.AlignedFree(workspace);

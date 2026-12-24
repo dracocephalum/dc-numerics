@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Dracocephalum.Numerics.Kernels;
@@ -143,7 +144,7 @@ public unsafe class MatrixProductOrderedTests
         var random = new Random(rows + (31 * columns) + (961 * shared));
 
         // Act & Assert
-        AssertSameAsScalar<double, FusedArithmetic<double>>(rows, columns, shared, leftGap, rightGap, order, vectors, () => (random.NextDouble() - 0.5) * Math.Pow(2, random.Next(-30, 31)));
+        AssertSameAsScalar<double, FusedArithmetic<double>>(rows, columns, shared, leftGap, rightGap, order, vectors, "wide", () => (random.NextDouble() - 0.5) * Math.Pow(2, random.Next(-30, 31)));
     }
 
     [Theory]
@@ -154,7 +155,7 @@ public unsafe class MatrixProductOrderedTests
         var random = new Random(rows + (31 * columns) + (961 * shared));
 
         // Act & Assert
-        AssertSameAsScalar<float, FusedArithmetic<float>>(rows, columns, shared, leftGap, rightGap, order, vectors, () => (float)((random.NextDouble() - 0.5) * Math.Pow(2, random.Next(-20, 21))));
+        AssertSameAsScalar<float, FusedArithmetic<float>>(rows, columns, shared, leftGap, rightGap, order, vectors, "wide", () => (float)((random.NextDouble() - 0.5) * Math.Pow(2, random.Next(-20, 21))));
     }
 
     [Theory]
@@ -169,7 +170,7 @@ public unsafe class MatrixProductOrderedTests
         var random = new Random(7);
 
         // Act & Assert
-        AssertSameAsScalar<double, FusedArithmetic<double>>(37, 9, 1, 1, 2, order, "Entry", () => special[random.Next(special.Length)]);
+        AssertSameAsScalar<double, FusedArithmetic<double>>(37, 9, 1, 1, 2, order, "Entry", "too small to hold", () => special[random.Next(special.Length)]);
     }
 
     [Theory]
@@ -182,7 +183,7 @@ public unsafe class MatrixProductOrderedTests
         var random = new Random(7);
 
         // Act & Assert
-        AssertSameAsScalar<double, FusedArithmetic<double>>(53, 17, 600, 1, 1, order, vectors, () => special[random.Next(special.Length)]);
+        AssertSameAsScalar<double, FusedArithmetic<double>>(53, 17, 600, 1, 1, order, vectors, "no number", () => special[random.Next(special.Length)]);
     }
 
     [Theory]
@@ -484,24 +485,38 @@ public unsafe class MatrixProductOrderedTests
     // of two matrices filled by what is given, the bytes of the two
     // compared. The SIMD backend is called whether or not the platform
     // has such vectors, which then works them one element at a time.
-    private static void AssertSameAsScalar<T, TArithmetic>(int rows, int columns, int shared, int leftGap, int rightGap, string code, string vectors, Func<T> next)
+    private static void AssertSameAsScalar<T, TArithmetic>(int rows, int columns, int shared, int leftGap, int rightGap, string code, string vectors, string data, Func<T> next)
         where T : unmanaged, INumber<T>
         where TArithmetic : struct, IKernelArithmetic<T>
     {
         var order = SummationOrder.Parse(code);
         var leftColumnStride = rows + leftGap;
         var rightColumnStride = shared + rightGap;
-        var left = new T[Math.Max(1, leftColumnStride * shared)];
-        var right = new T[Math.Max(1, rightColumnStride * columns)];
-        for (var index = 0; index < left.Length; index++)
-        {
-            left[index] = next();
-        }
 
-        for (var index = 0; index < right.Length; index++)
+        // The matrices of a case are made once, for every way its product
+        // is taken, and so is the scalar backend's product in an order:
+        // making them over is most of what these tests would wait for.
+        // Each way works on copies, so that a routine that wrote to what
+        // it was given would spoil no other case.
+        var shape = (data, rows, columns, shared, leftGap, rightGap);
+        var (keptLeft, keptRight) = Kept<T, TArithmetic>.GetMatrices(shape, () =>
         {
-            right[index] = next();
-        }
+            var first = new T[Math.Max(1, leftColumnStride * shared)];
+            var second = new T[Math.Max(1, rightColumnStride * columns)];
+            for (var index = 0; index < first.Length; index++)
+            {
+                first[index] = next();
+            }
+
+            for (var index = 0; index < second.Length; index++)
+            {
+                second[index] = next();
+            }
+
+            return (first, second);
+        });
+        var left = (T[])keptLeft.Clone();
+        var right = (T[])keptRight.Clone();
 
         // Filled beforehand with what no product is: the first block is
         // stored, and nothing of what was there may be left or added to.
@@ -514,8 +529,7 @@ public unsafe class MatrixProductOrderedTests
         new Span<byte>(workspace, (int)bytes).Fill(0xA5);
         var product = new T[Math.Max(1, rows * columns)];
         Array.Fill(product, T.CreateChecked(77));
-        var expected = new T[product.Length];
-        fixed (T* l = left, r = right, p = product, e = expected)
+        fixed (T* l = left, r = right, p = product)
         {
             // A sum that is compensated is the entry's to take: the routines
             // of one path each add blocks one after another, and refuse it.
@@ -530,9 +544,8 @@ public unsafe class MatrixProductOrderedTests
                 }
 
                 MatrixProduct.Simd.MultiplyDot2<T, TArithmetic>(l, leftColumnStride, r, rightColumnStride, p, rows, columns, shared, Enum.Parse<MicroKernelShape.VectorKind>(vectors["Dot2".Length..]), workspace);
-                MatrixProduct.Scalar.MultiplyMatrices<T, TArithmetic>(l, leftColumnStride, r, rightColumnStride, e, rows, columns, shared, order);
                 NativeMemory.AlignedFree(workspace);
-                ResultBits.AreSame<T>(product, expected).ShouldBeTrue();
+                ResultBits.AreSame<T>(product, GetScalarProduct()).ShouldBeTrue();
                 return;
             }
 
@@ -594,12 +607,41 @@ public unsafe class MatrixProductOrderedTests
                     MatrixProduct.Simd.MultiplyOrdered<T, TArithmetic>(l, 1, leftColumnStride, r, 1, rightColumnStride, p, rows, columns, shared, order, Enum.Parse<MicroKernelShape.VectorKind>(vectors), workspace);
                     break;
             }
-
-            MatrixProduct.Scalar.MultiplyMatrices<T, TArithmetic>(l, leftColumnStride, r, rightColumnStride, e, rows, columns, shared, order);
         }
 
         NativeMemory.AlignedFree(workspace);
 
-        ResultBits.AreSame<T>(product, expected).ShouldBeTrue();
+        ResultBits.AreSame<T>(product, GetScalarProduct()).ShouldBeTrue();
+
+        // The scalar backend's product of the matrices as they were made,
+        // in the order: the definition every way is held to.
+        T[] GetScalarProduct() => Kept<T, TArithmetic>.GetProduct(shape, code, () =>
+        {
+            var scalar = new T[Math.Max(1, rows * columns)];
+            fixed (T* l = keptLeft, r = keptRight, e = scalar)
+            {
+                MatrixProduct.Scalar.MultiplyMatrices<T, TArithmetic>(l, leftColumnStride, r, rightColumnStride, e, rows, columns, shared, order);
+            }
+
+            return scalar;
+        });
+    }
+
+    // What is made once for a case's matrices and an order, whichever
+    // test asks first: the tests of a class run one after another, and
+    // these are kept so that it would hold were they not.
+    private static class Kept<T, TArithmetic>
+        where T : unmanaged, INumber<T>
+        where TArithmetic : struct, IKernelArithmetic<T>
+    {
+        private static readonly ConcurrentDictionary<(string Data, int Rows, int Columns, int Shared, int LeftGap, int RightGap), Lazy<(T[] Left, T[] Right)>> Matrices = new();
+
+        private static readonly ConcurrentDictionary<((string Data, int Rows, int Columns, int Shared, int LeftGap, int RightGap) Shape, string Order), Lazy<T[]>> Products = new();
+
+        public static (T[] Left, T[] Right) GetMatrices((string Data, int Rows, int Columns, int Shared, int LeftGap, int RightGap) shape, Func<(T[] Left, T[] Right)> make) =>
+            Matrices.GetOrAdd(shape, _ => new(make)).Value;
+
+        public static T[] GetProduct((string Data, int Rows, int Columns, int Shared, int LeftGap, int RightGap) shape, string order, Func<T[]> make) =>
+            Products.GetOrAdd((shape, order), _ => new(make)).Value;
     }
 }
