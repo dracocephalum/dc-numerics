@@ -20,10 +20,6 @@ undecided adds it here rather than mentioning it once in a conversation.
       plan to the repository that is to build it; and the page
       `PACKAGE.md` beside the library's project file before its first
       release.
-- [ ] **A run on an Arm processor does not say which.** The driver reads
-      a processor's name from the system's list of them, which names
-      none there, and a run says `unknown`. Close by: the name taken
-      from what that list does give, the maker's and the part's numbers.
 - [ ] **On a Windows runner the benchmarks have no library to set the
       kernel against, and none of Arm.** There the reference compiler is
       the runner's own and nothing installs a library of linear algebra;
