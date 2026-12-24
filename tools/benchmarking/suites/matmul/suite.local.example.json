@@ -11,6 +11,9 @@
     // registry added, its packages mapped to it, and a token by the name
     // of an environment variable, never the token.
     "fortrania-registry": "path/to/nuget.local.config",
+    // How Intel's library is linked by the reference compiler, where a
+    // machine has it and not the second compiler.
+    "mkl": "-lmkl_rt",
     // Each library's file to link with.
     "blis": "path/to/libblis.a",
     "openblas": "path/to/libopenblas.a"

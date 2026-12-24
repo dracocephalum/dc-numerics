@@ -112,6 +112,19 @@
       },
       "league": "fastest"
     },
+    // The same library by the reference compiler, for a machine that has
+    // not the second: the one library of it that chooses its parts as it
+    // is loaded, {mkl} how it is linked, told here to take the reference
+    // compiler's conventions and one thread.
+    "mkl-gfortran": {
+      "command": "shims/fortran/matmul-mkl-gfortran",
+      "environment": { "GFORTRAN_UNBUFFERED_PRECONNECTED": "y", "MKL_NUM_THREADS": "1", "MKL_INTERFACE_LAYER": "GNU,LP64", "MKL_THREADING_LAYER": "SEQUENTIAL" },
+      "build": {
+        "command": "gfortran",
+        "arguments": [ "-O2", "-I", "shims/fortran/gemm", "-o", "shims/fortran/matmul-mkl-gfortran", "shims/fortran/matmul.f90", "{mkl}" ]
+      },
+      "league": "fastest"
+    },
     "blis": {
       "command": "shims/fortran/matmul-blis",
       "environment": { "GFORTRAN_UNBUFFERED_PRECONNECTED": "y", "BLIS_NUM_THREADS": "1" },
@@ -199,8 +212,8 @@
     // Sections, as a program carves them out of larger arrays.
     "sections": { "sets": [ "sections" ], "contenders": [ "gfortran-O0", "kernel-basic", "kernel-medium" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
     // The libraries and the second compiler, where a machine has them.
-    "libraries": { "sets": [ "quick" ], "contenders": [ "ifx", "mkl", "blis", "openblas", "kernel-basic", "kernel-medium" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
-    "libraries-sections": { "sets": [ "sections" ], "contenders": [ "ifx", "mkl", "blis", "openblas", "kernel-basic", "kernel-medium" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
+    "libraries": { "sets": [ "quick" ], "contenders": [ "ifx", "mkl", "mkl-gfortran", "blis", "openblas", "kernel-basic", "kernel-medium" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
+    "libraries-sections": { "sets": [ "sections" ], "contenders": [ "ifx", "mkl", "mkl-gfortran", "blis", "openblas", "kernel-basic", "kernel-medium" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
     // What a runtime that calls the kernel adds to it, where a machine
     // can read that runtime's package.
     "runtime": { "sets": [ "quick" ], "contenders": [ "kernel-basic", "fortrania-basic", "kernel-higher", "fortrania-higher" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
