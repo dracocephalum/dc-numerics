@@ -65,6 +65,29 @@
       "arguments": [ "shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "Medium" ],
       "league": "fastest"
     },
+    // The kernel of another commit, built beside this one, where a
+    // machine has such a checkout and names it {base}: what a change
+    // is set against on the machine it is measured on, in one run.
+    "kernel-base-basic": {
+      "command": "dotnet",
+      "arguments": [ "{base}/tools/benchmarking/suites/matmul/shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "Basic" ],
+      "league": "fastest"
+    },
+    "kernel-base-medium": {
+      "command": "dotnet",
+      "arguments": [ "{base}/tools/benchmarking/suites/matmul/shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "Medium" ],
+      "league": "fastest"
+    },
+    "kernel-base-high": {
+      "command": "dotnet",
+      "arguments": [ "{base}/tools/benchmarking/suites/matmul/shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "High" ],
+      "league": "fastest"
+    },
+    "kernel-base-higher": {
+      "command": "dotnet",
+      "arguments": [ "{base}/tools/benchmarking/suites/matmul/shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "Higher" ],
+      "league": "fastest"
+    },
     // The levels above it, each nearer and slower.
     "kernel-high": {
       "givesBounds": true,

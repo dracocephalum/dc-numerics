@@ -11,6 +11,10 @@
     // registry added, its packages mapped to it, and a token by the name
     // of an environment variable, never the token.
     "fortrania-registry": "path/to/nuget.local.config",
+    // A checkout of another commit of this repository, its kernel's shim
+    // built: `dotnet build tools/benchmarking/suites/matmul/shims/kernel
+    // -c Release` in it. The contenders `kernel-base-*` are its kernel.
+    "base": "path/to/a/checkout/of/another/commit",
     // How Intel's library is linked by the reference compiler, where a
     // machine has it and not the second compiler.
     "mkl": "-lmkl_rt",

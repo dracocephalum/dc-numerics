@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.X86;
 
 namespace Dracocephalum.Numerics.Benchmarking;
 
@@ -12,7 +13,7 @@ namespace Dracocephalum.Numerics.Benchmarking;
 /// <param name="Architecture">The architecture the driver ran on.</param>
 /// <param name="Cores">How many processors the system counts.</param>
 /// <param name="System">The system and its version.</param>
-/// <param name="VectorBits">The bits of the widest vector the platform works in on this machine, which is what a contender of the platform's has: a system that runs under another may be shown less than its processor's name promises. Nought in a run written before this was said.</param>
+/// <param name="VectorBits">The bits of the widest vector the processor shows the platform on this machine, which the kernel takes: a system that runs under another may be shown less than its processor's name promises. Nought in a run written before this was said.</param>
 internal sealed record MachineContext(string Processor, string Architecture, int Cores, string System, int VectorBits = 0)
 {
     /// <summary>Reads the machine the driver is running on.</summary>
@@ -69,9 +70,12 @@ internal sealed record MachineContext(string Processor, string Architecture, int
         return NamePart(implementer, part) is { } known ? $"{known} ({numbers})" : numbers;
     }
 
+    // As the kernel goes by: the processor's vectors of 512 bits where it
+    // has them, though the platform, on some processors, takes narrower
+    // ones of itself.
     private static int ReadVectorBits()
     {
-        if (Vector512.IsHardwareAccelerated)
+        if (Vector512.IsHardwareAccelerated || Avx512F.IsSupported)
         {
             return 512;
         }
