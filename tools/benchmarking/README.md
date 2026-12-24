@@ -229,6 +229,17 @@ promise their level's ceiling, the longest chain of a sum times half a
 unit of the type, of the sum of the sizes of an element's products:
 [`docs/design/fused-arithmetic.md`](../../docs/design/fused-arithmetic.md#a-level-has-a-ceiling-the-longest-chain-of-a-sum).
 
+### Every contender in roundings
+
+A contender that promises nothing is still read in the measure a
+ceiling is counted in. The referee says, for each element, what one
+rounding may cost it: half a unit of the type, of the sum of the sizes
+of the element's products, worked out with nothing rounded. The report
+then gives each contender's farthest value of a case in so many of
+those. A sum rounded once stays within 1, a chain of n roundings
+within n, and a compiler's loop or a library is set beside the
+kernel's levels on one scale. It is a reading and fails nothing.
+
 ## Reading a run
 
     case                    gfortran, ns        gfortran-O0

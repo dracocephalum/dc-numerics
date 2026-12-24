@@ -11,4 +11,5 @@ namespace Dracocephalum.Numerics.Benchmarking;
 /// <param name="Failure">What went wrong, where something did.</param>
 /// <param name="MostOfBound">Of a contender that promises how near it comes: the most of its promise any value used, its distance from the referee's over what it may be at the most; past one, it broke the promise. Nothing of a contender that promises none.</param>
 /// <param name="PastBound">How many of its values are farther from the referee's than it promised.</param>
-internal sealed record NearnessMeasurement(string Case, string Contender, int Count, int Exact, int Wrong, double MostSteps, double MeanSteps, string? Failure, double? MostOfBound = null, int PastBound = 0);
+/// <param name="MostRoundings">The farthest any value is from the referee's, counted in what one rounding may cost it, which the referee says: half a unit of the type, of the sum of the sizes that make the value. Nothing where the referee says none.</param>
+internal sealed record NearnessMeasurement(string Case, string Contender, int Count, int Exact, int Wrong, double MostSteps, double MeanSteps, string? Failure, double? MostOfBound = null, int PastBound = 0, double? MostRoundings = null);

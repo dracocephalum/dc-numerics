@@ -207,6 +207,7 @@
     // The referee: each element of a product worked out with nothing
     // rounded, and rounded once. It is timed against nobody.
     "exact": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/referee/bin/Release/net10.0/matmul-referee.dll" ],
       "build": {
