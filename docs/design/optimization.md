@@ -147,6 +147,19 @@ what is planned of them is in
   time from 512; in vectors of 256 bits it came even at about 320 and
   took half the time at 768. Below, it costs up to five times as much, as
   what the tiles read fits the caches and copying it gains nothing.
+- **A thin product is not packed under fused arithmetic, however many
+  products it takes.** Its volume passes where packing begins while
+  it has a few rows or columns, and packing then copies matrices it
+  reads little of: 6 rows by 608 by 608 took 1.5 times a library's
+  time, where 6 by 512 by 512, below the volume, took 0.87. In vectors
+  of 512 bits a product is packed from 128 rows and 64 columns; in
+  narrower ones from 32 rows, whatever its columns. Found on hosted
+  machines with the ways of planning as contenders of one run, since
+  two runs there are two machines: 12 and 24 rows by 704 by 704 went
+  from 1.67 and 1.57 times the faster library's time to 0.94 and 0.80
+  in vectors of 512 bits, 704 by 16 by 704 from 1.42 to 0.75, and on a
+  processor of Arm 6 by 608 by 608 from 1.50 to 0.87. It changes no
+  bit: the tiles and the packed micro-kernels give one order's sums.
 - **In the narrowest vectors a micro-kernel multiplies by a value where
   it lies**, `MultiplyAddByScalar`, and spreads none over a vector. On
   an Arm processor spreading one takes a place a product and its sum
@@ -804,6 +817,12 @@ Of what is planned for a shape:
   packing sooner than `Medium`'s loops, loses a twentieth just below
   it; and a product of long sums would pack sooner than a cube of its
   volume.
+- **On a processor of Arm a product of few columns is packed, and one
+  of 32 to 96 rows.** Read where they lie they were faster in three
+  runs, by a tenth with 16 columns, and slower in a fourth by up to
+  two thirds, on a machine of the same processor's name; packing was
+  steady. What differed between the machines was not found. Vectors
+  of 256 bits take the same thresholds, not measured.
 - **Sums of several blocks go by the plain loops in any product of
   1,024 elements or fewer.** Where the rows fill the tiles, 16, 24 and
   32 of them, the loops read 1.02 to 1.08 of the tiles' time; one rule

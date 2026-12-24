@@ -212,7 +212,7 @@ internal static class ReportWriter
         var width = Math.Max(4, cases.Length == 0 ? 0 : cases.Max(name => name.Length));
 
         output.WriteLine($"{record.Suite}, preset {record.Preset}: each contender's time over that of {record.Reference}, the median of the rounds and their range.");
-        output.WriteLine($"{record.Machine.Processor}, {record.Machine.Architecture}, {record.Machine.System}");
+        output.WriteLine(record.Machine.Describe());
         if (record.MeasuredOn is { Processor: { } processor } on)
         {
             var ofCore = on.ProcessorsOfCore.Count > 1 ? $", whose core has {string.Join(" and ", on.ProcessorsOfCore)}" : string.Empty;

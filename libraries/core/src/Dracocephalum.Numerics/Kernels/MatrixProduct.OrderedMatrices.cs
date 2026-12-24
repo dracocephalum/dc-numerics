@@ -48,6 +48,24 @@ internal static unsafe partial class MatrixProduct
         private const long OrderedPackingVolumeWide = 176L * 176 * 176;
         private const long OrderedPackingVolumeNarrower = 128L * 128 * 128;
 
+        // The fewest rows and columns a product has to be packed, however
+        // many products it takes: a thin one of many pays for the packing
+        // of matrices it then reads a few rows or columns of. Measured
+        // beside two libraries of linear algebra on hosted machines, the
+        // ways of planning as contenders of one run. In vectors of 512
+        // bits, on two processors: of 704 by 704 with 24 to 96 rows the
+        // tiles where the matrices lie took 0.55 to 0.9 of packing's
+        // time, and with 16 to 48 columns 0.5 to 0.95; with 64 columns
+        // packing was the faster by a twentieth, and 192 rows were not
+        // tried. In vectors of 128 bits, on a processor of Arm: with 6 to
+        // 24 rows 0.6 to 0.85, the same in every run; with 32 to 96 rows
+        // and with few columns the tiles were the faster in some runs and
+        // slower by up to two thirds in one, so those are packed.
+        // Vectors of 256 bits take the narrower's, not measured.
+        private const long FewestRowsForPackingWide = 128;
+        private const long FewestColumnsForPackingWide = 64;
+        private const long FewestRowsForPackingNarrower = 32;
+
         // How many products a product of matrices takes at most to be taken
         // by plain loops, where its order allows: below it the tiles cost
         // more to set up than they gain.
@@ -228,7 +246,9 @@ internal static unsafe partial class MatrixProduct
                 return new(MatrixProductRoutine.OrderedSmall, order, vectors, GetOnLinesWorkspaceBytes<T>(rows, columns, shared, FewestColumnsForAFusedCopy, vectors));
             }
 
-            return rows * columns * shared >= packingVolume
+            var isWide = vectors == MicroKernelShape.VectorKind.Bits512;
+            var isThin = rows < (isWide ? FewestRowsForPackingWide : FewestRowsForPackingNarrower) || (isWide && columns < FewestColumnsForPackingWide);
+            return rows * columns * shared >= packingVolume && !isThin
                 ? new(MatrixProductRoutine.OrderedPacked, order, vectors, GetOrderedWorkspaceBytes<T>(rows, columns, shared, order, vectors))
                 : new(MatrixProductRoutine.OrderedInPlace, order, vectors, GetOnLinesWorkspaceBytes<T>(rows, columns, shared, FewestColumnsForAFusedCopy, vectors));
         }

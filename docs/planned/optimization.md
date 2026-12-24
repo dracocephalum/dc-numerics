@@ -450,6 +450,19 @@ to be seen, not to be closed. What follows, by what it would gain:
     products. `Medium` takes the loops there, and the levels above the
     tiles. To try: loops that fold tiers and cascades with eight sums
     under way; those there are have four, and took 2.2 to 3 times.
+- **On hosted machines, 2026-12-24, three of these are gone.** The
+  ladder and the families beside OpenBLAS and MKL, on processors of
+  x64 with vectors of 512 bits and on Neoverse-N2: at 129 to 192 a
+  side `Medium` took 0.75 to 0.9 of the faster library's time on x64
+  and its time on Arm; sums of 2 to 8 products a quarter to three
+  fifths on Arm and within a tenth on x64; 5 to 16 a side level on
+  x64 and 0.44 to 0.69 on Arm. What follows of them is of the machine
+  they were first measured on. Left on both: `Higher` about 15
+  hundredths behind on cubes from 32 a side; a product of one or two
+  rows 1.4 to 1.5 times OpenBLAS on x64; and on Arm a product of few
+  columns, 1.25 to 1.4 at 448 to 736 by 8, and `Medium` behind
+  `Higher` at 6 rows by 128 to 224, which a level that is a floor
+  need not be.
 - **129 to 192 a side, where packing begins**: `Medium` 1.43 times the
   faster library, 1.5 to 1.9 at 132 to 168. Packing now begins at 176
   a side in vectors of 512 bits, `docs/design/fused-arithmetic.md`,

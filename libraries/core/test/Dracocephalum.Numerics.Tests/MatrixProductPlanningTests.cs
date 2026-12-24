@@ -65,4 +65,93 @@ public class MatrixProductPlanningTests
             ((int)plan.Vectors).ShouldBeLessThanOrEqualTo(bits);
         }
     }
+
+    [Theory]
+    [InlineData(6, 800, 800, false)]
+    [InlineData(31, 704, 704, false)]
+    [InlineData(32, 704, 704, true)]
+    [InlineData(704, 8, 704, true)]
+    [InlineData(400, 400, 400, true)]
+    public void PlanMultiplyMatrices_OfALargeProductInNarrowerVectors_ShouldPackItOnlyFromThirtyTwoRows(long rows, long columns, long shared, bool isPacked)
+    {
+        // Arrange: vectors of 256 bits at the most, whatever the processor has.
+        var settings = new KernelOptions(ArithmeticAccuracy.Medium, 256);
+        if (!KernelVectors.HasAny<double>(256))
+        {
+            return;
+        }
+
+        // Act
+        var plan = MatrixProduct.PlanMultiplyMatrices<double>(settings, rows, columns, shared);
+
+        // Assert: a thin product of many products is read where it lies.
+        plan.Routine.ShouldBe(isPacked ? MatrixProductRoutine.OrderedPacked : MatrixProductRoutine.OrderedInPlace);
+    }
+
+    [Theory]
+    [InlineData(127, 704, 704, false)]
+    [InlineData(128, 704, 704, true)]
+    [InlineData(704, 63, 704, false)]
+    [InlineData(704, 64, 704, true)]
+    [InlineData(400, 400, 400, true)]
+    public void PlanMultiplyMatrices_OfALargeProductInVectorsOf512Bits_ShouldPackItOnlyFrom128RowsAnd64Columns(long rows, long columns, long shared, bool isPacked)
+    {
+        // Arrange: where the processor has such vectors.
+        var settings = new KernelOptions(ArithmeticAccuracy.Higher, int.MaxValue);
+        if (KernelVectors.ChooseKind<double>(int.MaxValue) != MicroKernelShape.VectorKind.Bits512)
+        {
+            return;
+        }
+
+        // Act
+        var plan = MatrixProduct.PlanMultiplyMatrices<double>(settings, rows, columns, shared);
+
+        // Assert
+        plan.Routine.ShouldBe(isPacked ? MatrixProductRoutine.OrderedPacked : MatrixProductRoutine.OrderedInPlace);
+    }
+
+    [Theory]
+    [InlineData(nameof(ArithmeticAccuracy.Medium), 24, 300, 300)]
+    [InlineData(nameof(ArithmeticAccuracy.Higher), 24, 300, 300)]
+    [InlineData(nameof(ArithmeticAccuracy.High), 100, 240, 240)]
+    [InlineData(nameof(ArithmeticAccuracy.Higher), 300, 40, 500)]
+    public unsafe void MultiplyMatrices_OfAThinProductOfManyProducts_ShouldGiveTheScalarBackendsBits(string level, int rows, int columns, int shared)
+    {
+        // Arrange: a product past where packing begins, thin enough in
+        // some vectors to be read where it lies; and the scalar backend,
+        // which defines every order.
+        var accuracy = Enum.Parse<ArithmeticAccuracy>(level);
+        var planned = new Kernel(new KernelOptions(accuracy, int.MaxValue)).PlanMultiplyMatrices<double>(rows, columns, shared);
+        var scalar = new Kernel(new KernelOptions(accuracy, 127)).PlanMultiplyMatrices<double>(rows, columns, shared);
+        var random = new Random(20261224);
+        var left = new double[rows * shared];
+        var right = new double[shared * columns];
+        for (var index = 0; index < left.Length; index++)
+        {
+            left[index] = (random.NextDouble() - 0.5) * Math.ScaleB(1.0, random.Next(-20, 21));
+        }
+
+        for (var index = 0; index < right.Length; index++)
+        {
+            right[index] = (random.NextDouble() - 0.5) * Math.ScaleB(1.0, random.Next(-20, 21));
+        }
+
+        var product = new double[rows * columns];
+        var expected = new double[rows * columns];
+        var workspace = new byte[Math.Max(planned.WorkspaceBytes, scalar.WorkspaceBytes) + 64];
+
+        // Act
+        fixed (double* l = left, r = right, p = product, e = expected)
+        {
+            fixed (byte* w = workspace)
+            {
+                var aligned = (byte*)(((nint)w + 63) & ~(nint)63);
+                Kernel.MultiplyMatrices(planned, l, rows, r, shared, p, rows, columns, shared, aligned);
+                Kernel.MultiplyMatrices(scalar, l, rows, r, shared, e, rows, columns, shared, aligned);
+            }
+        }
+
+        // Assert
+        ResultBits.AreSame<double>(product, expected).ShouldBeTrue();
+    }
 }

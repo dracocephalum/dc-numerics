@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
 
 namespace Dracocephalum.Numerics.Benchmarking;
 
@@ -11,12 +12,20 @@ namespace Dracocephalum.Numerics.Benchmarking;
 /// <param name="Architecture">The architecture the driver ran on.</param>
 /// <param name="Cores">How many processors the system counts.</param>
 /// <param name="System">The system and its version.</param>
-internal sealed record MachineContext(string Processor, string Architecture, int Cores, string System)
+/// <param name="VectorBits">The bits of the widest vector the platform works in on this machine, which is what a contender of the platform's has: a system that runs under another may be shown less than its processor's name promises. Nought in a run written before this was said.</param>
+internal sealed record MachineContext(string Processor, string Architecture, int Cores, string System, int VectorBits = 0)
 {
     /// <summary>Reads the machine the driver is running on.</summary>
     /// <returns>What a run says of it.</returns>
     public static MachineContext Read() =>
-        new(ReadProcessor(), RuntimeInformation.ProcessArchitecture.ToString(), Environment.ProcessorCount, RuntimeInformation.OSDescription.Trim());
+        new(ReadProcessor(), RuntimeInformation.ProcessArchitecture.ToString(), Environment.ProcessorCount, RuntimeInformation.OSDescription.Trim(), ReadVectorBits());
+
+    /// <summary>Says a machine in a line: its processor, its architecture, the vectors where they are known, and its system.</summary>
+    /// <returns>The line.</returns>
+    public string Describe() =>
+        VectorBits > 0
+            ? $"{Processor}, {Architecture}, vectors of {VectorBits} bits, {System}"
+            : $"{Processor}, {Architecture}, {System}";
 
     /// <summary>Names a processor from the lines a Linux system lists its processors in.</summary>
     /// <param name="lines">The lines of the list, as <c>/proc/cpuinfo</c> has them.</param>
@@ -58,6 +67,21 @@ internal sealed record MachineContext(string Processor, string Architecture, int
 
         var numbers = $"implementer {implementer}, part {part}";
         return NamePart(implementer, part) is { } known ? $"{known} ({numbers})" : numbers;
+    }
+
+    private static int ReadVectorBits()
+    {
+        if (Vector512.IsHardwareAccelerated)
+        {
+            return 512;
+        }
+
+        if (Vector256.IsHardwareAccelerated)
+        {
+            return 256;
+        }
+
+        return Vector128.IsHardwareAccelerated ? 128 : 0;
     }
 
     private static string ReadProcessor()
