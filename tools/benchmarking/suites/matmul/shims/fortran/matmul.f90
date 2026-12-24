@@ -69,9 +69,11 @@ program matmul_shim
     else if (kind_name /= 'uniform' .and. kind_name /= 'wide') then
       write (*, '(a,i0,a)') 'error ', number, ' the kind of data is not one this shim has'
     else if (type_name == 'double') then
-      call run_double(number, word == 'values', kind_name, seed, minimum, int(sizes(1)), int(sizes(2)), int(sizes(3)), int(sizes(4:6)))
+      call run_double(number, word == 'values', kind_name, seed, minimum, int(sizes(1)), int(sizes(2)), int(sizes(3)), &
+        int(sizes(4:6)))
     else if (type_name == 'single') then
-      call run_single(number, word == 'values', kind_name, seed, minimum, int(sizes(1)), int(sizes(2)), int(sizes(3)), int(sizes(4:6)))
+      call run_single(number, word == 'values', kind_name, seed, minimum, int(sizes(1)), int(sizes(2)), int(sizes(3)), &
+        int(sizes(4:6)))
     else
       write (*, '(a,i0,a)') 'error ', number, ' the type is not one this shim has'
     end if
