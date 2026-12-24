@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using Dracocephalum.Numerics.Kernels;
 using Shouldly;
 
@@ -14,6 +15,11 @@ public unsafe class ArithmeticAccuracyLevelTests
     // The shared dimensions: within a part, a group and a block, at their
     // edges, and over several blocks.
     private static readonly int[] Lengths = [3, 10, 64, 65, 200, 1000];
+
+    // The errors of a product, kept from one test to the next: several
+    // tests ask for the same one, strict arithmetic's above all, and the
+    // exact sums are most of what each waits for.
+    private static readonly ConcurrentDictionary<(string Kind, int Shared, string? Level, bool IsCompensated), Lazy<IReadOnlyList<double>>> Errors = new();
 
     public static TheoryData<string, string> LevelsAndKinds
     {
@@ -122,7 +128,10 @@ public unsafe class ArithmeticAccuracyLevelTests
     // where no level is named, and otherwise by the order the level takes
     // a sum of this length in, with its compensation or without,
     // worked out by the scalar backend, whose bytes the SIMD backend gives.
-    private static List<double> GetErrors(string kind, int shared, string? level, bool isCompensated = true)
+    private static IReadOnlyList<double> GetErrors(string kind, int shared, string? level, bool isCompensated = true) =>
+        Errors.GetOrAdd((kind, shared, level, isCompensated), key => new(() => MeasureErrors(key.Kind, key.Shared, key.Level, key.IsCompensated))).Value;
+
+    private static List<double> MeasureErrors(string kind, int shared, string? level, bool isCompensated)
     {
         const int Rows = 20;
         const int Columns = 10;

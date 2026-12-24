@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using Dracocephalum.Numerics.Kernels;
@@ -132,25 +133,48 @@ public unsafe class MatrixProductOnLinesTests
         }
 
         var product = new T[rows * columns];
-        expected = new T[rows * columns];
         var bytes = Math.Max(plan.WorkspaceBytes, 64);
         var workspace = (byte*)NativeMemory.AlignedAlloc((nuint)bytes, 64);
         new Span<byte>(workspace, (int)bytes).Fill(0xFF);
-        fixed (T* r = right, p = product, e = expected, t = together)
+        fixed (T* r = right, p = product)
         {
             MatrixProduct.MultiplyMatrices(plan, left, stride, r, shared, p, rows, columns, shared, workspace);
-            if (settings.ArithmeticAccuracy != ArithmeticAccuracy.Basic)
-            {
-                MatrixProduct.Scalar.MultiplyMatrices<T, FusedArithmetic<T>>(t, rows, r, shared, e, rows, columns, shared, plan.Order);
-            }
-            else
-            {
-                MatrixProduct.Scalar.MultiplyMatrices<T, StrictArithmetic<T>>(t, rows, r, shared, e, rows, columns, shared);
-            }
         }
+
+        // The scalar backend's product follows from the shape, which the
+        // values are made from, and the order: it is worked out once for
+        // every width of vector and every way the matrix lies.
+        var isStrict = settings.ArithmeticAccuracy == ArithmeticAccuracy.Basic;
+        expected = Kept<T>.GetProduct((rows, columns, shared, isStrict, isStrict ? default : plan.Order), () =>
+        {
+            var scalar = new T[rows * columns];
+            fixed (T* r = right, e = scalar, t = together)
+            {
+                if (isStrict)
+                {
+                    MatrixProduct.Scalar.MultiplyMatrices<T, StrictArithmetic<T>>(t, rows, r, shared, e, rows, columns, shared);
+                }
+                else
+                {
+                    MatrixProduct.Scalar.MultiplyMatrices<T, FusedArithmetic<T>>(t, rows, r, shared, e, rows, columns, shared, plan.Order);
+                }
+            }
+
+            return scalar;
+        });
 
         NativeMemory.AlignedFree(workspace);
         NativeMemory.AlignedFree(held);
         return product;
+    }
+
+    // The scalar backend's products, kept from one case to the next.
+    private static class Kept<T>
+        where T : unmanaged, IBinaryFloatingPointIeee754<T>
+    {
+        private static readonly ConcurrentDictionary<(int Rows, int Columns, int Shared, bool IsStrict, SummationOrder Order), Lazy<T[]>> Products = new();
+
+        public static T[] GetProduct((int Rows, int Columns, int Shared, bool IsStrict, SummationOrder Order) of, Func<T[]> make) =>
+            Products.GetOrAdd(of, _ => new(make)).Value;
     }
 }
