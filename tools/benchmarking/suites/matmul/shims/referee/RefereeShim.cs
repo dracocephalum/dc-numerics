@@ -38,7 +38,7 @@ internal static class RefereeShim
             throw new ShimException("the case is not of three sizes or of six");
         }
 
-        if (asked.Kind is not ("uniform" or "wide"))
+        if (asked.Kind is not ("uniform" or "wide" or "ties"))
         {
             throw new ShimException("the kind of data is not one this shim has");
         }
@@ -51,6 +51,7 @@ internal static class RefereeShim
         var (rows, columns, shared) = ((int)asked.Parameters[0], (int)asked.Parameters[1], (int)asked.Parameters[2]);
         var isSingle = asked.Type == "single";
         var isWide = asked.Kind == "wide";
+        var isOfTies = asked.Kind == "ties";
 
         // The data as every shim makes it: the first matrix a column
         // after another, then the second, each value rounded to the
@@ -60,12 +61,12 @@ internal static class RefereeShim
         var right = new double[(long)shared * columns];
         for (var index = 0; index < left.Length; index++)
         {
-            left[index] = isSingle ? (float)generator.Draw(isWide) : generator.Draw(isWide);
+            left[index] = isOfTies ? TieData.GetLeft(index % rows, index / rows, shared, isSingle) : isSingle ? (float)generator.Draw(isWide) : generator.Draw(isWide);
         }
 
         for (var index = 0; index < right.Length; index++)
         {
-            right[index] = isSingle ? (float)generator.Draw(isWide) : generator.Draw(isWide);
+            right[index] = isOfTies ? TieData.GetRight(isSingle) : isSingle ? (float)generator.Draw(isWide) : generator.Draw(isWide);
         }
 
         var product = new double[(long)rows * columns];

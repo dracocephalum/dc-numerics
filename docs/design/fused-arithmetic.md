@@ -539,9 +539,19 @@ what a level may be chosen by.
   to 5,000 products of values across forty powers of two, in both
   precisions, no level used more than two fifths of its ceiling, and
   `Highest` none of it. A chain understated four times over, tried, was
-  caught in four cases. That shows the ceiling is not broken on such
-  data, and not that it is the least there is: data made to reach it
-  is not built.
+  caught in four cases.
+- **Data made to reach a ceiling reaches two of them.** A sum of one
+  product of one and, after it, products of half a unit in the last
+  place of one loses each of them whole to a chain that carries the
+  one: a tie, rounded to the even value. With the small products
+  every so many steps apart, the one some steps in, and both
+  directions tried, `Basic` comes to the whole of its ceiling and
+  `Medium` to 98 parts in a hundred of it, and neither past: those
+  two ceilings are the least there are. `High` comes to two thirds
+  and `Higher` to three quarters, whose sums fold part sums into one
+  another, which this data does not follow; whether their ceilings
+  can be reached is not shown. A chain understated by a twentieth
+  would now show at `Medium`.
 - **Strict arithmetic has no ceiling**: its sum is one chain from end
   to end, a product rounded and then each addition, as the language
   defines it. The table has it to be compared with.

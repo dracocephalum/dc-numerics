@@ -57,7 +57,7 @@ internal static unsafe class ProductShim
             throw new ShimException("rows lie some way apart, and an array has no fewer than its section");
         }
 
-        if (asked.Kind is not ("uniform" or "wide"))
+        if (asked.Kind is not ("uniform" or "wide" or "ties"))
         {
             throw new ShimException("the kind of data is not one this shim has");
         }
@@ -103,6 +103,8 @@ internal static unsafe class ProductShim
             // each in the order of its section's rows, as the Fortran
             // shim fills them.
             var isWide = asked.Kind == "wide";
+            var isOfTies = asked.Kind == "ties";
+            var isSingle = typeof(T) == typeof(float);
             var generator = new LehmerGenerator(asked.Seed);
             var ofData = default(BitChecksum);
             for (long column = 0; column < shared; column++)
@@ -110,7 +112,7 @@ internal static unsafe class ProductShim
                 for (long row = 0; row < rows; row++)
                 {
                     var at = firstOfLeft + (row * lie.LeftStep) + (column * leftColumn);
-                    *at = T.CreateTruncating(generator.Draw(isWide));
+                    *at = T.CreateTruncating(isOfTies ? TieData.GetLeft(row, column, shared, isSingle) : generator.Draw(isWide));
                     ofData.Take(double.CreateTruncating(*at));
                 }
             }
@@ -120,7 +122,7 @@ internal static unsafe class ProductShim
                 for (long row = 0; row < shared; row++)
                 {
                     var at = firstOfRight + (row * lie.RightStep) + (column * rightColumn);
-                    *at = T.CreateTruncating(generator.Draw(isWide));
+                    *at = T.CreateTruncating(isOfTies ? TieData.GetRight(isSingle) : generator.Draw(isWide));
                     ofData.Take(double.CreateTruncating(*at));
                 }
             }

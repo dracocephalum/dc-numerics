@@ -66,7 +66,7 @@ program matmul_shim
       write (*, '(a,i0,a)') 'error ', number, ' rows lie some way apart, and an array has no fewer than its section'
     else if (generator /= 'lehmer') then
       write (*, '(a,i0,a)') 'error ', number, ' the generator is not one this shim has'
-    else if (kind_name /= 'uniform' .and. kind_name /= 'wide') then
+    else if (kind_name /= 'uniform' .and. kind_name /= 'wide' .and. kind_name /= 'ties') then
       write (*, '(a,i0,a)') 'error ', number, ' the kind of data is not one this shim has'
     else if (type_name == 'double') then
       call run_double(number, word == 'values', kind_name, seed, minimum, int(sizes(1)), int(sizes(2)), int(sizes(3)), &
@@ -104,6 +104,34 @@ contains
       value = value * 2.0_dp**power
     end if
   end function draw
+
+  ! An element of the first matrix of the kind "ties", whose second
+  ! matrix is the same value throughout: each sum has one product of
+  ! one and after it products of half a unit in the last place of one,
+  ! which a chain of additions rounds away whole, each of them. A row
+  ! tries a way of its own to meet an order of adding: the small
+  ! products every so many steps apart, the one some steps in, and
+  ! from the last product backwards as from the first. Row and step
+  ! count from nought.
+  function tie_left(row, step, shared, is_single) result(value)
+    integer, intent(in) :: row, step, shared
+    logical, intent(in) :: is_single
+    real(dp) :: value
+    integer, parameter :: apart(10) = (/ 1, 2, 3, 4, 6, 8, 12, 16, 24, 32 /)
+    integer :: turn, at, of_one
+    turn = row / 10
+    at = step
+    if (mod(turn, 2) == 1) at = shared - 1 - step
+    of_one = min(mod(turn / 2, 16), shared - 1)
+    value = 0.0_dp
+    if (at < of_one) return
+    if (mod(at - of_one, apart(mod(row, 10) + 1)) /= 0) return
+    if (at == of_one) then
+      value = merge(2.0_dp**12, 2.0_dp**26, is_single)
+    else
+      value = merge(2.0_dp**(-12), 2.0_dp**(-27), is_single)
+    end if
+  end function tie_left
 
   ! What a generator starts from: the seed brought inside its range.
   function start(seed) result(state)
@@ -204,13 +232,21 @@ contains
     of_data = 0
     do j = 1, shared
       do i = 1, rows
-        a(lf + (i - 1) * ls, j) = draw(state, kind_name)
+        if (kind_name == 'ties') then
+          a(lf + (i - 1) * ls, j) = tie_left(i - 1, j - 1, shared, .false.)
+        else
+          a(lf + (i - 1) * ls, j) = draw(state, kind_name)
+        end if
         call take(a(lf + (i - 1) * ls, j), of_data(1), of_data(2))
       end do
     end do
     do j = 1, columns
       do i = 1, shared
-        b(rf + (i - 1) * rs, j) = draw(state, kind_name)
+        if (kind_name == 'ties') then
+          b(rf + (i - 1) * rs, j) = 2.0_dp**(-26)
+        else
+          b(rf + (i - 1) * rs, j) = draw(state, kind_name)
+        end if
         call take(b(rf + (i - 1) * rs, j), of_data(1), of_data(2))
       end do
     end do
@@ -298,13 +334,21 @@ contains
     of_data = 0
     do j = 1, shared
       do i = 1, rows
-        a(lf + (i - 1) * ls, j) = real(draw(state, kind_name), sp)
+        if (kind_name == 'ties') then
+          a(lf + (i - 1) * ls, j) = real(tie_left(i - 1, j - 1, shared, .true.), sp)
+        else
+          a(lf + (i - 1) * ls, j) = real(draw(state, kind_name), sp)
+        end if
         call take(real(a(lf + (i - 1) * ls, j), dp), of_data(1), of_data(2))
       end do
     end do
     do j = 1, columns
       do i = 1, shared
-        b(rf + (i - 1) * rs, j) = real(draw(state, kind_name), sp)
+        if (kind_name == 'ties') then
+          b(rf + (i - 1) * rs, j) = 2.0_sp**(-12)
+        else
+          b(rf + (i - 1) * rs, j) = real(draw(state, kind_name), sp)
+        end if
         call take(real(b(rf + (i - 1) * rs, j), dp), of_data(1), of_data(2))
       end do
     end do

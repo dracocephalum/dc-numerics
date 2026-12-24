@@ -229,6 +229,16 @@ promise their level's ceiling, the longest chain of a sum times half a
 unit of the type, of the sum of the sizes of an element's products:
 [`docs/design/fused-arithmetic.md`](../../docs/design/fused-arithmetic.md#a-level-has-a-ceiling-the-longest-chain-of-a-sum).
 
+The preset takes two sets. `accuracy` is data as it comes, values
+across forty powers of two, on which rounding errors mostly cancel and
+a level uses two fifths of its ceiling at the most. `ties` is data made
+to lose all a sum can: each sum has one product of one and, after it,
+products of half a unit in the last place of one, which a chain that
+carries the one rounds away whole, each of them. A row tries a way of
+its own to meet an order of adding. On it `Basic` and `Medium` come to
+their ceilings and stay within them, so a chain longer than a level
+says would show.
+
 ### Every contender in roundings
 
 A contender that promises nothing is still read in the measure a
