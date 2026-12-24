@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using Dracocephalum.Numerics.Kernels;
 
 namespace Dracocephalum.Numerics.MicroKernelGenerator;
@@ -18,7 +19,7 @@ namespace Dracocephalum.Numerics.MicroKernelGenerator;
 /// the caller's, which hands a whole tile of its own instead.
 /// <c>docs/design/fused-arithmetic.md</c> has the orders.
 /// </remarks>
-internal static class OrderedMicroKernelSource
+internal static partial class OrderedMicroKernelSource
 {
     /// <summary>The file the micro-kernels are written to, from the repository's root.</summary>
     internal const string GeneratedFile = "libraries/core/src/Dracocephalum.Numerics/Kernels/MatrixProduct.OrderedMicroKernels.g.cs";
@@ -49,7 +50,13 @@ internal static class OrderedMicroKernelSource
     internal static string Write(IEnumerable<MicroKernelShape> tiles, IEnumerable<MicroKernelShape> inPlaceTiles)
     {
         var source = new StringBuilder();
-        void Line(string line = "") => source.Append(line).Append('\n');
+
+        // A vector is read and stored by the platform's own instruction
+        // for it, named directly: its friendlier methods are methods, each
+        // of which the platform's compiler has to put in place of its
+        // call, and it puts only so many into one method. A micro-kernel
+        // of many sums ran out, and its last reads and stores were calls.
+        void Line(string line = "") => source.Append(Store().Replace(Load().Replace(line, "$1.LoadUnsafe(ref *($2))"), ".StoreUnsafe(ref *($1));")).Append('\n');
 
         Line("// SPDX-License-Identifier: Apache-2.0");
         Line("// Part of Dracocephalum.Numerics: kernels of numerical work over many elements at once.");
@@ -121,7 +128,14 @@ internal static class OrderedMicroKernelSource
 
     // A routine that calls the micro-kernel of one kind for the kind of
     // vector given, so that the loops around them name no shape.
-    private static void WriteDispatch(Action<string> line, List<MicroKernelShape> tiles, string kind, string how)
+    [GeneratedRegex(@"(Vector\d+)\.Load\(((?:[^()]|\([^()]*\))*)\)")]
+    private static partial Regex Load();
+
+    [GeneratedRegex(@"\.Store\(((?:[^()]|\([^()]*\))*)\);")]
+    private static partial Regex Store();
+
+    private static void WriteDispatch(
+Action<string> line, List<MicroKernelShape> tiles, string kind, string how)
     {
         line($"        /// <summary>Adds the sums of one block, taken {how}, to tiles of the product, by the micro-kernel for the kind of vector given.</summary>");
         line("        [MethodImpl(MethodImplOptions.AggressiveInlining)]");
@@ -288,6 +302,11 @@ internal static class OrderedMicroKernelSource
     // folded into the sums held of as many parts, as a counter in binary
     // carries, the earlier first; what is held at the block's end added
     // from the longest held to the shortest.
+    // How many parts of a cascade have their folding written out, a power
+    // of two, and the levels that many fill.
+    private const int PartsWrittenOut = 4;
+    private const int LevelsWrittenOut = 2;
+
     private static void WriteCascade(Action<string> line, MicroKernelShape shape, bool isInPlace, bool isUnderMask = false)
     {
         var vector = GetSpelling(shape);
@@ -314,7 +333,58 @@ internal static class OrderedMicroKernelSource
         }
 
         line("                var count = 0;");
-        line("                for (var first = 0; first < depth; first += part)");
+        line("                var first = 0;");
+
+        // So many whole parts at a time, their folding written out.
+        // Which levels a part is carried through follows a counter, 0, 1,
+        // 0, 2, 0, 1, 0, 3: asked of each part by a loop, where a sum is
+        // then stored is known late, and a processor that reads ahead of
+        // its stores read the sums held too soon and began again, which
+        // cost a short part several times its additions. Written out,
+        // every part but the last of them stores where the code says,
+        // and the last asks of the levels above. The sums and their
+        // order are the loop's.
+        line($"                for (var reach = {PartsWrittenOut} * part; first <= depth - reach; first += reach)");
+        line("                {");
+        for (var index = 0; index < PartsWrittenOut; index++)
+        {
+            // The levels this part is carried through: as many as its
+            // number has ones at its end.
+            var carried = System.Numerics.BitOperations.TrailingZeroCount(~index);
+            line("                    {");
+            line($"                        var from = first + ({index} * part);");
+            line("                        var to = from + part;");
+            WritePart(line, shape, vector, "                        ", isInPlace, isUnderMask, "from", "to");
+            for (var below = 0; below < Math.Min(carried, LevelsWrittenOut); below++)
+            {
+                var from = below == 0 ? "scratch" : $"scratch + ({below} * level)";
+                ForEachSum(shape, (sum, at) => line($"                        {sum} = {vector.Load}({from} + ({at} * lanes)) + {sum};"));
+            }
+
+            if (index == PartsWrittenOut - 1)
+            {
+                line($"                        var held = scratch + ({LevelsWrittenOut} * level);");
+                line($"                        for (var bits = count >> {LevelsWrittenOut}; (bits & 1) == 1; bits >>= 1, held += level)");
+                line("                        {");
+                ForEachSum(shape, (sum, at) => line($"                            {sum} = {vector.Load}(held + ({at} * lanes)) + {sum};"));
+                line("                        }");
+                line(string.Empty);
+                ForEachSum(shape, (sum, at) => line($"                        {sum}.Store(held + ({at} * lanes));"));
+            }
+            else
+            {
+                var to = carried == 0 ? "scratch" : $"scratch + ({carried} * level)";
+                ForEachSum(shape, (sum, at) => line($"                        {sum}.Store({to} + ({at} * lanes));"));
+            }
+
+            line("                    }");
+            line(string.Empty);
+        }
+
+        line($"                    count += {PartsWrittenOut};");
+        line("                }");
+        line(string.Empty);
+        line("                for (; first < depth; first += part)");
         line("                {");
         line("                    var last = Math.Min(depth, first + part);");
         WritePart(line, shape, vector, "                    ", isInPlace, isUnderMask);
@@ -396,12 +466,12 @@ internal static class OrderedMicroKernelSource
     }
 
     // One part: its sums begun at nothing, and the products of its steps added.
-    private static void WritePart(Action<string> line, MicroKernelShape shape, VectorSpelling vector, string indent, bool isInPlace, bool isUnderMask)
+    private static void WritePart(Action<string> line, MicroKernelShape shape, VectorSpelling vector, string indent, bool isInPlace, bool isUnderMask, string from = "first", string to = "last")
     {
         ForEachSum(shape, (sum, _) => line($"{indent}var {sum} = {vector.Type}.Zero;"));
         line(isInPlace
-            ? $"{indent}for (var step = first; step < last; step++, a += leftStepStride)"
-            : $"{indent}for (var step = first; step < last; step++, a += leftStepStride, b += {shape.Columns})");
+            ? $"{indent}for (var step = {from}; step < {to}; step++, a += leftStepStride)"
+            : $"{indent}for (var step = {from}; step < {to}; step++, a += leftStepStride, b += {shape.Columns})");
         line($"{indent}{{");
         for (var vectorRow = 0; vectorRow < shape.Rows; vectorRow++)
         {
