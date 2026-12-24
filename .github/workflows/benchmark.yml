@@ -11,9 +11,6 @@
 name: Benchmark
 
 on:
-  # TEMPORARY, for the trial of this change before it is merged.
-  push:
-    branches: [benchmarks-on-windows-and-a-second-library]
   workflow_dispatch:
     inputs:
       preset:
@@ -86,7 +83,7 @@ jobs:
       # suite's file to take the reference compiler's conventions and one
       # thread. It is made for x64 alone.
       - name: Install Intel's library
-        if: (inputs.mkl || github.event_name == 'push') && runner.os == 'Linux' && runner.arch == 'X64'
+        if: inputs.mkl && runner.os == 'Linux' && runner.arch == 'X64'
         run: |
           python3 -m venv "$RUNNER_TEMP/mkl"
           "$RUNNER_TEMP/mkl/bin/pip" install --quiet mkl-devel

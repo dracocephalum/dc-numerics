@@ -130,6 +130,7 @@ there, which says so, and nobody else is stopped by it:
 | `kernel-medium`, `-high`, `-higher`, `-highest` | the same at each level whose order of a sum is the kernel's own |
 | `fortrania-basic` to `-highest` | a runtime that calls the kernel for a language of its own, [`shims/fortrania`](suites/matmul/shims/fortrania/FortraniaProductContender.cs): its package, with the kernel of this tree under it, called through a context as translated Fortran calls it; wants `{fortrania-registry}` |
 | `ifx` | `matmul.f90` by the second compiler, as it is told to be fast with every product and sum rounded as written; wants `{ifx}` |
+| `mkl-gfortran` | Intel's library by the reference compiler, for a machine that has not the second: the one library of it that chooses its parts as it is loaded, on one thread; wants `{mkl}`, how it is linked |
 | `mkl`, `blis`, `openblas` | a library's routine of the product each, on one thread: the same file with the product taken from [`gemm`](suites/matmul/shims/fortran/gemm/product_double.inc); want `{ifx}`, `{blis}` and `{openblas}` |
 | `exact` | the referee, [`shims/referee`](suites/matmul/shims/referee/RefereeShim.cs): each sum worked out with nothing rounded, and rounded once |
 
@@ -190,9 +191,20 @@ preset on each of the host's runners it lists, each another processor:
     gh workflow run Benchmark -f preset=libraries
     gh workflow run Benchmark -f preset=quick -f sets=ladder -f contenders=openblas,kernel-medium,kernel-higher
 
-A runner has the reference compiler, and the workflow installs the
-library it links by name; a contender that wants what a runner has not
-is left out there, as on any machine. Each runner's report is in its
+    gh workflow run Benchmark -f preset=libraries -f mkl=true
+
+It runs on Linux of x64 and of Arm64 and on Windows of x64. A runner has
+the reference compiler. On Linux the workflow installs OpenBLAS and
+links it by name; asked to, `mkl=true`, it installs Intel's library as
+well where the processor is x64, the contender `mkl-gfortran`, which is
+a large download and so is not taken unless asked for. On Windows there
+is the reference compiler and the kernel. A contender that wants what a
+runner has not is left out there, as on any machine.
+
+**Intel's library on a processor that is not Intel's** is that library
+on that processor and no more: it chooses its routines by the processor
+it finds, and the hosted runners of x64 are mostly AMD's. A run says
+which processor it was. Each runner's report is in its
 job's summary and its file an artifact of the run, which records the
 processor and the system and nothing else of the machine. A shared
 machine's times say little alone: read each contender against the
