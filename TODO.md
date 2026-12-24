@@ -17,9 +17,7 @@ undecided adds it here rather than mentioning it once in a conversation.
       that are as much that caller's as the kernel's. Nine sections that
       speak of both stayed in that caller's repository whole. Close by: a
       reading of `docs/planned` with that caller's, which sorts each
-      plan to the repository that is to build it; and the page
-      `PACKAGE.md` beside the library's project file before its first
-      release.
+      plan to the repository that is to build it.
 - [ ] **On a Windows runner the benchmarks have no library to set the
       kernel against, and none of Arm.** There the reference compiler is
       the runner's own and nothing installs a library of linear algebra;
@@ -48,13 +46,6 @@ undecided adds it here rather than mentioning it once in a conversation.
       stopgap; a private package's versions count against the account's
       storage. Close by: back to twenty once the library changes less
       often, or once it has a release for others to build against.
-- [ ] **Whether the `ci` package is to be seen.** `Dracocephalum.Numerics`
-      is first published by the `ci` pipeline from a public repository,
-      and so starts public on the host's registry; a `ci` package is
-      meant to stay private. Close by: the owner saying which it is to be
-      and, for private, changing it on the package's settings page on the
-      host, which no command does - `agentics/rules/delivery/github.md`,
-      *When a package is first published*.
 - [ ] **The convenience libraries of the test stack were kept without
       being confirmed.** `AutoFixture`, `Shouldly` and `DeepEqual` are
       referenced by every test project through `Tests.props`, as shipped.
