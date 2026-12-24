@@ -245,4 +245,46 @@ public class NearnessRunnerTests
             .ShouldBe([("breaks", 1, true), ("keeps", 0, true), ("promises-nothing", 0, false)]);
         measurements.ShouldAllBe(measurement => measurement.Failure == null);
     }
+
+    [Fact]
+    public void Measure_WhenTheRefereeSaysWhatARoundingCosts_ShouldCountTheFarthestValueInRoundings()
+    {
+        // Arrange: three steps and one step off, where a rounding costs two steps and half a step.
+        var step = Math.BitIncrement(1.0) - 1.0;
+        double[] exact = [1.0, 1.0, 1.0];
+        double[] values = [Step(1.0, 3), Step(1.0, 1), 1.0];
+        double[] ofOneRounding = [2 * step, 0.5 * step, 0.0];
+
+        // Act
+        var measurement = NearnessRunner.Measure(OfDoubles, "one", values, exact, null, ofOneRounding);
+
+        // Assert: one and a half roundings and two; a value whose rounding costs nothing is not counted.
+        measurement.MostRoundings.ShouldNotBeNull().ShouldBe(2, 1e-12);
+        measurement.MostOfBound.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Measure_WhenWhatARoundingCostsIsOfAnotherLength_ShouldSayNothingInRoundings()
+    {
+        // Act
+        var measurement = NearnessRunner.Measure(OfDoubles, "one", [1.0, 2.0], [1.0, 2.0], null, [1.0]);
+
+        // Assert
+        measurement.MostRoundings.ShouldBeNull();
+        measurement.Failure.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task RunAsync_WhenTheRefereeSaysWhatARoundingCosts_ShouldCountEveryContenderInIt()
+    {
+        // Arrange: a referee that gives bounds gives what one rounding costs.
+        var step = Math.BitIncrement(1.0) - 1.0;
+        var sessions = new Dictionary<string, IContenderSession> { ["near"] = MakeSession("lehmer", [Step(1.0, 3)]) };
+
+        // Act
+        var measurements = await NearnessRunner.RunAsync([OfDoubles], sessions, MakeSession("lehmer", [1.0], [step]), TestContext.Current.CancellationToken);
+
+        // Assert
+        measurements.ShouldHaveSingleItem().MostRoundings.ShouldNotBeNull().ShouldBe(3, 1e-12);
+    }
 }

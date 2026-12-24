@@ -233,6 +233,10 @@ read.
   the values past their bound, allowing the referee's own rounding
   beside it, says how much of its promise the farthest used, and fails
   the run where one is past. Built, for the kernel's levels.
+- **Every contender is read in roundings.** The referee says what one
+  rounding may cost each element, and each contender's farthest value
+  is given in so many: the scale a ceiling is counted in, for those
+  that promise none as well. Built.
 - **Still to build**: data that cancels to a condition number asked
   for, which only the driver can make and so is handed to the shims;
   cases whose truth is known by how they were built, so that a fault

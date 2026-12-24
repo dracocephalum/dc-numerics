@@ -63,7 +63,43 @@ internal static class ReportWriter
             output.WriteLine($"  {failure.Contender}, {failure.Case}: {failure.Failure}");
         }
 
+        WriteRoundings(output, nearness, contenders, cases, width);
         WriteBounds(output, nearness, cases, width);
+    }
+
+    // Every contender's farthest value in roundings, where the referee
+    // says what one costs: the measure a ceiling is counted in, so that
+    // one that promises none can be read beside one that does.
+    private static void WriteRoundings(TextWriter output, IReadOnlyList<NearnessMeasurement> nearness, string[] contenders, string[] cases, int width)
+    {
+        if (!nearness.Any(measurement => measurement.MostRoundings is not null))
+        {
+            return;
+        }
+
+        output.WriteLine("The farthest value of each, counted in roundings: its distance from the exact one over half a unit of the type,");
+        output.WriteLine("of the sum of the sizes of what was summed. A sum rounded once stays within 1; a chain of n roundings within n.");
+        output.WriteLine();
+        output.Write("case".PadRight(width));
+        foreach (var contender in contenders)
+        {
+            output.Write("  " + contender.PadLeft(18));
+        }
+
+        output.WriteLine();
+        foreach (var @case in cases)
+        {
+            output.Write(@case.PadRight(width));
+            foreach (var contender in contenders)
+            {
+                var roundings = nearness.FirstOrDefault(each => each.Case == @case && each.Contender == contender)?.MostRoundings;
+                output.Write("  " + (roundings is { } most ? most.ToString(most < 100 ? "0.##" : "0.#e0", CultureInfo.InvariantCulture) : "-").PadLeft(18));
+            }
+
+            output.WriteLine();
+        }
+
+        output.WriteLine();
     }
 
     // Of the contenders that promise how near they come: how much of the

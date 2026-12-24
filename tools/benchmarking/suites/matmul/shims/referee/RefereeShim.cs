@@ -13,13 +13,23 @@ internal static class RefereeShim
     /// <param name="output">Where the answers go.</param>
     /// <returns>Zero.</returns>
     public static int Run(TextReader input, TextWriter output) =>
-        Shim.Run(input, output, ["lehmer"], static _ => throw new ShimException("the referee gives values and is timed against nobody"), Multiply);
+        Shim.Run(input, output, ["lehmer"], static _ => throw new ShimException("the referee gives values and is timed against nobody"), Multiply, MeasureOneRounding);
 
     /// <summary>Gives a case's product, each element correctly rounded.</summary>
     /// <param name="asked">The case.</param>
     /// <returns>The elements, a column after another, each as a double.</returns>
     /// <exception cref="ShimException">The case is not one the referee has.</exception>
-    internal static IReadOnlyList<double> Multiply(ShimCase asked)
+    internal static IReadOnlyList<double> Multiply(ShimCase asked) => Sum(asked, isOfSizes: false);
+
+    /// <summary>Gives, for each element of a case's product, what one rounding may cost it: half a unit in the last place of the case's type, of the sum of the sizes of the element's products, which is worked out with nothing rounded.</summary>
+    /// <param name="asked">The case.</param>
+    /// <returns>For each element, a column after another, that much: the measure an error is counted in where it is counted in roundings.</returns>
+    /// <exception cref="ShimException">The case is not one the referee has.</exception>
+    internal static IReadOnlyList<double> MeasureOneRounding(ShimCase asked) => Sum(asked, isOfSizes: true);
+
+    // Each element's sum of its products, or of their sizes with half a
+    // unit of the type taken of it.
+    private static double[] Sum(ShimCase asked, bool isOfSizes)
     {
         // Six sizes say how the matrices lie in their arrays, which changes
         // no value of them: the referee works on the values.
@@ -66,10 +76,16 @@ internal static class RefereeShim
                 var sum = default(ExactSum);
                 for (var step = 0; step < shared; step++)
                 {
-                    sum.AddProduct(left[row + ((long)step * rows)], right[step + ((long)column * shared)]);
+                    var ofLeft = left[row + ((long)step * rows)];
+                    var ofRight = right[step + ((long)column * shared)];
+                    sum.AddProduct(isOfSizes ? Math.Abs(ofLeft) : ofLeft, isOfSizes ? Math.Abs(ofRight) : ofRight);
                 }
 
-                product[row + ((long)column * rows)] = isSingle ? sum.ToSingle() : sum.ToDouble();
+                // Half a unit of a type is a power of two, which scales a
+                // double and rounds nothing.
+                product[row + ((long)column * rows)] = isOfSizes
+                    ? Math.ScaleB(sum.ToDouble(), isSingle ? -24 : -53)
+                    : isSingle ? sum.ToSingle() : sum.ToDouble();
             }
         }
 
