@@ -142,6 +142,14 @@ sum*](#the-adding-of-blocks-is-compensated-in-a-long-sum).
   `MatrixProduct.OrderedMicroKernels.g.cs`. A block's last part goes from
   the registers to the product, and a group's to the block's sum, never
   by way of memory.
+- **A micro-kernel reads and stores a vector by the platform's own
+  instruction for it**, `LoadUnsafe` and `StoreUnsafe`. The friendlier
+  methods are methods, which the platform's compiler puts in place of
+  their calls, and it puts only so many into one method: in a
+  micro-kernel made longer, of 28 sums, it ran out, and 129 reads and
+  stores were calls. Those written now have none either way, counted
+  in the code the compiler makes of each; it is the room a longer one
+  would need.
 - **What a cascade holds at a block's end is added a level at a time,
   for every sum of the tile at once.** Asked sum by sum, each level was
   asked about as often as the tile has sums, and a short block felt it:

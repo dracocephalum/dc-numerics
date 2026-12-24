@@ -30,6 +30,10 @@ on:
         description: Take Intel's library of linear algebra as well, where a runner's processor is x64 and its system Linux; a large download
         type: boolean
         default: false
+      base:
+        description: A branch, tag or commit whose kernel is built beside this one's, for the contenders kernel-base-* to be; none where empty
+        type: string
+        default: ''
       time-limit:
         description: The seconds a run may take before it starts no further case
         type: string
@@ -95,6 +99,18 @@ jobs:
           echo "mkl=-l:$library" >> "$GITHUB_ENV"
           echo "LIBRARY_PATH=$RUNNER_TEMP/mkl/lib" >> "$GITHUB_ENV"
           echo "LD_LIBRARY_PATH=$RUNNER_TEMP/mkl/lib" >> "$GITHUB_ENV"
+      # Another commit's kernel beside this one's: two runs here are two
+      # machines, so a change is set against what it changes in one run.
+      - name: Build the kernel of the base
+        if: inputs.base != ''
+        env:
+          BASE: ${{ inputs.base }}
+        run: |
+          git fetch --quiet --depth 1 origin "$BASE"
+          git worktree add --quiet "$RUNNER_TEMP/base" FETCH_HEAD
+          dotnet build "$RUNNER_TEMP/base/tools/benchmarking/suites/matmul/shims/kernel" -c Release --verbosity quiet
+          # What the suite's file calls {base}.
+          echo "base=$(cd "$RUNNER_TEMP/base" && pwd -W 2> /dev/null || pwd)" >> "$GITHUB_ENV"
       - name: The reference compiler
         run: gfortran --version | head -n 1
       - name: Build the driver

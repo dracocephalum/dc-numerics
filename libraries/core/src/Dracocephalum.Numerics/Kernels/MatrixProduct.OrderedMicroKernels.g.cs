@@ -285,8 +285,8 @@ internal static unsafe partial class MatrixProduct
                         var s1x13 = Vector512<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride, b += 14)
                         {
-                            var a0 = Vector512.Load(a);
-                            var a1 = Vector512.Load(a + (1 * lanes));
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
                             var b0 = Vector512.Create(b[0]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -335,323 +335,323 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
-                                s0x1.Store(scratch + (2 * lanes));
-                                s1x1.Store(scratch + (3 * lanes));
-                                s0x2.Store(scratch + (4 * lanes));
-                                s1x2.Store(scratch + (5 * lanes));
-                                s0x3.Store(scratch + (6 * lanes));
-                                s1x3.Store(scratch + (7 * lanes));
-                                s0x4.Store(scratch + (8 * lanes));
-                                s1x4.Store(scratch + (9 * lanes));
-                                s0x5.Store(scratch + (10 * lanes));
-                                s1x5.Store(scratch + (11 * lanes));
-                                s0x6.Store(scratch + (12 * lanes));
-                                s1x6.Store(scratch + (13 * lanes));
-                                s0x7.Store(scratch + (14 * lanes));
-                                s1x7.Store(scratch + (15 * lanes));
-                                s0x8.Store(scratch + (16 * lanes));
-                                s1x8.Store(scratch + (17 * lanes));
-                                s0x9.Store(scratch + (18 * lanes));
-                                s1x9.Store(scratch + (19 * lanes));
-                                s0x10.Store(scratch + (20 * lanes));
-                                s1x10.Store(scratch + (21 * lanes));
-                                s0x11.Store(scratch + (22 * lanes));
-                                s1x11.Store(scratch + (23 * lanes));
-                                s0x12.Store(scratch + (24 * lanes));
-                                s1x12.Store(scratch + (25 * lanes));
-                                s0x13.Store(scratch + (26 * lanes));
-                                s1x13.Store(scratch + (27 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s1x1.StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                s1x2.StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                s1x3.StoreUnsafe(ref *(scratch + (7 * lanes)));
+                                s0x4.StoreUnsafe(ref *(scratch + (8 * lanes)));
+                                s1x4.StoreUnsafe(ref *(scratch + (9 * lanes)));
+                                s0x5.StoreUnsafe(ref *(scratch + (10 * lanes)));
+                                s1x5.StoreUnsafe(ref *(scratch + (11 * lanes)));
+                                s0x6.StoreUnsafe(ref *(scratch + (12 * lanes)));
+                                s1x6.StoreUnsafe(ref *(scratch + (13 * lanes)));
+                                s0x7.StoreUnsafe(ref *(scratch + (14 * lanes)));
+                                s1x7.StoreUnsafe(ref *(scratch + (15 * lanes)));
+                                s0x8.StoreUnsafe(ref *(scratch + (16 * lanes)));
+                                s1x8.StoreUnsafe(ref *(scratch + (17 * lanes)));
+                                s0x9.StoreUnsafe(ref *(scratch + (18 * lanes)));
+                                s1x9.StoreUnsafe(ref *(scratch + (19 * lanes)));
+                                s0x10.StoreUnsafe(ref *(scratch + (20 * lanes)));
+                                s1x10.StoreUnsafe(ref *(scratch + (21 * lanes)));
+                                s0x11.StoreUnsafe(ref *(scratch + (22 * lanes)));
+                                s1x11.StoreUnsafe(ref *(scratch + (23 * lanes)));
+                                s0x12.StoreUnsafe(ref *(scratch + (24 * lanes)));
+                                s1x12.StoreUnsafe(ref *(scratch + (25 * lanes)));
+                                s0x13.StoreUnsafe(ref *(scratch + (26 * lanes)));
+                                s1x13.StoreUnsafe(ref *(scratch + (27 * lanes)));
                             }
                             else
                             {
-                                (Vector512.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector512.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
-                                (Vector512.Load(scratch + (2 * lanes)) + s0x1).Store(scratch + (2 * lanes));
-                                (Vector512.Load(scratch + (3 * lanes)) + s1x1).Store(scratch + (3 * lanes));
-                                (Vector512.Load(scratch + (4 * lanes)) + s0x2).Store(scratch + (4 * lanes));
-                                (Vector512.Load(scratch + (5 * lanes)) + s1x2).Store(scratch + (5 * lanes));
-                                (Vector512.Load(scratch + (6 * lanes)) + s0x3).Store(scratch + (6 * lanes));
-                                (Vector512.Load(scratch + (7 * lanes)) + s1x3).Store(scratch + (7 * lanes));
-                                (Vector512.Load(scratch + (8 * lanes)) + s0x4).Store(scratch + (8 * lanes));
-                                (Vector512.Load(scratch + (9 * lanes)) + s1x4).Store(scratch + (9 * lanes));
-                                (Vector512.Load(scratch + (10 * lanes)) + s0x5).Store(scratch + (10 * lanes));
-                                (Vector512.Load(scratch + (11 * lanes)) + s1x5).Store(scratch + (11 * lanes));
-                                (Vector512.Load(scratch + (12 * lanes)) + s0x6).Store(scratch + (12 * lanes));
-                                (Vector512.Load(scratch + (13 * lanes)) + s1x6).Store(scratch + (13 * lanes));
-                                (Vector512.Load(scratch + (14 * lanes)) + s0x7).Store(scratch + (14 * lanes));
-                                (Vector512.Load(scratch + (15 * lanes)) + s1x7).Store(scratch + (15 * lanes));
-                                (Vector512.Load(scratch + (16 * lanes)) + s0x8).Store(scratch + (16 * lanes));
-                                (Vector512.Load(scratch + (17 * lanes)) + s1x8).Store(scratch + (17 * lanes));
-                                (Vector512.Load(scratch + (18 * lanes)) + s0x9).Store(scratch + (18 * lanes));
-                                (Vector512.Load(scratch + (19 * lanes)) + s1x9).Store(scratch + (19 * lanes));
-                                (Vector512.Load(scratch + (20 * lanes)) + s0x10).Store(scratch + (20 * lanes));
-                                (Vector512.Load(scratch + (21 * lanes)) + s1x10).Store(scratch + (21 * lanes));
-                                (Vector512.Load(scratch + (22 * lanes)) + s0x11).Store(scratch + (22 * lanes));
-                                (Vector512.Load(scratch + (23 * lanes)) + s1x11).Store(scratch + (23 * lanes));
-                                (Vector512.Load(scratch + (24 * lanes)) + s0x12).Store(scratch + (24 * lanes));
-                                (Vector512.Load(scratch + (25 * lanes)) + s1x12).Store(scratch + (25 * lanes));
-                                (Vector512.Load(scratch + (26 * lanes)) + s0x13).Store(scratch + (26 * lanes));
-                                (Vector512.Load(scratch + (27 * lanes)) + s1x13).Store(scratch + (27 * lanes));
+                                (Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1).StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2).StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3).StoreUnsafe(ref *(scratch + (7 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (8 * lanes))) + s0x4).StoreUnsafe(ref *(scratch + (8 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (9 * lanes))) + s1x4).StoreUnsafe(ref *(scratch + (9 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (10 * lanes))) + s0x5).StoreUnsafe(ref *(scratch + (10 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (11 * lanes))) + s1x5).StoreUnsafe(ref *(scratch + (11 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (12 * lanes))) + s0x6).StoreUnsafe(ref *(scratch + (12 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (13 * lanes))) + s1x6).StoreUnsafe(ref *(scratch + (13 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (14 * lanes))) + s0x7).StoreUnsafe(ref *(scratch + (14 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (15 * lanes))) + s1x7).StoreUnsafe(ref *(scratch + (15 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (16 * lanes))) + s0x8).StoreUnsafe(ref *(scratch + (16 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (17 * lanes))) + s1x8).StoreUnsafe(ref *(scratch + (17 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (18 * lanes))) + s0x9).StoreUnsafe(ref *(scratch + (18 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (19 * lanes))) + s1x9).StoreUnsafe(ref *(scratch + (19 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (20 * lanes))) + s0x10).StoreUnsafe(ref *(scratch + (20 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (21 * lanes))) + s1x10).StoreUnsafe(ref *(scratch + (21 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (22 * lanes))) + s0x11).StoreUnsafe(ref *(scratch + (22 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (23 * lanes))) + s1x11).StoreUnsafe(ref *(scratch + (23 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (24 * lanes))) + s0x12).StoreUnsafe(ref *(scratch + (24 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (25 * lanes))) + s1x12).StoreUnsafe(ref *(scratch + (25 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (26 * lanes))) + s0x13).StoreUnsafe(ref *(scratch + (26 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (27 * lanes))) + s1x13).StoreUnsafe(ref *(scratch + (27 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector512.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector512.Load(scratch + (2 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector512.Load(scratch + (3 * lanes)) + s1x1;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s1x1 : Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector512.Load(scratch + (4 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (4 * lanes)) + ofGroup).Store(gathered + (4 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector512.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (4 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector512.Load(scratch + (5 * lanes)) + s1x2;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (5 * lanes)) + ofGroup).Store(gathered + (5 * lanes));
+                                var ofGroup = first == outer ? s1x2 : Vector512.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (5 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector512.Load(scratch + (6 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (6 * lanes)) + ofGroup).Store(gathered + (6 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector512.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (6 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector512.Load(scratch + (7 * lanes)) + s1x3;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (7 * lanes)) + ofGroup).Store(gathered + (7 * lanes));
+                                var ofGroup = first == outer ? s1x3 : Vector512.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (7 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x4 : Vector512.Load(scratch + (8 * lanes)) + s0x4;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (8 * lanes)) + ofGroup).Store(gathered + (8 * lanes));
+                                var ofGroup = first == outer ? s0x4 : Vector512.LoadUnsafe(ref *(scratch + (8 * lanes))) + s0x4;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (8 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (8 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x4 : Vector512.Load(scratch + (9 * lanes)) + s1x4;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (9 * lanes)) + ofGroup).Store(gathered + (9 * lanes));
+                                var ofGroup = first == outer ? s1x4 : Vector512.LoadUnsafe(ref *(scratch + (9 * lanes))) + s1x4;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (9 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (9 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x5 : Vector512.Load(scratch + (10 * lanes)) + s0x5;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (10 * lanes)) + ofGroup).Store(gathered + (10 * lanes));
+                                var ofGroup = first == outer ? s0x5 : Vector512.LoadUnsafe(ref *(scratch + (10 * lanes))) + s0x5;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (10 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (10 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x5 : Vector512.Load(scratch + (11 * lanes)) + s1x5;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (11 * lanes)) + ofGroup).Store(gathered + (11 * lanes));
+                                var ofGroup = first == outer ? s1x5 : Vector512.LoadUnsafe(ref *(scratch + (11 * lanes))) + s1x5;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (11 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (11 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x6 : Vector512.Load(scratch + (12 * lanes)) + s0x6;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (12 * lanes)) + ofGroup).Store(gathered + (12 * lanes));
+                                var ofGroup = first == outer ? s0x6 : Vector512.LoadUnsafe(ref *(scratch + (12 * lanes))) + s0x6;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (12 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (12 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x6 : Vector512.Load(scratch + (13 * lanes)) + s1x6;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (13 * lanes)) + ofGroup).Store(gathered + (13 * lanes));
+                                var ofGroup = first == outer ? s1x6 : Vector512.LoadUnsafe(ref *(scratch + (13 * lanes))) + s1x6;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (13 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (13 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x7 : Vector512.Load(scratch + (14 * lanes)) + s0x7;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (14 * lanes)) + ofGroup).Store(gathered + (14 * lanes));
+                                var ofGroup = first == outer ? s0x7 : Vector512.LoadUnsafe(ref *(scratch + (14 * lanes))) + s0x7;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (14 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (14 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x7 : Vector512.Load(scratch + (15 * lanes)) + s1x7;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (15 * lanes)) + ofGroup).Store(gathered + (15 * lanes));
+                                var ofGroup = first == outer ? s1x7 : Vector512.LoadUnsafe(ref *(scratch + (15 * lanes))) + s1x7;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (15 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (15 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x8 : Vector512.Load(scratch + (16 * lanes)) + s0x8;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (16 * lanes)) + ofGroup).Store(gathered + (16 * lanes));
+                                var ofGroup = first == outer ? s0x8 : Vector512.LoadUnsafe(ref *(scratch + (16 * lanes))) + s0x8;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (16 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (16 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x8 : Vector512.Load(scratch + (17 * lanes)) + s1x8;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (17 * lanes)) + ofGroup).Store(gathered + (17 * lanes));
+                                var ofGroup = first == outer ? s1x8 : Vector512.LoadUnsafe(ref *(scratch + (17 * lanes))) + s1x8;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (17 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (17 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x9 : Vector512.Load(scratch + (18 * lanes)) + s0x9;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (18 * lanes)) + ofGroup).Store(gathered + (18 * lanes));
+                                var ofGroup = first == outer ? s0x9 : Vector512.LoadUnsafe(ref *(scratch + (18 * lanes))) + s0x9;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (18 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (18 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x9 : Vector512.Load(scratch + (19 * lanes)) + s1x9;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (19 * lanes)) + ofGroup).Store(gathered + (19 * lanes));
+                                var ofGroup = first == outer ? s1x9 : Vector512.LoadUnsafe(ref *(scratch + (19 * lanes))) + s1x9;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (19 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (19 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x10 : Vector512.Load(scratch + (20 * lanes)) + s0x10;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (20 * lanes)) + ofGroup).Store(gathered + (20 * lanes));
+                                var ofGroup = first == outer ? s0x10 : Vector512.LoadUnsafe(ref *(scratch + (20 * lanes))) + s0x10;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (20 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (20 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x10 : Vector512.Load(scratch + (21 * lanes)) + s1x10;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (21 * lanes)) + ofGroup).Store(gathered + (21 * lanes));
+                                var ofGroup = first == outer ? s1x10 : Vector512.LoadUnsafe(ref *(scratch + (21 * lanes))) + s1x10;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (21 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (21 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x11 : Vector512.Load(scratch + (22 * lanes)) + s0x11;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (22 * lanes)) + ofGroup).Store(gathered + (22 * lanes));
+                                var ofGroup = first == outer ? s0x11 : Vector512.LoadUnsafe(ref *(scratch + (22 * lanes))) + s0x11;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (22 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (22 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x11 : Vector512.Load(scratch + (23 * lanes)) + s1x11;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (23 * lanes)) + ofGroup).Store(gathered + (23 * lanes));
+                                var ofGroup = first == outer ? s1x11 : Vector512.LoadUnsafe(ref *(scratch + (23 * lanes))) + s1x11;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (23 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (23 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x12 : Vector512.Load(scratch + (24 * lanes)) + s0x12;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (24 * lanes)) + ofGroup).Store(gathered + (24 * lanes));
+                                var ofGroup = first == outer ? s0x12 : Vector512.LoadUnsafe(ref *(scratch + (24 * lanes))) + s0x12;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (24 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (24 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x12 : Vector512.Load(scratch + (25 * lanes)) + s1x12;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (25 * lanes)) + ofGroup).Store(gathered + (25 * lanes));
+                                var ofGroup = first == outer ? s1x12 : Vector512.LoadUnsafe(ref *(scratch + (25 * lanes))) + s1x12;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (25 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (25 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x13 : Vector512.Load(scratch + (26 * lanes)) + s0x13;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (26 * lanes)) + ofGroup).Store(gathered + (26 * lanes));
+                                var ofGroup = first == outer ? s0x13 : Vector512.LoadUnsafe(ref *(scratch + (26 * lanes))) + s0x13;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (26 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (26 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x13 : Vector512.Load(scratch + (27 * lanes)) + s1x13;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (27 * lanes)) + ofGroup).Store(gathered + (27 * lanes));
+                                var ofGroup = first == outer ? s1x13 : Vector512.LoadUnsafe(ref *(scratch + (27 * lanes))) + s1x13;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (27 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (27 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector512.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector512.Load(scratch + (2 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector512.Load(scratch + (3 * lanes)) + s1x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (1 * productStride)) + ofBlock).Store(at + (1 * lanes) + (1 * productStride));
+                                var ofGroup = first == outer ? s1x1 : Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector512.Load(scratch + (4 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (4 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector512.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector512.Load(scratch + (5 * lanes)) + s1x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (5 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (2 * productStride)) + ofBlock).Store(at + (1 * lanes) + (2 * productStride));
+                                var ofGroup = first == outer ? s1x2 : Vector512.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector512.Load(scratch + (6 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (6 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector512.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector512.Load(scratch + (7 * lanes)) + s1x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (7 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (3 * productStride)) + ofBlock).Store(at + (1 * lanes) + (3 * productStride));
+                                var ofGroup = first == outer ? s1x3 : Vector512.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x4 : Vector512.Load(scratch + (8 * lanes)) + s0x4;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (8 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (4 * productStride)) + ofBlock).Store(at + (4 * productStride));
+                                var ofGroup = first == outer ? s0x4 : Vector512.LoadUnsafe(ref *(scratch + (8 * lanes))) + s0x4;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (8 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (4 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (4 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x4 : Vector512.Load(scratch + (9 * lanes)) + s1x4;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (9 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (4 * productStride)) + ofBlock).Store(at + (1 * lanes) + (4 * productStride));
+                                var ofGroup = first == outer ? s1x4 : Vector512.LoadUnsafe(ref *(scratch + (9 * lanes))) + s1x4;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (9 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (4 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (4 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x5 : Vector512.Load(scratch + (10 * lanes)) + s0x5;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (10 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (5 * productStride)) + ofBlock).Store(at + (5 * productStride));
+                                var ofGroup = first == outer ? s0x5 : Vector512.LoadUnsafe(ref *(scratch + (10 * lanes))) + s0x5;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (10 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (5 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (5 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x5 : Vector512.Load(scratch + (11 * lanes)) + s1x5;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (11 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (5 * productStride)) + ofBlock).Store(at + (1 * lanes) + (5 * productStride));
+                                var ofGroup = first == outer ? s1x5 : Vector512.LoadUnsafe(ref *(scratch + (11 * lanes))) + s1x5;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (11 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (5 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (5 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x6 : Vector512.Load(scratch + (12 * lanes)) + s0x6;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (12 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (6 * productStride)) + ofBlock).Store(at + (6 * productStride));
+                                var ofGroup = first == outer ? s0x6 : Vector512.LoadUnsafe(ref *(scratch + (12 * lanes))) + s0x6;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (12 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (6 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (6 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x6 : Vector512.Load(scratch + (13 * lanes)) + s1x6;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (13 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (6 * productStride)) + ofBlock).Store(at + (1 * lanes) + (6 * productStride));
+                                var ofGroup = first == outer ? s1x6 : Vector512.LoadUnsafe(ref *(scratch + (13 * lanes))) + s1x6;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (13 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (6 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (6 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x7 : Vector512.Load(scratch + (14 * lanes)) + s0x7;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (14 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (7 * productStride)) + ofBlock).Store(at + (7 * productStride));
+                                var ofGroup = first == outer ? s0x7 : Vector512.LoadUnsafe(ref *(scratch + (14 * lanes))) + s0x7;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (14 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (7 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (7 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x7 : Vector512.Load(scratch + (15 * lanes)) + s1x7;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (15 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (7 * productStride)) + ofBlock).Store(at + (1 * lanes) + (7 * productStride));
+                                var ofGroup = first == outer ? s1x7 : Vector512.LoadUnsafe(ref *(scratch + (15 * lanes))) + s1x7;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (15 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (7 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (7 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x8 : Vector512.Load(scratch + (16 * lanes)) + s0x8;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (16 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (8 * productStride)) + ofBlock).Store(at + (8 * productStride));
+                                var ofGroup = first == outer ? s0x8 : Vector512.LoadUnsafe(ref *(scratch + (16 * lanes))) + s0x8;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (16 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (8 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (8 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x8 : Vector512.Load(scratch + (17 * lanes)) + s1x8;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (17 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (8 * productStride)) + ofBlock).Store(at + (1 * lanes) + (8 * productStride));
+                                var ofGroup = first == outer ? s1x8 : Vector512.LoadUnsafe(ref *(scratch + (17 * lanes))) + s1x8;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (17 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (8 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (8 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x9 : Vector512.Load(scratch + (18 * lanes)) + s0x9;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (18 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (9 * productStride)) + ofBlock).Store(at + (9 * productStride));
+                                var ofGroup = first == outer ? s0x9 : Vector512.LoadUnsafe(ref *(scratch + (18 * lanes))) + s0x9;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (18 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (9 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (9 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x9 : Vector512.Load(scratch + (19 * lanes)) + s1x9;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (19 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (9 * productStride)) + ofBlock).Store(at + (1 * lanes) + (9 * productStride));
+                                var ofGroup = first == outer ? s1x9 : Vector512.LoadUnsafe(ref *(scratch + (19 * lanes))) + s1x9;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (19 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (9 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (9 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x10 : Vector512.Load(scratch + (20 * lanes)) + s0x10;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (20 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (10 * productStride)) + ofBlock).Store(at + (10 * productStride));
+                                var ofGroup = first == outer ? s0x10 : Vector512.LoadUnsafe(ref *(scratch + (20 * lanes))) + s0x10;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (20 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (10 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (10 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x10 : Vector512.Load(scratch + (21 * lanes)) + s1x10;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (21 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (10 * productStride)) + ofBlock).Store(at + (1 * lanes) + (10 * productStride));
+                                var ofGroup = first == outer ? s1x10 : Vector512.LoadUnsafe(ref *(scratch + (21 * lanes))) + s1x10;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (21 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (10 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (10 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x11 : Vector512.Load(scratch + (22 * lanes)) + s0x11;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (22 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (11 * productStride)) + ofBlock).Store(at + (11 * productStride));
+                                var ofGroup = first == outer ? s0x11 : Vector512.LoadUnsafe(ref *(scratch + (22 * lanes))) + s0x11;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (22 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (11 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (11 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x11 : Vector512.Load(scratch + (23 * lanes)) + s1x11;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (23 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (11 * productStride)) + ofBlock).Store(at + (1 * lanes) + (11 * productStride));
+                                var ofGroup = first == outer ? s1x11 : Vector512.LoadUnsafe(ref *(scratch + (23 * lanes))) + s1x11;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (23 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (11 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (11 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x12 : Vector512.Load(scratch + (24 * lanes)) + s0x12;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (24 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (12 * productStride)) + ofBlock).Store(at + (12 * productStride));
+                                var ofGroup = first == outer ? s0x12 : Vector512.LoadUnsafe(ref *(scratch + (24 * lanes))) + s0x12;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (24 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (12 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (12 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x12 : Vector512.Load(scratch + (25 * lanes)) + s1x12;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (25 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (12 * productStride)) + ofBlock).Store(at + (1 * lanes) + (12 * productStride));
+                                var ofGroup = first == outer ? s1x12 : Vector512.LoadUnsafe(ref *(scratch + (25 * lanes))) + s1x12;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (25 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (12 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (12 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x13 : Vector512.Load(scratch + (26 * lanes)) + s0x13;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (26 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (13 * productStride)) + ofBlock).Store(at + (13 * productStride));
+                                var ofGroup = first == outer ? s0x13 : Vector512.LoadUnsafe(ref *(scratch + (26 * lanes))) + s0x13;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (26 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (13 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (13 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x13 : Vector512.Load(scratch + (27 * lanes)) + s1x13;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (27 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (13 * productStride)) + ofBlock).Store(at + (1 * lanes) + (13 * productStride));
+                                var ofGroup = first == outer ? s1x13 : Vector512.LoadUnsafe(ref *(scratch + (27 * lanes))) + s1x13;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (27 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (13 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (13 * productStride)));
                             }
                         }
                     }
@@ -719,8 +719,8 @@ internal static unsafe partial class MatrixProduct
                     var s1x13 = Vector512<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride, b += 14)
                     {
-                        var a0 = Vector512.Load(a);
-                        var a1 = Vector512.Load(a + (1 * lanes));
+                        var a0 = Vector512.LoadUnsafe(ref *(a));
+                        var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
                         var b0 = Vector512.Create(b[0]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -768,162 +768,162 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector512.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector512.Load(held + (1 * lanes)) + s1x0;
-                        s0x1 = Vector512.Load(held + (2 * lanes)) + s0x1;
-                        s1x1 = Vector512.Load(held + (3 * lanes)) + s1x1;
-                        s0x2 = Vector512.Load(held + (4 * lanes)) + s0x2;
-                        s1x2 = Vector512.Load(held + (5 * lanes)) + s1x2;
-                        s0x3 = Vector512.Load(held + (6 * lanes)) + s0x3;
-                        s1x3 = Vector512.Load(held + (7 * lanes)) + s1x3;
-                        s0x4 = Vector512.Load(held + (8 * lanes)) + s0x4;
-                        s1x4 = Vector512.Load(held + (9 * lanes)) + s1x4;
-                        s0x5 = Vector512.Load(held + (10 * lanes)) + s0x5;
-                        s1x5 = Vector512.Load(held + (11 * lanes)) + s1x5;
-                        s0x6 = Vector512.Load(held + (12 * lanes)) + s0x6;
-                        s1x6 = Vector512.Load(held + (13 * lanes)) + s1x6;
-                        s0x7 = Vector512.Load(held + (14 * lanes)) + s0x7;
-                        s1x7 = Vector512.Load(held + (15 * lanes)) + s1x7;
-                        s0x8 = Vector512.Load(held + (16 * lanes)) + s0x8;
-                        s1x8 = Vector512.Load(held + (17 * lanes)) + s1x8;
-                        s0x9 = Vector512.Load(held + (18 * lanes)) + s0x9;
-                        s1x9 = Vector512.Load(held + (19 * lanes)) + s1x9;
-                        s0x10 = Vector512.Load(held + (20 * lanes)) + s0x10;
-                        s1x10 = Vector512.Load(held + (21 * lanes)) + s1x10;
-                        s0x11 = Vector512.Load(held + (22 * lanes)) + s0x11;
-                        s1x11 = Vector512.Load(held + (23 * lanes)) + s1x11;
-                        s0x12 = Vector512.Load(held + (24 * lanes)) + s0x12;
-                        s1x12 = Vector512.Load(held + (25 * lanes)) + s1x12;
-                        s0x13 = Vector512.Load(held + (26 * lanes)) + s0x13;
-                        s1x13 = Vector512.Load(held + (27 * lanes)) + s1x13;
+                        s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        s0x1 = Vector512.LoadUnsafe(ref *(held + (2 * lanes))) + s0x1;
+                        s1x1 = Vector512.LoadUnsafe(ref *(held + (3 * lanes))) + s1x1;
+                        s0x2 = Vector512.LoadUnsafe(ref *(held + (4 * lanes))) + s0x2;
+                        s1x2 = Vector512.LoadUnsafe(ref *(held + (5 * lanes))) + s1x2;
+                        s0x3 = Vector512.LoadUnsafe(ref *(held + (6 * lanes))) + s0x3;
+                        s1x3 = Vector512.LoadUnsafe(ref *(held + (7 * lanes))) + s1x3;
+                        s0x4 = Vector512.LoadUnsafe(ref *(held + (8 * lanes))) + s0x4;
+                        s1x4 = Vector512.LoadUnsafe(ref *(held + (9 * lanes))) + s1x4;
+                        s0x5 = Vector512.LoadUnsafe(ref *(held + (10 * lanes))) + s0x5;
+                        s1x5 = Vector512.LoadUnsafe(ref *(held + (11 * lanes))) + s1x5;
+                        s0x6 = Vector512.LoadUnsafe(ref *(held + (12 * lanes))) + s0x6;
+                        s1x6 = Vector512.LoadUnsafe(ref *(held + (13 * lanes))) + s1x6;
+                        s0x7 = Vector512.LoadUnsafe(ref *(held + (14 * lanes))) + s0x7;
+                        s1x7 = Vector512.LoadUnsafe(ref *(held + (15 * lanes))) + s1x7;
+                        s0x8 = Vector512.LoadUnsafe(ref *(held + (16 * lanes))) + s0x8;
+                        s1x8 = Vector512.LoadUnsafe(ref *(held + (17 * lanes))) + s1x8;
+                        s0x9 = Vector512.LoadUnsafe(ref *(held + (18 * lanes))) + s0x9;
+                        s1x9 = Vector512.LoadUnsafe(ref *(held + (19 * lanes))) + s1x9;
+                        s0x10 = Vector512.LoadUnsafe(ref *(held + (20 * lanes))) + s0x10;
+                        s1x10 = Vector512.LoadUnsafe(ref *(held + (21 * lanes))) + s1x10;
+                        s0x11 = Vector512.LoadUnsafe(ref *(held + (22 * lanes))) + s0x11;
+                        s1x11 = Vector512.LoadUnsafe(ref *(held + (23 * lanes))) + s1x11;
+                        s0x12 = Vector512.LoadUnsafe(ref *(held + (24 * lanes))) + s0x12;
+                        s1x12 = Vector512.LoadUnsafe(ref *(held + (25 * lanes))) + s1x12;
+                        s0x13 = Vector512.LoadUnsafe(ref *(held + (26 * lanes))) + s0x13;
+                        s1x13 = Vector512.LoadUnsafe(ref *(held + (27 * lanes))) + s1x13;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
-                    s0x1.Store(held + (2 * lanes));
-                    s1x1.Store(held + (3 * lanes));
-                    s0x2.Store(held + (4 * lanes));
-                    s1x2.Store(held + (5 * lanes));
-                    s0x3.Store(held + (6 * lanes));
-                    s1x3.Store(held + (7 * lanes));
-                    s0x4.Store(held + (8 * lanes));
-                    s1x4.Store(held + (9 * lanes));
-                    s0x5.Store(held + (10 * lanes));
-                    s1x5.Store(held + (11 * lanes));
-                    s0x6.Store(held + (12 * lanes));
-                    s1x6.Store(held + (13 * lanes));
-                    s0x7.Store(held + (14 * lanes));
-                    s1x7.Store(held + (15 * lanes));
-                    s0x8.Store(held + (16 * lanes));
-                    s1x8.Store(held + (17 * lanes));
-                    s0x9.Store(held + (18 * lanes));
-                    s1x9.Store(held + (19 * lanes));
-                    s0x10.Store(held + (20 * lanes));
-                    s1x10.Store(held + (21 * lanes));
-                    s0x11.Store(held + (22 * lanes));
-                    s1x11.Store(held + (23 * lanes));
-                    s0x12.Store(held + (24 * lanes));
-                    s1x12.Store(held + (25 * lanes));
-                    s0x13.Store(held + (26 * lanes));
-                    s1x13.Store(held + (27 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s1x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (4 * lanes)));
+                    s1x2.StoreUnsafe(ref *(held + (5 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (6 * lanes)));
+                    s1x3.StoreUnsafe(ref *(held + (7 * lanes)));
+                    s0x4.StoreUnsafe(ref *(held + (8 * lanes)));
+                    s1x4.StoreUnsafe(ref *(held + (9 * lanes)));
+                    s0x5.StoreUnsafe(ref *(held + (10 * lanes)));
+                    s1x5.StoreUnsafe(ref *(held + (11 * lanes)));
+                    s0x6.StoreUnsafe(ref *(held + (12 * lanes)));
+                    s1x6.StoreUnsafe(ref *(held + (13 * lanes)));
+                    s0x7.StoreUnsafe(ref *(held + (14 * lanes)));
+                    s1x7.StoreUnsafe(ref *(held + (15 * lanes)));
+                    s0x8.StoreUnsafe(ref *(held + (16 * lanes)));
+                    s1x8.StoreUnsafe(ref *(held + (17 * lanes)));
+                    s0x9.StoreUnsafe(ref *(held + (18 * lanes)));
+                    s1x9.StoreUnsafe(ref *(held + (19 * lanes)));
+                    s0x10.StoreUnsafe(ref *(held + (20 * lanes)));
+                    s1x10.StoreUnsafe(ref *(held + (21 * lanes)));
+                    s0x11.StoreUnsafe(ref *(held + (22 * lanes)));
+                    s1x11.StoreUnsafe(ref *(held + (23 * lanes)));
+                    s0x12.StoreUnsafe(ref *(held + (24 * lanes)));
+                    s1x12.StoreUnsafe(ref *(held + (25 * lanes)));
+                    s0x13.StoreUnsafe(ref *(held + (26 * lanes)));
+                    s1x13.StoreUnsafe(ref *(held + (27 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector512.Load(held + (0 * lanes));
-                    var t1x0 = Vector512.Load(held + (1 * lanes));
-                    var t0x1 = Vector512.Load(held + (2 * lanes));
-                    var t1x1 = Vector512.Load(held + (3 * lanes));
-                    var t0x2 = Vector512.Load(held + (4 * lanes));
-                    var t1x2 = Vector512.Load(held + (5 * lanes));
-                    var t0x3 = Vector512.Load(held + (6 * lanes));
-                    var t1x3 = Vector512.Load(held + (7 * lanes));
-                    var t0x4 = Vector512.Load(held + (8 * lanes));
-                    var t1x4 = Vector512.Load(held + (9 * lanes));
-                    var t0x5 = Vector512.Load(held + (10 * lanes));
-                    var t1x5 = Vector512.Load(held + (11 * lanes));
-                    var t0x6 = Vector512.Load(held + (12 * lanes));
-                    var t1x6 = Vector512.Load(held + (13 * lanes));
-                    var t0x7 = Vector512.Load(held + (14 * lanes));
-                    var t1x7 = Vector512.Load(held + (15 * lanes));
-                    var t0x8 = Vector512.Load(held + (16 * lanes));
-                    var t1x8 = Vector512.Load(held + (17 * lanes));
-                    var t0x9 = Vector512.Load(held + (18 * lanes));
-                    var t1x9 = Vector512.Load(held + (19 * lanes));
-                    var t0x10 = Vector512.Load(held + (20 * lanes));
-                    var t1x10 = Vector512.Load(held + (21 * lanes));
-                    var t0x11 = Vector512.Load(held + (22 * lanes));
-                    var t1x11 = Vector512.Load(held + (23 * lanes));
-                    var t0x12 = Vector512.Load(held + (24 * lanes));
-                    var t1x12 = Vector512.Load(held + (25 * lanes));
-                    var t0x13 = Vector512.Load(held + (26 * lanes));
-                    var t1x13 = Vector512.Load(held + (27 * lanes));
+                    var t0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x1 = Vector512.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t1x1 = Vector512.LoadUnsafe(ref *(held + (3 * lanes)));
+                    var t0x2 = Vector512.LoadUnsafe(ref *(held + (4 * lanes)));
+                    var t1x2 = Vector512.LoadUnsafe(ref *(held + (5 * lanes)));
+                    var t0x3 = Vector512.LoadUnsafe(ref *(held + (6 * lanes)));
+                    var t1x3 = Vector512.LoadUnsafe(ref *(held + (7 * lanes)));
+                    var t0x4 = Vector512.LoadUnsafe(ref *(held + (8 * lanes)));
+                    var t1x4 = Vector512.LoadUnsafe(ref *(held + (9 * lanes)));
+                    var t0x5 = Vector512.LoadUnsafe(ref *(held + (10 * lanes)));
+                    var t1x5 = Vector512.LoadUnsafe(ref *(held + (11 * lanes)));
+                    var t0x6 = Vector512.LoadUnsafe(ref *(held + (12 * lanes)));
+                    var t1x6 = Vector512.LoadUnsafe(ref *(held + (13 * lanes)));
+                    var t0x7 = Vector512.LoadUnsafe(ref *(held + (14 * lanes)));
+                    var t1x7 = Vector512.LoadUnsafe(ref *(held + (15 * lanes)));
+                    var t0x8 = Vector512.LoadUnsafe(ref *(held + (16 * lanes)));
+                    var t1x8 = Vector512.LoadUnsafe(ref *(held + (17 * lanes)));
+                    var t0x9 = Vector512.LoadUnsafe(ref *(held + (18 * lanes)));
+                    var t1x9 = Vector512.LoadUnsafe(ref *(held + (19 * lanes)));
+                    var t0x10 = Vector512.LoadUnsafe(ref *(held + (20 * lanes)));
+                    var t1x10 = Vector512.LoadUnsafe(ref *(held + (21 * lanes)));
+                    var t0x11 = Vector512.LoadUnsafe(ref *(held + (22 * lanes)));
+                    var t1x11 = Vector512.LoadUnsafe(ref *(held + (23 * lanes)));
+                    var t0x12 = Vector512.LoadUnsafe(ref *(held + (24 * lanes)));
+                    var t1x12 = Vector512.LoadUnsafe(ref *(held + (25 * lanes)));
+                    var t0x13 = Vector512.LoadUnsafe(ref *(held + (26 * lanes)));
+                    var t1x13 = Vector512.LoadUnsafe(ref *(held + (27 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector512.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector512.Load(held + (1 * lanes));
-                            t0x1 = t0x1 + Vector512.Load(held + (2 * lanes));
-                            t1x1 = t1x1 + Vector512.Load(held + (3 * lanes));
-                            t0x2 = t0x2 + Vector512.Load(held + (4 * lanes));
-                            t1x2 = t1x2 + Vector512.Load(held + (5 * lanes));
-                            t0x3 = t0x3 + Vector512.Load(held + (6 * lanes));
-                            t1x3 = t1x3 + Vector512.Load(held + (7 * lanes));
-                            t0x4 = t0x4 + Vector512.Load(held + (8 * lanes));
-                            t1x4 = t1x4 + Vector512.Load(held + (9 * lanes));
-                            t0x5 = t0x5 + Vector512.Load(held + (10 * lanes));
-                            t1x5 = t1x5 + Vector512.Load(held + (11 * lanes));
-                            t0x6 = t0x6 + Vector512.Load(held + (12 * lanes));
-                            t1x6 = t1x6 + Vector512.Load(held + (13 * lanes));
-                            t0x7 = t0x7 + Vector512.Load(held + (14 * lanes));
-                            t1x7 = t1x7 + Vector512.Load(held + (15 * lanes));
-                            t0x8 = t0x8 + Vector512.Load(held + (16 * lanes));
-                            t1x8 = t1x8 + Vector512.Load(held + (17 * lanes));
-                            t0x9 = t0x9 + Vector512.Load(held + (18 * lanes));
-                            t1x9 = t1x9 + Vector512.Load(held + (19 * lanes));
-                            t0x10 = t0x10 + Vector512.Load(held + (20 * lanes));
-                            t1x10 = t1x10 + Vector512.Load(held + (21 * lanes));
-                            t0x11 = t0x11 + Vector512.Load(held + (22 * lanes));
-                            t1x11 = t1x11 + Vector512.Load(held + (23 * lanes));
-                            t0x12 = t0x12 + Vector512.Load(held + (24 * lanes));
-                            t1x12 = t1x12 + Vector512.Load(held + (25 * lanes));
-                            t0x13 = t0x13 + Vector512.Load(held + (26 * lanes));
-                            t1x13 = t1x13 + Vector512.Load(held + (27 * lanes));
+                            t0x0 = t0x0 + Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x1 = t0x1 + Vector512.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t1x1 = t1x1 + Vector512.LoadUnsafe(ref *(held + (3 * lanes)));
+                            t0x2 = t0x2 + Vector512.LoadUnsafe(ref *(held + (4 * lanes)));
+                            t1x2 = t1x2 + Vector512.LoadUnsafe(ref *(held + (5 * lanes)));
+                            t0x3 = t0x3 + Vector512.LoadUnsafe(ref *(held + (6 * lanes)));
+                            t1x3 = t1x3 + Vector512.LoadUnsafe(ref *(held + (7 * lanes)));
+                            t0x4 = t0x4 + Vector512.LoadUnsafe(ref *(held + (8 * lanes)));
+                            t1x4 = t1x4 + Vector512.LoadUnsafe(ref *(held + (9 * lanes)));
+                            t0x5 = t0x5 + Vector512.LoadUnsafe(ref *(held + (10 * lanes)));
+                            t1x5 = t1x5 + Vector512.LoadUnsafe(ref *(held + (11 * lanes)));
+                            t0x6 = t0x6 + Vector512.LoadUnsafe(ref *(held + (12 * lanes)));
+                            t1x6 = t1x6 + Vector512.LoadUnsafe(ref *(held + (13 * lanes)));
+                            t0x7 = t0x7 + Vector512.LoadUnsafe(ref *(held + (14 * lanes)));
+                            t1x7 = t1x7 + Vector512.LoadUnsafe(ref *(held + (15 * lanes)));
+                            t0x8 = t0x8 + Vector512.LoadUnsafe(ref *(held + (16 * lanes)));
+                            t1x8 = t1x8 + Vector512.LoadUnsafe(ref *(held + (17 * lanes)));
+                            t0x9 = t0x9 + Vector512.LoadUnsafe(ref *(held + (18 * lanes)));
+                            t1x9 = t1x9 + Vector512.LoadUnsafe(ref *(held + (19 * lanes)));
+                            t0x10 = t0x10 + Vector512.LoadUnsafe(ref *(held + (20 * lanes)));
+                            t1x10 = t1x10 + Vector512.LoadUnsafe(ref *(held + (21 * lanes)));
+                            t0x11 = t0x11 + Vector512.LoadUnsafe(ref *(held + (22 * lanes)));
+                            t1x11 = t1x11 + Vector512.LoadUnsafe(ref *(held + (23 * lanes)));
+                            t0x12 = t0x12 + Vector512.LoadUnsafe(ref *(held + (24 * lanes)));
+                            t1x12 = t1x12 + Vector512.LoadUnsafe(ref *(held + (25 * lanes)));
+                            t0x13 = t0x13 + Vector512.LoadUnsafe(ref *(held + (26 * lanes)));
+                            t1x13 = t1x13 + Vector512.LoadUnsafe(ref *(held + (27 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector512.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector512.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
-                    (isFirst ? t0x1 : Vector512.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t1x1 : Vector512.Load(at + (1 * lanes) + (1 * productStride)) + t1x1).Store(at + (1 * lanes) + (1 * productStride));
-                    (isFirst ? t0x2 : Vector512.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t1x2 : Vector512.Load(at + (1 * lanes) + (2 * productStride)) + t1x2).Store(at + (1 * lanes) + (2 * productStride));
-                    (isFirst ? t0x3 : Vector512.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
-                    (isFirst ? t1x3 : Vector512.Load(at + (1 * lanes) + (3 * productStride)) + t1x3).Store(at + (1 * lanes) + (3 * productStride));
-                    (isFirst ? t0x4 : Vector512.Load(at + (4 * productStride)) + t0x4).Store(at + (4 * productStride));
-                    (isFirst ? t1x4 : Vector512.Load(at + (1 * lanes) + (4 * productStride)) + t1x4).Store(at + (1 * lanes) + (4 * productStride));
-                    (isFirst ? t0x5 : Vector512.Load(at + (5 * productStride)) + t0x5).Store(at + (5 * productStride));
-                    (isFirst ? t1x5 : Vector512.Load(at + (1 * lanes) + (5 * productStride)) + t1x5).Store(at + (1 * lanes) + (5 * productStride));
-                    (isFirst ? t0x6 : Vector512.Load(at + (6 * productStride)) + t0x6).Store(at + (6 * productStride));
-                    (isFirst ? t1x6 : Vector512.Load(at + (1 * lanes) + (6 * productStride)) + t1x6).Store(at + (1 * lanes) + (6 * productStride));
-                    (isFirst ? t0x7 : Vector512.Load(at + (7 * productStride)) + t0x7).Store(at + (7 * productStride));
-                    (isFirst ? t1x7 : Vector512.Load(at + (1 * lanes) + (7 * productStride)) + t1x7).Store(at + (1 * lanes) + (7 * productStride));
-                    (isFirst ? t0x8 : Vector512.Load(at + (8 * productStride)) + t0x8).Store(at + (8 * productStride));
-                    (isFirst ? t1x8 : Vector512.Load(at + (1 * lanes) + (8 * productStride)) + t1x8).Store(at + (1 * lanes) + (8 * productStride));
-                    (isFirst ? t0x9 : Vector512.Load(at + (9 * productStride)) + t0x9).Store(at + (9 * productStride));
-                    (isFirst ? t1x9 : Vector512.Load(at + (1 * lanes) + (9 * productStride)) + t1x9).Store(at + (1 * lanes) + (9 * productStride));
-                    (isFirst ? t0x10 : Vector512.Load(at + (10 * productStride)) + t0x10).Store(at + (10 * productStride));
-                    (isFirst ? t1x10 : Vector512.Load(at + (1 * lanes) + (10 * productStride)) + t1x10).Store(at + (1 * lanes) + (10 * productStride));
-                    (isFirst ? t0x11 : Vector512.Load(at + (11 * productStride)) + t0x11).Store(at + (11 * productStride));
-                    (isFirst ? t1x11 : Vector512.Load(at + (1 * lanes) + (11 * productStride)) + t1x11).Store(at + (1 * lanes) + (11 * productStride));
-                    (isFirst ? t0x12 : Vector512.Load(at + (12 * productStride)) + t0x12).Store(at + (12 * productStride));
-                    (isFirst ? t1x12 : Vector512.Load(at + (1 * lanes) + (12 * productStride)) + t1x12).Store(at + (1 * lanes) + (12 * productStride));
-                    (isFirst ? t0x13 : Vector512.Load(at + (13 * productStride)) + t0x13).Store(at + (13 * productStride));
-                    (isFirst ? t1x13 : Vector512.Load(at + (1 * lanes) + (13 * productStride)) + t1x13).Store(at + (1 * lanes) + (13 * productStride));
+                    (isFirst ? t0x0 : Vector512.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector512.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
+                    (isFirst ? t0x1 : Vector512.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t1x1 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + t1x1).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector512.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t1x2 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + t1x2).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector512.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
+                    (isFirst ? t1x3 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + t1x3).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
+                    (isFirst ? t0x4 : Vector512.LoadUnsafe(ref *(at + (4 * productStride))) + t0x4).StoreUnsafe(ref *(at + (4 * productStride)));
+                    (isFirst ? t1x4 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (4 * productStride))) + t1x4).StoreUnsafe(ref *(at + (1 * lanes) + (4 * productStride)));
+                    (isFirst ? t0x5 : Vector512.LoadUnsafe(ref *(at + (5 * productStride))) + t0x5).StoreUnsafe(ref *(at + (5 * productStride)));
+                    (isFirst ? t1x5 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (5 * productStride))) + t1x5).StoreUnsafe(ref *(at + (1 * lanes) + (5 * productStride)));
+                    (isFirst ? t0x6 : Vector512.LoadUnsafe(ref *(at + (6 * productStride))) + t0x6).StoreUnsafe(ref *(at + (6 * productStride)));
+                    (isFirst ? t1x6 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (6 * productStride))) + t1x6).StoreUnsafe(ref *(at + (1 * lanes) + (6 * productStride)));
+                    (isFirst ? t0x7 : Vector512.LoadUnsafe(ref *(at + (7 * productStride))) + t0x7).StoreUnsafe(ref *(at + (7 * productStride)));
+                    (isFirst ? t1x7 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (7 * productStride))) + t1x7).StoreUnsafe(ref *(at + (1 * lanes) + (7 * productStride)));
+                    (isFirst ? t0x8 : Vector512.LoadUnsafe(ref *(at + (8 * productStride))) + t0x8).StoreUnsafe(ref *(at + (8 * productStride)));
+                    (isFirst ? t1x8 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (8 * productStride))) + t1x8).StoreUnsafe(ref *(at + (1 * lanes) + (8 * productStride)));
+                    (isFirst ? t0x9 : Vector512.LoadUnsafe(ref *(at + (9 * productStride))) + t0x9).StoreUnsafe(ref *(at + (9 * productStride)));
+                    (isFirst ? t1x9 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (9 * productStride))) + t1x9).StoreUnsafe(ref *(at + (1 * lanes) + (9 * productStride)));
+                    (isFirst ? t0x10 : Vector512.LoadUnsafe(ref *(at + (10 * productStride))) + t0x10).StoreUnsafe(ref *(at + (10 * productStride)));
+                    (isFirst ? t1x10 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (10 * productStride))) + t1x10).StoreUnsafe(ref *(at + (1 * lanes) + (10 * productStride)));
+                    (isFirst ? t0x11 : Vector512.LoadUnsafe(ref *(at + (11 * productStride))) + t0x11).StoreUnsafe(ref *(at + (11 * productStride)));
+                    (isFirst ? t1x11 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (11 * productStride))) + t1x11).StoreUnsafe(ref *(at + (1 * lanes) + (11 * productStride)));
+                    (isFirst ? t0x12 : Vector512.LoadUnsafe(ref *(at + (12 * productStride))) + t0x12).StoreUnsafe(ref *(at + (12 * productStride)));
+                    (isFirst ? t1x12 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (12 * productStride))) + t1x12).StoreUnsafe(ref *(at + (1 * lanes) + (12 * productStride)));
+                    (isFirst ? t0x13 : Vector512.LoadUnsafe(ref *(at + (13 * productStride))) + t0x13).StoreUnsafe(ref *(at + (13 * productStride)));
+                    (isFirst ? t1x13 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (13 * productStride))) + t1x13).StoreUnsafe(ref *(at + (1 * lanes) + (13 * productStride)));
                 }
             }
         }
@@ -974,9 +974,9 @@ internal static unsafe partial class MatrixProduct
                         var s2x3 = Vector256<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride, b += 4)
                         {
-                            var a0 = Vector256.Load(a);
-                            var a1 = Vector256.Load(a + (1 * lanes));
-                            var a2 = Vector256.Load(a + (2 * lanes));
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
                             var b0 = Vector256.Create(b[0]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -999,147 +999,147 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
-                                s2x0.Store(scratch + (2 * lanes));
-                                s0x1.Store(scratch + (3 * lanes));
-                                s1x1.Store(scratch + (4 * lanes));
-                                s2x1.Store(scratch + (5 * lanes));
-                                s0x2.Store(scratch + (6 * lanes));
-                                s1x2.Store(scratch + (7 * lanes));
-                                s2x2.Store(scratch + (8 * lanes));
-                                s0x3.Store(scratch + (9 * lanes));
-                                s1x3.Store(scratch + (10 * lanes));
-                                s2x3.Store(scratch + (11 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s2x0.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                s1x1.StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                s2x1.StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                s1x2.StoreUnsafe(ref *(scratch + (7 * lanes)));
+                                s2x2.StoreUnsafe(ref *(scratch + (8 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (9 * lanes)));
+                                s1x3.StoreUnsafe(ref *(scratch + (10 * lanes)));
+                                s2x3.StoreUnsafe(ref *(scratch + (11 * lanes)));
                             }
                             else
                             {
-                                (Vector256.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector256.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
-                                (Vector256.Load(scratch + (2 * lanes)) + s2x0).Store(scratch + (2 * lanes));
-                                (Vector256.Load(scratch + (3 * lanes)) + s0x1).Store(scratch + (3 * lanes));
-                                (Vector256.Load(scratch + (4 * lanes)) + s1x1).Store(scratch + (4 * lanes));
-                                (Vector256.Load(scratch + (5 * lanes)) + s2x1).Store(scratch + (5 * lanes));
-                                (Vector256.Load(scratch + (6 * lanes)) + s0x2).Store(scratch + (6 * lanes));
-                                (Vector256.Load(scratch + (7 * lanes)) + s1x2).Store(scratch + (7 * lanes));
-                                (Vector256.Load(scratch + (8 * lanes)) + s2x2).Store(scratch + (8 * lanes));
-                                (Vector256.Load(scratch + (9 * lanes)) + s0x3).Store(scratch + (9 * lanes));
-                                (Vector256.Load(scratch + (10 * lanes)) + s1x3).Store(scratch + (10 * lanes));
-                                (Vector256.Load(scratch + (11 * lanes)) + s2x3).Store(scratch + (11 * lanes));
+                                (Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s2x0).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (4 * lanes))) + s1x1).StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (5 * lanes))) + s2x1).StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x2).StoreUnsafe(ref *(scratch + (7 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (8 * lanes))) + s2x2).StoreUnsafe(ref *(scratch + (8 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (9 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (9 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (10 * lanes))) + s1x3).StoreUnsafe(ref *(scratch + (10 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (11 * lanes))) + s2x3).StoreUnsafe(ref *(scratch + (11 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector256.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x0 : Vector256.Load(scratch + (2 * lanes)) + s2x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s2x0 : Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s2x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector256.Load(scratch + (3 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector256.Load(scratch + (4 * lanes)) + s1x1;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (4 * lanes)) + ofGroup).Store(gathered + (4 * lanes));
+                                var ofGroup = first == outer ? s1x1 : Vector256.LoadUnsafe(ref *(scratch + (4 * lanes))) + s1x1;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (4 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x1 : Vector256.Load(scratch + (5 * lanes)) + s2x1;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (5 * lanes)) + ofGroup).Store(gathered + (5 * lanes));
+                                var ofGroup = first == outer ? s2x1 : Vector256.LoadUnsafe(ref *(scratch + (5 * lanes))) + s2x1;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (5 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector256.Load(scratch + (6 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (6 * lanes)) + ofGroup).Store(gathered + (6 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector256.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (6 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector256.Load(scratch + (7 * lanes)) + s1x2;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (7 * lanes)) + ofGroup).Store(gathered + (7 * lanes));
+                                var ofGroup = first == outer ? s1x2 : Vector256.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x2;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (7 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x2 : Vector256.Load(scratch + (8 * lanes)) + s2x2;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (8 * lanes)) + ofGroup).Store(gathered + (8 * lanes));
+                                var ofGroup = first == outer ? s2x2 : Vector256.LoadUnsafe(ref *(scratch + (8 * lanes))) + s2x2;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (8 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (8 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector256.Load(scratch + (9 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (9 * lanes)) + ofGroup).Store(gathered + (9 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector256.LoadUnsafe(ref *(scratch + (9 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (9 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (9 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector256.Load(scratch + (10 * lanes)) + s1x3;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (10 * lanes)) + ofGroup).Store(gathered + (10 * lanes));
+                                var ofGroup = first == outer ? s1x3 : Vector256.LoadUnsafe(ref *(scratch + (10 * lanes))) + s1x3;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (10 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (10 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x3 : Vector256.Load(scratch + (11 * lanes)) + s2x3;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (11 * lanes)) + ofGroup).Store(gathered + (11 * lanes));
+                                var ofGroup = first == outer ? s2x3 : Vector256.LoadUnsafe(ref *(scratch + (11 * lanes))) + s2x3;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (11 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (11 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector256.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x0 : Vector256.Load(scratch + (2 * lanes)) + s2x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (2 * lanes)) + ofBlock).Store(at + (2 * lanes));
+                                var ofGroup = first == outer ? s2x0 : Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s2x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (2 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector256.Load(scratch + (3 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector256.Load(scratch + (4 * lanes)) + s1x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (4 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes) + (1 * productStride)) + ofBlock).Store(at + (1 * lanes) + (1 * productStride));
+                                var ofGroup = first == outer ? s1x1 : Vector256.LoadUnsafe(ref *(scratch + (4 * lanes))) + s1x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x1 : Vector256.Load(scratch + (5 * lanes)) + s2x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (5 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (2 * lanes) + (1 * productStride)) + ofBlock).Store(at + (2 * lanes) + (1 * productStride));
+                                var ofGroup = first == outer ? s2x1 : Vector256.LoadUnsafe(ref *(scratch + (5 * lanes))) + s2x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (2 * lanes) + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * lanes) + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector256.Load(scratch + (6 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (6 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector256.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector256.Load(scratch + (7 * lanes)) + s1x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (7 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes) + (2 * productStride)) + ofBlock).Store(at + (1 * lanes) + (2 * productStride));
+                                var ofGroup = first == outer ? s1x2 : Vector256.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x2 : Vector256.Load(scratch + (8 * lanes)) + s2x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (8 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (2 * lanes) + (2 * productStride)) + ofBlock).Store(at + (2 * lanes) + (2 * productStride));
+                                var ofGroup = first == outer ? s2x2 : Vector256.LoadUnsafe(ref *(scratch + (8 * lanes))) + s2x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (8 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (2 * lanes) + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * lanes) + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector256.Load(scratch + (9 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (9 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector256.LoadUnsafe(ref *(scratch + (9 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (9 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector256.Load(scratch + (10 * lanes)) + s1x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (10 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes) + (3 * productStride)) + ofBlock).Store(at + (1 * lanes) + (3 * productStride));
+                                var ofGroup = first == outer ? s1x3 : Vector256.LoadUnsafe(ref *(scratch + (10 * lanes))) + s1x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (10 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x3 : Vector256.Load(scratch + (11 * lanes)) + s2x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (11 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (2 * lanes) + (3 * productStride)) + ofBlock).Store(at + (2 * lanes) + (3 * productStride));
+                                var ofGroup = first == outer ? s2x3 : Vector256.LoadUnsafe(ref *(scratch + (11 * lanes))) + s2x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (11 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (2 * lanes) + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * lanes) + (3 * productStride)));
                             }
                         }
                     }
@@ -1191,9 +1191,9 @@ internal static unsafe partial class MatrixProduct
                     var s2x3 = Vector256<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride, b += 4)
                     {
-                        var a0 = Vector256.Load(a);
-                        var a1 = Vector256.Load(a + (1 * lanes));
-                        var a2 = Vector256.Load(a + (2 * lanes));
+                        var a0 = Vector256.LoadUnsafe(ref *(a));
+                        var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
+                        var a2 = Vector256.LoadUnsafe(ref *(a + (2 * lanes)));
                         var b0 = Vector256.Create(b[0]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -1215,82 +1215,82 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector256.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector256.Load(held + (1 * lanes)) + s1x0;
-                        s2x0 = Vector256.Load(held + (2 * lanes)) + s2x0;
-                        s0x1 = Vector256.Load(held + (3 * lanes)) + s0x1;
-                        s1x1 = Vector256.Load(held + (4 * lanes)) + s1x1;
-                        s2x1 = Vector256.Load(held + (5 * lanes)) + s2x1;
-                        s0x2 = Vector256.Load(held + (6 * lanes)) + s0x2;
-                        s1x2 = Vector256.Load(held + (7 * lanes)) + s1x2;
-                        s2x2 = Vector256.Load(held + (8 * lanes)) + s2x2;
-                        s0x3 = Vector256.Load(held + (9 * lanes)) + s0x3;
-                        s1x3 = Vector256.Load(held + (10 * lanes)) + s1x3;
-                        s2x3 = Vector256.Load(held + (11 * lanes)) + s2x3;
+                        s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        s2x0 = Vector256.LoadUnsafe(ref *(held + (2 * lanes))) + s2x0;
+                        s0x1 = Vector256.LoadUnsafe(ref *(held + (3 * lanes))) + s0x1;
+                        s1x1 = Vector256.LoadUnsafe(ref *(held + (4 * lanes))) + s1x1;
+                        s2x1 = Vector256.LoadUnsafe(ref *(held + (5 * lanes))) + s2x1;
+                        s0x2 = Vector256.LoadUnsafe(ref *(held + (6 * lanes))) + s0x2;
+                        s1x2 = Vector256.LoadUnsafe(ref *(held + (7 * lanes))) + s1x2;
+                        s2x2 = Vector256.LoadUnsafe(ref *(held + (8 * lanes))) + s2x2;
+                        s0x3 = Vector256.LoadUnsafe(ref *(held + (9 * lanes))) + s0x3;
+                        s1x3 = Vector256.LoadUnsafe(ref *(held + (10 * lanes))) + s1x3;
+                        s2x3 = Vector256.LoadUnsafe(ref *(held + (11 * lanes))) + s2x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
-                    s2x0.Store(held + (2 * lanes));
-                    s0x1.Store(held + (3 * lanes));
-                    s1x1.Store(held + (4 * lanes));
-                    s2x1.Store(held + (5 * lanes));
-                    s0x2.Store(held + (6 * lanes));
-                    s1x2.Store(held + (7 * lanes));
-                    s2x2.Store(held + (8 * lanes));
-                    s0x3.Store(held + (9 * lanes));
-                    s1x3.Store(held + (10 * lanes));
-                    s2x3.Store(held + (11 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s2x0.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                    s1x1.StoreUnsafe(ref *(held + (4 * lanes)));
+                    s2x1.StoreUnsafe(ref *(held + (5 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (6 * lanes)));
+                    s1x2.StoreUnsafe(ref *(held + (7 * lanes)));
+                    s2x2.StoreUnsafe(ref *(held + (8 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (9 * lanes)));
+                    s1x3.StoreUnsafe(ref *(held + (10 * lanes)));
+                    s2x3.StoreUnsafe(ref *(held + (11 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector256.Load(held + (0 * lanes));
-                    var t1x0 = Vector256.Load(held + (1 * lanes));
-                    var t2x0 = Vector256.Load(held + (2 * lanes));
-                    var t0x1 = Vector256.Load(held + (3 * lanes));
-                    var t1x1 = Vector256.Load(held + (4 * lanes));
-                    var t2x1 = Vector256.Load(held + (5 * lanes));
-                    var t0x2 = Vector256.Load(held + (6 * lanes));
-                    var t1x2 = Vector256.Load(held + (7 * lanes));
-                    var t2x2 = Vector256.Load(held + (8 * lanes));
-                    var t0x3 = Vector256.Load(held + (9 * lanes));
-                    var t1x3 = Vector256.Load(held + (10 * lanes));
-                    var t2x3 = Vector256.Load(held + (11 * lanes));
+                    var t0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t2x0 = Vector256.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t0x1 = Vector256.LoadUnsafe(ref *(held + (3 * lanes)));
+                    var t1x1 = Vector256.LoadUnsafe(ref *(held + (4 * lanes)));
+                    var t2x1 = Vector256.LoadUnsafe(ref *(held + (5 * lanes)));
+                    var t0x2 = Vector256.LoadUnsafe(ref *(held + (6 * lanes)));
+                    var t1x2 = Vector256.LoadUnsafe(ref *(held + (7 * lanes)));
+                    var t2x2 = Vector256.LoadUnsafe(ref *(held + (8 * lanes)));
+                    var t0x3 = Vector256.LoadUnsafe(ref *(held + (9 * lanes)));
+                    var t1x3 = Vector256.LoadUnsafe(ref *(held + (10 * lanes)));
+                    var t2x3 = Vector256.LoadUnsafe(ref *(held + (11 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector256.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector256.Load(held + (1 * lanes));
-                            t2x0 = t2x0 + Vector256.Load(held + (2 * lanes));
-                            t0x1 = t0x1 + Vector256.Load(held + (3 * lanes));
-                            t1x1 = t1x1 + Vector256.Load(held + (4 * lanes));
-                            t2x1 = t2x1 + Vector256.Load(held + (5 * lanes));
-                            t0x2 = t0x2 + Vector256.Load(held + (6 * lanes));
-                            t1x2 = t1x2 + Vector256.Load(held + (7 * lanes));
-                            t2x2 = t2x2 + Vector256.Load(held + (8 * lanes));
-                            t0x3 = t0x3 + Vector256.Load(held + (9 * lanes));
-                            t1x3 = t1x3 + Vector256.Load(held + (10 * lanes));
-                            t2x3 = t2x3 + Vector256.Load(held + (11 * lanes));
+                            t0x0 = t0x0 + Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t2x0 = t2x0 + Vector256.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t0x1 = t0x1 + Vector256.LoadUnsafe(ref *(held + (3 * lanes)));
+                            t1x1 = t1x1 + Vector256.LoadUnsafe(ref *(held + (4 * lanes)));
+                            t2x1 = t2x1 + Vector256.LoadUnsafe(ref *(held + (5 * lanes)));
+                            t0x2 = t0x2 + Vector256.LoadUnsafe(ref *(held + (6 * lanes)));
+                            t1x2 = t1x2 + Vector256.LoadUnsafe(ref *(held + (7 * lanes)));
+                            t2x2 = t2x2 + Vector256.LoadUnsafe(ref *(held + (8 * lanes)));
+                            t0x3 = t0x3 + Vector256.LoadUnsafe(ref *(held + (9 * lanes)));
+                            t1x3 = t1x3 + Vector256.LoadUnsafe(ref *(held + (10 * lanes)));
+                            t2x3 = t2x3 + Vector256.LoadUnsafe(ref *(held + (11 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector256.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector256.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
-                    (isFirst ? t2x0 : Vector256.Load(at + (2 * lanes)) + t2x0).Store(at + (2 * lanes));
-                    (isFirst ? t0x1 : Vector256.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t1x1 : Vector256.Load(at + (1 * lanes) + (1 * productStride)) + t1x1).Store(at + (1 * lanes) + (1 * productStride));
-                    (isFirst ? t2x1 : Vector256.Load(at + (2 * lanes) + (1 * productStride)) + t2x1).Store(at + (2 * lanes) + (1 * productStride));
-                    (isFirst ? t0x2 : Vector256.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t1x2 : Vector256.Load(at + (1 * lanes) + (2 * productStride)) + t1x2).Store(at + (1 * lanes) + (2 * productStride));
-                    (isFirst ? t2x2 : Vector256.Load(at + (2 * lanes) + (2 * productStride)) + t2x2).Store(at + (2 * lanes) + (2 * productStride));
-                    (isFirst ? t0x3 : Vector256.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
-                    (isFirst ? t1x3 : Vector256.Load(at + (1 * lanes) + (3 * productStride)) + t1x3).Store(at + (1 * lanes) + (3 * productStride));
-                    (isFirst ? t2x3 : Vector256.Load(at + (2 * lanes) + (3 * productStride)) + t2x3).Store(at + (2 * lanes) + (3 * productStride));
+                    (isFirst ? t0x0 : Vector256.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector256.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
+                    (isFirst ? t2x0 : Vector256.LoadUnsafe(ref *(at + (2 * lanes))) + t2x0).StoreUnsafe(ref *(at + (2 * lanes)));
+                    (isFirst ? t0x1 : Vector256.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t1x1 : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + t1x1).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
+                    (isFirst ? t2x1 : Vector256.LoadUnsafe(ref *(at + (2 * lanes) + (1 * productStride))) + t2x1).StoreUnsafe(ref *(at + (2 * lanes) + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector256.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t1x2 : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + t1x2).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
+                    (isFirst ? t2x2 : Vector256.LoadUnsafe(ref *(at + (2 * lanes) + (2 * productStride))) + t2x2).StoreUnsafe(ref *(at + (2 * lanes) + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector256.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
+                    (isFirst ? t1x3 : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + t1x3).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
+                    (isFirst ? t2x3 : Vector256.LoadUnsafe(ref *(at + (2 * lanes) + (3 * productStride))) + t2x3).StoreUnsafe(ref *(at + (2 * lanes) + (3 * productStride)));
                 }
             }
         }
@@ -1341,9 +1341,9 @@ internal static unsafe partial class MatrixProduct
                         var s2x3 = Vector128<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride, b += 4)
                         {
-                            var a0 = Vector128.Load(a);
-                            var a1 = Vector128.Load(a + (1 * lanes));
-                            var a2 = Vector128.Load(a + (2 * lanes));
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                            var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
                             var b0 = b[0];
                             s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
@@ -1366,147 +1366,147 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
-                                s2x0.Store(scratch + (2 * lanes));
-                                s0x1.Store(scratch + (3 * lanes));
-                                s1x1.Store(scratch + (4 * lanes));
-                                s2x1.Store(scratch + (5 * lanes));
-                                s0x2.Store(scratch + (6 * lanes));
-                                s1x2.Store(scratch + (7 * lanes));
-                                s2x2.Store(scratch + (8 * lanes));
-                                s0x3.Store(scratch + (9 * lanes));
-                                s1x3.Store(scratch + (10 * lanes));
-                                s2x3.Store(scratch + (11 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s2x0.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                s1x1.StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                s2x1.StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                s1x2.StoreUnsafe(ref *(scratch + (7 * lanes)));
+                                s2x2.StoreUnsafe(ref *(scratch + (8 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (9 * lanes)));
+                                s1x3.StoreUnsafe(ref *(scratch + (10 * lanes)));
+                                s2x3.StoreUnsafe(ref *(scratch + (11 * lanes)));
                             }
                             else
                             {
-                                (Vector128.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector128.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
-                                (Vector128.Load(scratch + (2 * lanes)) + s2x0).Store(scratch + (2 * lanes));
-                                (Vector128.Load(scratch + (3 * lanes)) + s0x1).Store(scratch + (3 * lanes));
-                                (Vector128.Load(scratch + (4 * lanes)) + s1x1).Store(scratch + (4 * lanes));
-                                (Vector128.Load(scratch + (5 * lanes)) + s2x1).Store(scratch + (5 * lanes));
-                                (Vector128.Load(scratch + (6 * lanes)) + s0x2).Store(scratch + (6 * lanes));
-                                (Vector128.Load(scratch + (7 * lanes)) + s1x2).Store(scratch + (7 * lanes));
-                                (Vector128.Load(scratch + (8 * lanes)) + s2x2).Store(scratch + (8 * lanes));
-                                (Vector128.Load(scratch + (9 * lanes)) + s0x3).Store(scratch + (9 * lanes));
-                                (Vector128.Load(scratch + (10 * lanes)) + s1x3).Store(scratch + (10 * lanes));
-                                (Vector128.Load(scratch + (11 * lanes)) + s2x3).Store(scratch + (11 * lanes));
+                                (Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s2x0).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (4 * lanes))) + s1x1).StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (5 * lanes))) + s2x1).StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x2).StoreUnsafe(ref *(scratch + (7 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (8 * lanes))) + s2x2).StoreUnsafe(ref *(scratch + (8 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (9 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (9 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (10 * lanes))) + s1x3).StoreUnsafe(ref *(scratch + (10 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (11 * lanes))) + s2x3).StoreUnsafe(ref *(scratch + (11 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector128.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x0 : Vector128.Load(scratch + (2 * lanes)) + s2x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s2x0 : Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s2x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector128.Load(scratch + (3 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector128.Load(scratch + (4 * lanes)) + s1x1;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (4 * lanes)) + ofGroup).Store(gathered + (4 * lanes));
+                                var ofGroup = first == outer ? s1x1 : Vector128.LoadUnsafe(ref *(scratch + (4 * lanes))) + s1x1;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (4 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x1 : Vector128.Load(scratch + (5 * lanes)) + s2x1;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (5 * lanes)) + ofGroup).Store(gathered + (5 * lanes));
+                                var ofGroup = first == outer ? s2x1 : Vector128.LoadUnsafe(ref *(scratch + (5 * lanes))) + s2x1;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (5 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector128.Load(scratch + (6 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (6 * lanes)) + ofGroup).Store(gathered + (6 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector128.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (6 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector128.Load(scratch + (7 * lanes)) + s1x2;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (7 * lanes)) + ofGroup).Store(gathered + (7 * lanes));
+                                var ofGroup = first == outer ? s1x2 : Vector128.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x2;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (7 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x2 : Vector128.Load(scratch + (8 * lanes)) + s2x2;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (8 * lanes)) + ofGroup).Store(gathered + (8 * lanes));
+                                var ofGroup = first == outer ? s2x2 : Vector128.LoadUnsafe(ref *(scratch + (8 * lanes))) + s2x2;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (8 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (8 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector128.Load(scratch + (9 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (9 * lanes)) + ofGroup).Store(gathered + (9 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector128.LoadUnsafe(ref *(scratch + (9 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (9 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (9 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector128.Load(scratch + (10 * lanes)) + s1x3;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (10 * lanes)) + ofGroup).Store(gathered + (10 * lanes));
+                                var ofGroup = first == outer ? s1x3 : Vector128.LoadUnsafe(ref *(scratch + (10 * lanes))) + s1x3;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (10 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (10 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x3 : Vector128.Load(scratch + (11 * lanes)) + s2x3;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (11 * lanes)) + ofGroup).Store(gathered + (11 * lanes));
+                                var ofGroup = first == outer ? s2x3 : Vector128.LoadUnsafe(ref *(scratch + (11 * lanes))) + s2x3;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (11 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (11 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector128.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x0 : Vector128.Load(scratch + (2 * lanes)) + s2x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (2 * lanes)) + ofBlock).Store(at + (2 * lanes));
+                                var ofGroup = first == outer ? s2x0 : Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s2x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (2 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector128.Load(scratch + (3 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector128.Load(scratch + (4 * lanes)) + s1x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (4 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes) + (1 * productStride)) + ofBlock).Store(at + (1 * lanes) + (1 * productStride));
+                                var ofGroup = first == outer ? s1x1 : Vector128.LoadUnsafe(ref *(scratch + (4 * lanes))) + s1x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x1 : Vector128.Load(scratch + (5 * lanes)) + s2x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (5 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (2 * lanes) + (1 * productStride)) + ofBlock).Store(at + (2 * lanes) + (1 * productStride));
+                                var ofGroup = first == outer ? s2x1 : Vector128.LoadUnsafe(ref *(scratch + (5 * lanes))) + s2x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (2 * lanes) + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * lanes) + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector128.Load(scratch + (6 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (6 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector128.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector128.Load(scratch + (7 * lanes)) + s1x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (7 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes) + (2 * productStride)) + ofBlock).Store(at + (1 * lanes) + (2 * productStride));
+                                var ofGroup = first == outer ? s1x2 : Vector128.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x2 : Vector128.Load(scratch + (8 * lanes)) + s2x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (8 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (2 * lanes) + (2 * productStride)) + ofBlock).Store(at + (2 * lanes) + (2 * productStride));
+                                var ofGroup = first == outer ? s2x2 : Vector128.LoadUnsafe(ref *(scratch + (8 * lanes))) + s2x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (8 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (2 * lanes) + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * lanes) + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector128.Load(scratch + (9 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (9 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector128.LoadUnsafe(ref *(scratch + (9 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (9 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector128.Load(scratch + (10 * lanes)) + s1x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (10 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes) + (3 * productStride)) + ofBlock).Store(at + (1 * lanes) + (3 * productStride));
+                                var ofGroup = first == outer ? s1x3 : Vector128.LoadUnsafe(ref *(scratch + (10 * lanes))) + s1x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (10 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s2x3 : Vector128.Load(scratch + (11 * lanes)) + s2x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (11 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (2 * lanes) + (3 * productStride)) + ofBlock).Store(at + (2 * lanes) + (3 * productStride));
+                                var ofGroup = first == outer ? s2x3 : Vector128.LoadUnsafe(ref *(scratch + (11 * lanes))) + s2x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (11 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (2 * lanes) + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * lanes) + (3 * productStride)));
                             }
                         }
                     }
@@ -1558,9 +1558,9 @@ internal static unsafe partial class MatrixProduct
                     var s2x3 = Vector128<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride, b += 4)
                     {
-                        var a0 = Vector128.Load(a);
-                        var a1 = Vector128.Load(a + (1 * lanes));
-                        var a2 = Vector128.Load(a + (2 * lanes));
+                        var a0 = Vector128.LoadUnsafe(ref *(a));
+                        var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
+                        var a2 = Vector128.LoadUnsafe(ref *(a + (2 * lanes)));
                         var b0 = b[0];
                         s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
@@ -1582,82 +1582,82 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector128.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector128.Load(held + (1 * lanes)) + s1x0;
-                        s2x0 = Vector128.Load(held + (2 * lanes)) + s2x0;
-                        s0x1 = Vector128.Load(held + (3 * lanes)) + s0x1;
-                        s1x1 = Vector128.Load(held + (4 * lanes)) + s1x1;
-                        s2x1 = Vector128.Load(held + (5 * lanes)) + s2x1;
-                        s0x2 = Vector128.Load(held + (6 * lanes)) + s0x2;
-                        s1x2 = Vector128.Load(held + (7 * lanes)) + s1x2;
-                        s2x2 = Vector128.Load(held + (8 * lanes)) + s2x2;
-                        s0x3 = Vector128.Load(held + (9 * lanes)) + s0x3;
-                        s1x3 = Vector128.Load(held + (10 * lanes)) + s1x3;
-                        s2x3 = Vector128.Load(held + (11 * lanes)) + s2x3;
+                        s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        s2x0 = Vector128.LoadUnsafe(ref *(held + (2 * lanes))) + s2x0;
+                        s0x1 = Vector128.LoadUnsafe(ref *(held + (3 * lanes))) + s0x1;
+                        s1x1 = Vector128.LoadUnsafe(ref *(held + (4 * lanes))) + s1x1;
+                        s2x1 = Vector128.LoadUnsafe(ref *(held + (5 * lanes))) + s2x1;
+                        s0x2 = Vector128.LoadUnsafe(ref *(held + (6 * lanes))) + s0x2;
+                        s1x2 = Vector128.LoadUnsafe(ref *(held + (7 * lanes))) + s1x2;
+                        s2x2 = Vector128.LoadUnsafe(ref *(held + (8 * lanes))) + s2x2;
+                        s0x3 = Vector128.LoadUnsafe(ref *(held + (9 * lanes))) + s0x3;
+                        s1x3 = Vector128.LoadUnsafe(ref *(held + (10 * lanes))) + s1x3;
+                        s2x3 = Vector128.LoadUnsafe(ref *(held + (11 * lanes))) + s2x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
-                    s2x0.Store(held + (2 * lanes));
-                    s0x1.Store(held + (3 * lanes));
-                    s1x1.Store(held + (4 * lanes));
-                    s2x1.Store(held + (5 * lanes));
-                    s0x2.Store(held + (6 * lanes));
-                    s1x2.Store(held + (7 * lanes));
-                    s2x2.Store(held + (8 * lanes));
-                    s0x3.Store(held + (9 * lanes));
-                    s1x3.Store(held + (10 * lanes));
-                    s2x3.Store(held + (11 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s2x0.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                    s1x1.StoreUnsafe(ref *(held + (4 * lanes)));
+                    s2x1.StoreUnsafe(ref *(held + (5 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (6 * lanes)));
+                    s1x2.StoreUnsafe(ref *(held + (7 * lanes)));
+                    s2x2.StoreUnsafe(ref *(held + (8 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (9 * lanes)));
+                    s1x3.StoreUnsafe(ref *(held + (10 * lanes)));
+                    s2x3.StoreUnsafe(ref *(held + (11 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector128.Load(held + (0 * lanes));
-                    var t1x0 = Vector128.Load(held + (1 * lanes));
-                    var t2x0 = Vector128.Load(held + (2 * lanes));
-                    var t0x1 = Vector128.Load(held + (3 * lanes));
-                    var t1x1 = Vector128.Load(held + (4 * lanes));
-                    var t2x1 = Vector128.Load(held + (5 * lanes));
-                    var t0x2 = Vector128.Load(held + (6 * lanes));
-                    var t1x2 = Vector128.Load(held + (7 * lanes));
-                    var t2x2 = Vector128.Load(held + (8 * lanes));
-                    var t0x3 = Vector128.Load(held + (9 * lanes));
-                    var t1x3 = Vector128.Load(held + (10 * lanes));
-                    var t2x3 = Vector128.Load(held + (11 * lanes));
+                    var t0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t2x0 = Vector128.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t0x1 = Vector128.LoadUnsafe(ref *(held + (3 * lanes)));
+                    var t1x1 = Vector128.LoadUnsafe(ref *(held + (4 * lanes)));
+                    var t2x1 = Vector128.LoadUnsafe(ref *(held + (5 * lanes)));
+                    var t0x2 = Vector128.LoadUnsafe(ref *(held + (6 * lanes)));
+                    var t1x2 = Vector128.LoadUnsafe(ref *(held + (7 * lanes)));
+                    var t2x2 = Vector128.LoadUnsafe(ref *(held + (8 * lanes)));
+                    var t0x3 = Vector128.LoadUnsafe(ref *(held + (9 * lanes)));
+                    var t1x3 = Vector128.LoadUnsafe(ref *(held + (10 * lanes)));
+                    var t2x3 = Vector128.LoadUnsafe(ref *(held + (11 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector128.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector128.Load(held + (1 * lanes));
-                            t2x0 = t2x0 + Vector128.Load(held + (2 * lanes));
-                            t0x1 = t0x1 + Vector128.Load(held + (3 * lanes));
-                            t1x1 = t1x1 + Vector128.Load(held + (4 * lanes));
-                            t2x1 = t2x1 + Vector128.Load(held + (5 * lanes));
-                            t0x2 = t0x2 + Vector128.Load(held + (6 * lanes));
-                            t1x2 = t1x2 + Vector128.Load(held + (7 * lanes));
-                            t2x2 = t2x2 + Vector128.Load(held + (8 * lanes));
-                            t0x3 = t0x3 + Vector128.Load(held + (9 * lanes));
-                            t1x3 = t1x3 + Vector128.Load(held + (10 * lanes));
-                            t2x3 = t2x3 + Vector128.Load(held + (11 * lanes));
+                            t0x0 = t0x0 + Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t2x0 = t2x0 + Vector128.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t0x1 = t0x1 + Vector128.LoadUnsafe(ref *(held + (3 * lanes)));
+                            t1x1 = t1x1 + Vector128.LoadUnsafe(ref *(held + (4 * lanes)));
+                            t2x1 = t2x1 + Vector128.LoadUnsafe(ref *(held + (5 * lanes)));
+                            t0x2 = t0x2 + Vector128.LoadUnsafe(ref *(held + (6 * lanes)));
+                            t1x2 = t1x2 + Vector128.LoadUnsafe(ref *(held + (7 * lanes)));
+                            t2x2 = t2x2 + Vector128.LoadUnsafe(ref *(held + (8 * lanes)));
+                            t0x3 = t0x3 + Vector128.LoadUnsafe(ref *(held + (9 * lanes)));
+                            t1x3 = t1x3 + Vector128.LoadUnsafe(ref *(held + (10 * lanes)));
+                            t2x3 = t2x3 + Vector128.LoadUnsafe(ref *(held + (11 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector128.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector128.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
-                    (isFirst ? t2x0 : Vector128.Load(at + (2 * lanes)) + t2x0).Store(at + (2 * lanes));
-                    (isFirst ? t0x1 : Vector128.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t1x1 : Vector128.Load(at + (1 * lanes) + (1 * productStride)) + t1x1).Store(at + (1 * lanes) + (1 * productStride));
-                    (isFirst ? t2x1 : Vector128.Load(at + (2 * lanes) + (1 * productStride)) + t2x1).Store(at + (2 * lanes) + (1 * productStride));
-                    (isFirst ? t0x2 : Vector128.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t1x2 : Vector128.Load(at + (1 * lanes) + (2 * productStride)) + t1x2).Store(at + (1 * lanes) + (2 * productStride));
-                    (isFirst ? t2x2 : Vector128.Load(at + (2 * lanes) + (2 * productStride)) + t2x2).Store(at + (2 * lanes) + (2 * productStride));
-                    (isFirst ? t0x3 : Vector128.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
-                    (isFirst ? t1x3 : Vector128.Load(at + (1 * lanes) + (3 * productStride)) + t1x3).Store(at + (1 * lanes) + (3 * productStride));
-                    (isFirst ? t2x3 : Vector128.Load(at + (2 * lanes) + (3 * productStride)) + t2x3).Store(at + (2 * lanes) + (3 * productStride));
+                    (isFirst ? t0x0 : Vector128.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector128.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
+                    (isFirst ? t2x0 : Vector128.LoadUnsafe(ref *(at + (2 * lanes))) + t2x0).StoreUnsafe(ref *(at + (2 * lanes)));
+                    (isFirst ? t0x1 : Vector128.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t1x1 : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + t1x1).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
+                    (isFirst ? t2x1 : Vector128.LoadUnsafe(ref *(at + (2 * lanes) + (1 * productStride))) + t2x1).StoreUnsafe(ref *(at + (2 * lanes) + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector128.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t1x2 : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + t1x2).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
+                    (isFirst ? t2x2 : Vector128.LoadUnsafe(ref *(at + (2 * lanes) + (2 * productStride))) + t2x2).StoreUnsafe(ref *(at + (2 * lanes) + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector128.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
+                    (isFirst ? t1x3 : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + t1x3).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
+                    (isFirst ? t2x3 : Vector128.LoadUnsafe(ref *(at + (2 * lanes) + (3 * productStride))) + t2x3).StoreUnsafe(ref *(at + (2 * lanes) + (3 * productStride)));
                 }
             }
         }
@@ -1708,8 +1708,8 @@ internal static unsafe partial class MatrixProduct
                         var s1x3 = Vector512<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector512.Load(a);
-                            var a1 = Vector512.Load(a + (1 * lanes));
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
                             var b0 = Vector512.Create(right0[step]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -1728,103 +1728,103 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
-                                s0x1.Store(scratch + (2 * lanes));
-                                s1x1.Store(scratch + (3 * lanes));
-                                s0x2.Store(scratch + (4 * lanes));
-                                s1x2.Store(scratch + (5 * lanes));
-                                s0x3.Store(scratch + (6 * lanes));
-                                s1x3.Store(scratch + (7 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s1x1.StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                s1x2.StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                s1x3.StoreUnsafe(ref *(scratch + (7 * lanes)));
                             }
                             else
                             {
-                                (Vector512.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector512.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
-                                (Vector512.Load(scratch + (2 * lanes)) + s0x1).Store(scratch + (2 * lanes));
-                                (Vector512.Load(scratch + (3 * lanes)) + s1x1).Store(scratch + (3 * lanes));
-                                (Vector512.Load(scratch + (4 * lanes)) + s0x2).Store(scratch + (4 * lanes));
-                                (Vector512.Load(scratch + (5 * lanes)) + s1x2).Store(scratch + (5 * lanes));
-                                (Vector512.Load(scratch + (6 * lanes)) + s0x3).Store(scratch + (6 * lanes));
-                                (Vector512.Load(scratch + (7 * lanes)) + s1x3).Store(scratch + (7 * lanes));
+                                (Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1).StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2).StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3).StoreUnsafe(ref *(scratch + (7 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector512.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector512.Load(scratch + (2 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector512.Load(scratch + (3 * lanes)) + s1x1;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s1x1 : Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector512.Load(scratch + (4 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (4 * lanes)) + ofGroup).Store(gathered + (4 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector512.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (4 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector512.Load(scratch + (5 * lanes)) + s1x2;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (5 * lanes)) + ofGroup).Store(gathered + (5 * lanes));
+                                var ofGroup = first == outer ? s1x2 : Vector512.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (5 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector512.Load(scratch + (6 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (6 * lanes)) + ofGroup).Store(gathered + (6 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector512.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (6 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector512.Load(scratch + (7 * lanes)) + s1x3;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (7 * lanes)) + ofGroup).Store(gathered + (7 * lanes));
+                                var ofGroup = first == outer ? s1x3 : Vector512.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (7 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector512.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector512.Load(scratch + (2 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector512.Load(scratch + (3 * lanes)) + s1x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (1 * productStride)) + ofBlock).Store(at + (1 * lanes) + (1 * productStride));
+                                var ofGroup = first == outer ? s1x1 : Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector512.Load(scratch + (4 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (4 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector512.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector512.Load(scratch + (5 * lanes)) + s1x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (5 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (2 * productStride)) + ofBlock).Store(at + (1 * lanes) + (2 * productStride));
+                                var ofGroup = first == outer ? s1x2 : Vector512.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector512.Load(scratch + (6 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (6 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector512.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector512.Load(scratch + (7 * lanes)) + s1x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (7 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes) + (3 * productStride)) + ofBlock).Store(at + (1 * lanes) + (3 * productStride));
+                                var ofGroup = first == outer ? s1x3 : Vector512.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                             }
                         }
                     }
@@ -1876,8 +1876,8 @@ internal static unsafe partial class MatrixProduct
                     var s1x3 = Vector512<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector512.Load(a);
-                        var a1 = Vector512.Load(a + (1 * lanes));
+                        var a0 = Vector512.LoadUnsafe(ref *(a));
+                        var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
                         var b0 = Vector512.Create(right0[step]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -1895,62 +1895,62 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector512.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector512.Load(held + (1 * lanes)) + s1x0;
-                        s0x1 = Vector512.Load(held + (2 * lanes)) + s0x1;
-                        s1x1 = Vector512.Load(held + (3 * lanes)) + s1x1;
-                        s0x2 = Vector512.Load(held + (4 * lanes)) + s0x2;
-                        s1x2 = Vector512.Load(held + (5 * lanes)) + s1x2;
-                        s0x3 = Vector512.Load(held + (6 * lanes)) + s0x3;
-                        s1x3 = Vector512.Load(held + (7 * lanes)) + s1x3;
+                        s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        s0x1 = Vector512.LoadUnsafe(ref *(held + (2 * lanes))) + s0x1;
+                        s1x1 = Vector512.LoadUnsafe(ref *(held + (3 * lanes))) + s1x1;
+                        s0x2 = Vector512.LoadUnsafe(ref *(held + (4 * lanes))) + s0x2;
+                        s1x2 = Vector512.LoadUnsafe(ref *(held + (5 * lanes))) + s1x2;
+                        s0x3 = Vector512.LoadUnsafe(ref *(held + (6 * lanes))) + s0x3;
+                        s1x3 = Vector512.LoadUnsafe(ref *(held + (7 * lanes))) + s1x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
-                    s0x1.Store(held + (2 * lanes));
-                    s1x1.Store(held + (3 * lanes));
-                    s0x2.Store(held + (4 * lanes));
-                    s1x2.Store(held + (5 * lanes));
-                    s0x3.Store(held + (6 * lanes));
-                    s1x3.Store(held + (7 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s1x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (4 * lanes)));
+                    s1x2.StoreUnsafe(ref *(held + (5 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (6 * lanes)));
+                    s1x3.StoreUnsafe(ref *(held + (7 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector512.Load(held + (0 * lanes));
-                    var t1x0 = Vector512.Load(held + (1 * lanes));
-                    var t0x1 = Vector512.Load(held + (2 * lanes));
-                    var t1x1 = Vector512.Load(held + (3 * lanes));
-                    var t0x2 = Vector512.Load(held + (4 * lanes));
-                    var t1x2 = Vector512.Load(held + (5 * lanes));
-                    var t0x3 = Vector512.Load(held + (6 * lanes));
-                    var t1x3 = Vector512.Load(held + (7 * lanes));
+                    var t0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x1 = Vector512.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t1x1 = Vector512.LoadUnsafe(ref *(held + (3 * lanes)));
+                    var t0x2 = Vector512.LoadUnsafe(ref *(held + (4 * lanes)));
+                    var t1x2 = Vector512.LoadUnsafe(ref *(held + (5 * lanes)));
+                    var t0x3 = Vector512.LoadUnsafe(ref *(held + (6 * lanes)));
+                    var t1x3 = Vector512.LoadUnsafe(ref *(held + (7 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector512.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector512.Load(held + (1 * lanes));
-                            t0x1 = t0x1 + Vector512.Load(held + (2 * lanes));
-                            t1x1 = t1x1 + Vector512.Load(held + (3 * lanes));
-                            t0x2 = t0x2 + Vector512.Load(held + (4 * lanes));
-                            t1x2 = t1x2 + Vector512.Load(held + (5 * lanes));
-                            t0x3 = t0x3 + Vector512.Load(held + (6 * lanes));
-                            t1x3 = t1x3 + Vector512.Load(held + (7 * lanes));
+                            t0x0 = t0x0 + Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x1 = t0x1 + Vector512.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t1x1 = t1x1 + Vector512.LoadUnsafe(ref *(held + (3 * lanes)));
+                            t0x2 = t0x2 + Vector512.LoadUnsafe(ref *(held + (4 * lanes)));
+                            t1x2 = t1x2 + Vector512.LoadUnsafe(ref *(held + (5 * lanes)));
+                            t0x3 = t0x3 + Vector512.LoadUnsafe(ref *(held + (6 * lanes)));
+                            t1x3 = t1x3 + Vector512.LoadUnsafe(ref *(held + (7 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector512.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector512.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
-                    (isFirst ? t0x1 : Vector512.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t1x1 : Vector512.Load(at + (1 * lanes) + (1 * productStride)) + t1x1).Store(at + (1 * lanes) + (1 * productStride));
-                    (isFirst ? t0x2 : Vector512.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t1x2 : Vector512.Load(at + (1 * lanes) + (2 * productStride)) + t1x2).Store(at + (1 * lanes) + (2 * productStride));
-                    (isFirst ? t0x3 : Vector512.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
-                    (isFirst ? t1x3 : Vector512.Load(at + (1 * lanes) + (3 * productStride)) + t1x3).Store(at + (1 * lanes) + (3 * productStride));
+                    (isFirst ? t0x0 : Vector512.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector512.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
+                    (isFirst ? t0x1 : Vector512.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t1x1 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + t1x1).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector512.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t1x2 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + t1x2).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector512.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
+                    (isFirst ? t1x3 : Vector512.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + t1x3).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                 }
             }
         }
@@ -1997,7 +1997,7 @@ internal static unsafe partial class MatrixProduct
                         var s0x3 = Vector512<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector512.Load(a);
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
                             var b0 = Vector512.Create(right0[step]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                             var b1 = Vector512.Create(right1[step]);
@@ -2012,59 +2012,59 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s0x1.Store(scratch + (1 * lanes));
-                                s0x2.Store(scratch + (2 * lanes));
-                                s0x3.Store(scratch + (3 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                             else
                             {
-                                (Vector512.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector512.Load(scratch + (1 * lanes)) + s0x1).Store(scratch + (1 * lanes));
-                                (Vector512.Load(scratch + (2 * lanes)) + s0x2).Store(scratch + (2 * lanes));
-                                (Vector512.Load(scratch + (3 * lanes)) + s0x3).Store(scratch + (3 * lanes));
+                                (Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector512.Load(scratch + (1 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector512.Load(scratch + (2 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector512.Load(scratch + (3 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector512.Load(scratch + (1 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector512.Load(scratch + (2 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector512.Load(scratch + (3 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                         }
                     }
@@ -2112,7 +2112,7 @@ internal static unsafe partial class MatrixProduct
                     var s0x3 = Vector512<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector512.Load(a);
+                        var a0 = Vector512.LoadUnsafe(ref *(a));
                         var b0 = Vector512.Create(right0[step]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         var b1 = Vector512.Create(right1[step]);
@@ -2126,42 +2126,42 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector512.Load(held + (0 * lanes)) + s0x0;
-                        s0x1 = Vector512.Load(held + (1 * lanes)) + s0x1;
-                        s0x2 = Vector512.Load(held + (2 * lanes)) + s0x2;
-                        s0x3 = Vector512.Load(held + (3 * lanes)) + s0x3;
+                        s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s0x1 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                        s0x2 = Vector512.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                        s0x3 = Vector512.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s0x1.Store(held + (1 * lanes));
-                    s0x2.Store(held + (2 * lanes));
-                    s0x3.Store(held + (3 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector512.Load(held + (0 * lanes));
-                    var t0x1 = Vector512.Load(held + (1 * lanes));
-                    var t0x2 = Vector512.Load(held + (2 * lanes));
-                    var t0x3 = Vector512.Load(held + (3 * lanes));
+                    var t0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t0x1 = Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x2 = Vector512.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t0x3 = Vector512.LoadUnsafe(ref *(held + (3 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector512.Load(held + (0 * lanes));
-                            t0x1 = t0x1 + Vector512.Load(held + (1 * lanes));
-                            t0x2 = t0x2 + Vector512.Load(held + (2 * lanes));
-                            t0x3 = t0x3 + Vector512.Load(held + (3 * lanes));
+                            t0x0 = t0x0 + Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t0x1 = t0x1 + Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x2 = t0x2 + Vector512.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t0x3 = t0x3 + Vector512.LoadUnsafe(ref *(held + (3 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector512.Load(at) + t0x0).Store(at);
-                    (isFirst ? t0x1 : Vector512.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t0x2 : Vector512.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t0x3 : Vector512.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
+                    (isFirst ? t0x0 : Vector512.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t0x1 : Vector512.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector512.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector512.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
                 }
             }
         }
@@ -2203,8 +2203,8 @@ internal static unsafe partial class MatrixProduct
                         var s1x0 = Vector512<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector512.Load(a);
-                            var a1 = Vector512.Load(a + (1 * lanes));
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
+                            var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
                             var b0 = Vector512.Create(right0[step]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -2214,37 +2214,37 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
                             }
                             else
                             {
-                                (Vector512.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector512.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
+                                (Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector512.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector512.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                         }
                     }
@@ -2287,8 +2287,8 @@ internal static unsafe partial class MatrixProduct
                     var s1x0 = Vector512<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector512.Load(a);
-                        var a1 = Vector512.Load(a + (1 * lanes));
+                        var a0 = Vector512.LoadUnsafe(ref *(a));
+                        var a1 = Vector512.LoadUnsafe(ref *(a + (1 * lanes)));
                         var b0 = Vector512.Create(right0[step]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -2297,32 +2297,32 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector512.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector512.Load(held + (1 * lanes)) + s1x0;
+                        s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector512.Load(held + (0 * lanes));
-                    var t1x0 = Vector512.Load(held + (1 * lanes));
+                    var t0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector512.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector512.Load(held + (1 * lanes));
+                            t0x0 = t0x0 + Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector512.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector512.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
+                    (isFirst ? t0x0 : Vector512.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector512.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
                 }
             }
         }
@@ -2363,7 +2363,7 @@ internal static unsafe partial class MatrixProduct
                         var s0x0 = Vector512<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector512.Load(a);
+                            var a0 = Vector512.LoadUnsafe(ref *(a));
                             var b0 = Vector512.Create(right0[step]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         }
@@ -2372,26 +2372,26 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                             else
                             {
-                                (Vector512.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
+                                (Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                         }
                     }
@@ -2433,7 +2433,7 @@ internal static unsafe partial class MatrixProduct
                     var s0x0 = Vector512<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector512.Load(a);
+                        var a0 = Vector512.LoadUnsafe(ref *(a));
                         var b0 = Vector512.Create(right0[step]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                     }
@@ -2441,27 +2441,27 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector512.Load(held + (0 * lanes)) + s0x0;
+                        s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector512.Load(held + (0 * lanes));
+                    var t0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector512.Load(held + (0 * lanes));
+                            t0x0 = t0x0 + Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector512.Load(at) + t0x0).Store(at);
+                    (isFirst ? t0x0 : Vector512.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
                 }
             }
         }
@@ -2525,59 +2525,59 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s0x1.Store(scratch + (1 * lanes));
-                                s0x2.Store(scratch + (2 * lanes));
-                                s0x3.Store(scratch + (3 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                             else
                             {
-                                (Vector512.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector512.Load(scratch + (1 * lanes)) + s0x1).Store(scratch + (1 * lanes));
-                                (Vector512.Load(scratch + (2 * lanes)) + s0x2).Store(scratch + (2 * lanes));
-                                (Vector512.Load(scratch + (3 * lanes)) + s0x3).Store(scratch + (3 * lanes));
+                                (Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector512.Load(scratch + (1 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector512.Load(scratch + (2 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector512.Load(scratch + (3 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector512.Load(scratch + (1 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector512.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector512.Load(scratch + (2 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector512.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector512.Load(scratch + (3 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector512.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                         }
                     }
@@ -2641,42 +2641,42 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector512.Load(held + (0 * lanes)) + s0x0;
-                        s0x1 = Vector512.Load(held + (1 * lanes)) + s0x1;
-                        s0x2 = Vector512.Load(held + (2 * lanes)) + s0x2;
-                        s0x3 = Vector512.Load(held + (3 * lanes)) + s0x3;
+                        s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s0x1 = Vector512.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                        s0x2 = Vector512.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                        s0x3 = Vector512.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s0x1.Store(held + (1 * lanes));
-                    s0x2.Store(held + (2 * lanes));
-                    s0x3.Store(held + (3 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector512.Load(held + (0 * lanes));
-                    var t0x1 = Vector512.Load(held + (1 * lanes));
-                    var t0x2 = Vector512.Load(held + (2 * lanes));
-                    var t0x3 = Vector512.Load(held + (3 * lanes));
+                    var t0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t0x1 = Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x2 = Vector512.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t0x3 = Vector512.LoadUnsafe(ref *(held + (3 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector512.Load(held + (0 * lanes));
-                            t0x1 = t0x1 + Vector512.Load(held + (1 * lanes));
-                            t0x2 = t0x2 + Vector512.Load(held + (2 * lanes));
-                            t0x3 = t0x3 + Vector512.Load(held + (3 * lanes));
+                            t0x0 = t0x0 + Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t0x1 = t0x1 + Vector512.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x2 = t0x2 + Vector512.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t0x3 = t0x3 + Vector512.LoadUnsafe(ref *(held + (3 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector512.Load(at) + t0x0).Store(at);
-                    (isFirst ? t0x1 : Vector512.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t0x2 : Vector512.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t0x3 : Vector512.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
+                    (isFirst ? t0x0 : Vector512.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t0x1 : Vector512.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector512.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector512.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
                 }
             }
         }
@@ -2728,26 +2728,26 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                             else
                             {
-                                (Vector512.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
+                                (Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector512.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector512.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector512.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector512.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector512.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector512.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                         }
                     }
@@ -2799,27 +2799,27 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector512.Load(held + (0 * lanes)) + s0x0;
+                        s0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector512.Load(held + (0 * lanes));
+                    var t0x0 = Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector512.Load(held + (0 * lanes));
+                            t0x0 = t0x0 + Vector512.LoadUnsafe(ref *(held + (0 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector512.Load(at) + t0x0).Store(at);
+                    (isFirst ? t0x0 : Vector512.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
                 }
             }
         }
@@ -2870,8 +2870,8 @@ internal static unsafe partial class MatrixProduct
                         var s1x3 = Vector256<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector256.Load(a);
-                            var a1 = Vector256.Load(a + (1 * lanes));
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
                             var b0 = Vector256.Create(right0[step]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -2890,103 +2890,103 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
-                                s0x1.Store(scratch + (2 * lanes));
-                                s1x1.Store(scratch + (3 * lanes));
-                                s0x2.Store(scratch + (4 * lanes));
-                                s1x2.Store(scratch + (5 * lanes));
-                                s0x3.Store(scratch + (6 * lanes));
-                                s1x3.Store(scratch + (7 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s1x1.StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                s1x2.StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                s1x3.StoreUnsafe(ref *(scratch + (7 * lanes)));
                             }
                             else
                             {
-                                (Vector256.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector256.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
-                                (Vector256.Load(scratch + (2 * lanes)) + s0x1).Store(scratch + (2 * lanes));
-                                (Vector256.Load(scratch + (3 * lanes)) + s1x1).Store(scratch + (3 * lanes));
-                                (Vector256.Load(scratch + (4 * lanes)) + s0x2).Store(scratch + (4 * lanes));
-                                (Vector256.Load(scratch + (5 * lanes)) + s1x2).Store(scratch + (5 * lanes));
-                                (Vector256.Load(scratch + (6 * lanes)) + s0x3).Store(scratch + (6 * lanes));
-                                (Vector256.Load(scratch + (7 * lanes)) + s1x3).Store(scratch + (7 * lanes));
+                                (Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1).StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2).StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3).StoreUnsafe(ref *(scratch + (7 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector256.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector256.Load(scratch + (2 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector256.Load(scratch + (3 * lanes)) + s1x1;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s1x1 : Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector256.Load(scratch + (4 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (4 * lanes)) + ofGroup).Store(gathered + (4 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector256.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (4 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector256.Load(scratch + (5 * lanes)) + s1x2;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (5 * lanes)) + ofGroup).Store(gathered + (5 * lanes));
+                                var ofGroup = first == outer ? s1x2 : Vector256.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (5 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector256.Load(scratch + (6 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (6 * lanes)) + ofGroup).Store(gathered + (6 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector256.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (6 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector256.Load(scratch + (7 * lanes)) + s1x3;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (7 * lanes)) + ofGroup).Store(gathered + (7 * lanes));
+                                var ofGroup = first == outer ? s1x3 : Vector256.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (7 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector256.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector256.Load(scratch + (2 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector256.Load(scratch + (3 * lanes)) + s1x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes) + (1 * productStride)) + ofBlock).Store(at + (1 * lanes) + (1 * productStride));
+                                var ofGroup = first == outer ? s1x1 : Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector256.Load(scratch + (4 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (4 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector256.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector256.Load(scratch + (5 * lanes)) + s1x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (5 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes) + (2 * productStride)) + ofBlock).Store(at + (1 * lanes) + (2 * productStride));
+                                var ofGroup = first == outer ? s1x2 : Vector256.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector256.Load(scratch + (6 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (6 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector256.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector256.Load(scratch + (7 * lanes)) + s1x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (7 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes) + (3 * productStride)) + ofBlock).Store(at + (1 * lanes) + (3 * productStride));
+                                var ofGroup = first == outer ? s1x3 : Vector256.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                             }
                         }
                     }
@@ -3038,8 +3038,8 @@ internal static unsafe partial class MatrixProduct
                     var s1x3 = Vector256<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector256.Load(a);
-                        var a1 = Vector256.Load(a + (1 * lanes));
+                        var a0 = Vector256.LoadUnsafe(ref *(a));
+                        var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
                         var b0 = Vector256.Create(right0[step]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -3057,62 +3057,62 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector256.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector256.Load(held + (1 * lanes)) + s1x0;
-                        s0x1 = Vector256.Load(held + (2 * lanes)) + s0x1;
-                        s1x1 = Vector256.Load(held + (3 * lanes)) + s1x1;
-                        s0x2 = Vector256.Load(held + (4 * lanes)) + s0x2;
-                        s1x2 = Vector256.Load(held + (5 * lanes)) + s1x2;
-                        s0x3 = Vector256.Load(held + (6 * lanes)) + s0x3;
-                        s1x3 = Vector256.Load(held + (7 * lanes)) + s1x3;
+                        s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        s0x1 = Vector256.LoadUnsafe(ref *(held + (2 * lanes))) + s0x1;
+                        s1x1 = Vector256.LoadUnsafe(ref *(held + (3 * lanes))) + s1x1;
+                        s0x2 = Vector256.LoadUnsafe(ref *(held + (4 * lanes))) + s0x2;
+                        s1x2 = Vector256.LoadUnsafe(ref *(held + (5 * lanes))) + s1x2;
+                        s0x3 = Vector256.LoadUnsafe(ref *(held + (6 * lanes))) + s0x3;
+                        s1x3 = Vector256.LoadUnsafe(ref *(held + (7 * lanes))) + s1x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
-                    s0x1.Store(held + (2 * lanes));
-                    s1x1.Store(held + (3 * lanes));
-                    s0x2.Store(held + (4 * lanes));
-                    s1x2.Store(held + (5 * lanes));
-                    s0x3.Store(held + (6 * lanes));
-                    s1x3.Store(held + (7 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s1x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (4 * lanes)));
+                    s1x2.StoreUnsafe(ref *(held + (5 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (6 * lanes)));
+                    s1x3.StoreUnsafe(ref *(held + (7 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector256.Load(held + (0 * lanes));
-                    var t1x0 = Vector256.Load(held + (1 * lanes));
-                    var t0x1 = Vector256.Load(held + (2 * lanes));
-                    var t1x1 = Vector256.Load(held + (3 * lanes));
-                    var t0x2 = Vector256.Load(held + (4 * lanes));
-                    var t1x2 = Vector256.Load(held + (5 * lanes));
-                    var t0x3 = Vector256.Load(held + (6 * lanes));
-                    var t1x3 = Vector256.Load(held + (7 * lanes));
+                    var t0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x1 = Vector256.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t1x1 = Vector256.LoadUnsafe(ref *(held + (3 * lanes)));
+                    var t0x2 = Vector256.LoadUnsafe(ref *(held + (4 * lanes)));
+                    var t1x2 = Vector256.LoadUnsafe(ref *(held + (5 * lanes)));
+                    var t0x3 = Vector256.LoadUnsafe(ref *(held + (6 * lanes)));
+                    var t1x3 = Vector256.LoadUnsafe(ref *(held + (7 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector256.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector256.Load(held + (1 * lanes));
-                            t0x1 = t0x1 + Vector256.Load(held + (2 * lanes));
-                            t1x1 = t1x1 + Vector256.Load(held + (3 * lanes));
-                            t0x2 = t0x2 + Vector256.Load(held + (4 * lanes));
-                            t1x2 = t1x2 + Vector256.Load(held + (5 * lanes));
-                            t0x3 = t0x3 + Vector256.Load(held + (6 * lanes));
-                            t1x3 = t1x3 + Vector256.Load(held + (7 * lanes));
+                            t0x0 = t0x0 + Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x1 = t0x1 + Vector256.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t1x1 = t1x1 + Vector256.LoadUnsafe(ref *(held + (3 * lanes)));
+                            t0x2 = t0x2 + Vector256.LoadUnsafe(ref *(held + (4 * lanes)));
+                            t1x2 = t1x2 + Vector256.LoadUnsafe(ref *(held + (5 * lanes)));
+                            t0x3 = t0x3 + Vector256.LoadUnsafe(ref *(held + (6 * lanes)));
+                            t1x3 = t1x3 + Vector256.LoadUnsafe(ref *(held + (7 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector256.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector256.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
-                    (isFirst ? t0x1 : Vector256.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t1x1 : Vector256.Load(at + (1 * lanes) + (1 * productStride)) + t1x1).Store(at + (1 * lanes) + (1 * productStride));
-                    (isFirst ? t0x2 : Vector256.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t1x2 : Vector256.Load(at + (1 * lanes) + (2 * productStride)) + t1x2).Store(at + (1 * lanes) + (2 * productStride));
-                    (isFirst ? t0x3 : Vector256.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
-                    (isFirst ? t1x3 : Vector256.Load(at + (1 * lanes) + (3 * productStride)) + t1x3).Store(at + (1 * lanes) + (3 * productStride));
+                    (isFirst ? t0x0 : Vector256.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector256.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
+                    (isFirst ? t0x1 : Vector256.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t1x1 : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + t1x1).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector256.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t1x2 : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + t1x2).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector256.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
+                    (isFirst ? t1x3 : Vector256.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + t1x3).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                 }
             }
         }
@@ -3159,7 +3159,7 @@ internal static unsafe partial class MatrixProduct
                         var s0x3 = Vector256<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector256.Load(a);
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
                             var b0 = Vector256.Create(right0[step]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                             var b1 = Vector256.Create(right1[step]);
@@ -3174,59 +3174,59 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s0x1.Store(scratch + (1 * lanes));
-                                s0x2.Store(scratch + (2 * lanes));
-                                s0x3.Store(scratch + (3 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                             else
                             {
-                                (Vector256.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector256.Load(scratch + (1 * lanes)) + s0x1).Store(scratch + (1 * lanes));
-                                (Vector256.Load(scratch + (2 * lanes)) + s0x2).Store(scratch + (2 * lanes));
-                                (Vector256.Load(scratch + (3 * lanes)) + s0x3).Store(scratch + (3 * lanes));
+                                (Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector256.Load(scratch + (1 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector256.Load(scratch + (2 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector256.Load(scratch + (3 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector256.Load(scratch + (1 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector256.Load(scratch + (2 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector256.Load(scratch + (3 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                         }
                     }
@@ -3274,7 +3274,7 @@ internal static unsafe partial class MatrixProduct
                     var s0x3 = Vector256<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector256.Load(a);
+                        var a0 = Vector256.LoadUnsafe(ref *(a));
                         var b0 = Vector256.Create(right0[step]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         var b1 = Vector256.Create(right1[step]);
@@ -3288,42 +3288,42 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector256.Load(held + (0 * lanes)) + s0x0;
-                        s0x1 = Vector256.Load(held + (1 * lanes)) + s0x1;
-                        s0x2 = Vector256.Load(held + (2 * lanes)) + s0x2;
-                        s0x3 = Vector256.Load(held + (3 * lanes)) + s0x3;
+                        s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s0x1 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                        s0x2 = Vector256.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                        s0x3 = Vector256.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s0x1.Store(held + (1 * lanes));
-                    s0x2.Store(held + (2 * lanes));
-                    s0x3.Store(held + (3 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector256.Load(held + (0 * lanes));
-                    var t0x1 = Vector256.Load(held + (1 * lanes));
-                    var t0x2 = Vector256.Load(held + (2 * lanes));
-                    var t0x3 = Vector256.Load(held + (3 * lanes));
+                    var t0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t0x1 = Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x2 = Vector256.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t0x3 = Vector256.LoadUnsafe(ref *(held + (3 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector256.Load(held + (0 * lanes));
-                            t0x1 = t0x1 + Vector256.Load(held + (1 * lanes));
-                            t0x2 = t0x2 + Vector256.Load(held + (2 * lanes));
-                            t0x3 = t0x3 + Vector256.Load(held + (3 * lanes));
+                            t0x0 = t0x0 + Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t0x1 = t0x1 + Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x2 = t0x2 + Vector256.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t0x3 = t0x3 + Vector256.LoadUnsafe(ref *(held + (3 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector256.Load(at) + t0x0).Store(at);
-                    (isFirst ? t0x1 : Vector256.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t0x2 : Vector256.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t0x3 : Vector256.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
+                    (isFirst ? t0x0 : Vector256.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t0x1 : Vector256.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector256.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector256.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
                 }
             }
         }
@@ -3365,8 +3365,8 @@ internal static unsafe partial class MatrixProduct
                         var s1x0 = Vector256<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector256.Load(a);
-                            var a1 = Vector256.Load(a + (1 * lanes));
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
+                            var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
                             var b0 = Vector256.Create(right0[step]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -3376,37 +3376,37 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
                             }
                             else
                             {
-                                (Vector256.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector256.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
+                                (Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector256.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector256.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                         }
                     }
@@ -3449,8 +3449,8 @@ internal static unsafe partial class MatrixProduct
                     var s1x0 = Vector256<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector256.Load(a);
-                        var a1 = Vector256.Load(a + (1 * lanes));
+                        var a0 = Vector256.LoadUnsafe(ref *(a));
+                        var a1 = Vector256.LoadUnsafe(ref *(a + (1 * lanes)));
                         var b0 = Vector256.Create(right0[step]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAdd(a1, b0, s1x0);
@@ -3459,32 +3459,32 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector256.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector256.Load(held + (1 * lanes)) + s1x0;
+                        s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector256.Load(held + (0 * lanes));
-                    var t1x0 = Vector256.Load(held + (1 * lanes));
+                    var t0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector256.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector256.Load(held + (1 * lanes));
+                            t0x0 = t0x0 + Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector256.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector256.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
+                    (isFirst ? t0x0 : Vector256.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector256.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
                 }
             }
         }
@@ -3525,7 +3525,7 @@ internal static unsafe partial class MatrixProduct
                         var s0x0 = Vector256<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector256.Load(a);
+                            var a0 = Vector256.LoadUnsafe(ref *(a));
                             var b0 = Vector256.Create(right0[step]);
                             s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                         }
@@ -3534,26 +3534,26 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                             else
                             {
-                                (Vector256.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
+                                (Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                         }
                     }
@@ -3595,7 +3595,7 @@ internal static unsafe partial class MatrixProduct
                     var s0x0 = Vector256<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector256.Load(a);
+                        var a0 = Vector256.LoadUnsafe(ref *(a));
                         var b0 = Vector256.Create(right0[step]);
                         s0x0 = TArithmetic.MultiplyAdd(a0, b0, s0x0);
                     }
@@ -3603,27 +3603,27 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector256.Load(held + (0 * lanes)) + s0x0;
+                        s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector256.Load(held + (0 * lanes));
+                    var t0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector256.Load(held + (0 * lanes));
+                            t0x0 = t0x0 + Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector256.Load(at) + t0x0).Store(at);
+                    (isFirst ? t0x0 : Vector256.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
                 }
             }
         }
@@ -3687,59 +3687,59 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s0x1.Store(scratch + (1 * lanes));
-                                s0x2.Store(scratch + (2 * lanes));
-                                s0x3.Store(scratch + (3 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                             else
                             {
-                                (Vector256.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector256.Load(scratch + (1 * lanes)) + s0x1).Store(scratch + (1 * lanes));
-                                (Vector256.Load(scratch + (2 * lanes)) + s0x2).Store(scratch + (2 * lanes));
-                                (Vector256.Load(scratch + (3 * lanes)) + s0x3).Store(scratch + (3 * lanes));
+                                (Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector256.Load(scratch + (1 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector256.Load(scratch + (2 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector256.Load(scratch + (3 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector256.Load(scratch + (1 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector256.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector256.Load(scratch + (2 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector256.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector256.Load(scratch + (3 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector256.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                         }
                     }
@@ -3803,42 +3803,42 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector256.Load(held + (0 * lanes)) + s0x0;
-                        s0x1 = Vector256.Load(held + (1 * lanes)) + s0x1;
-                        s0x2 = Vector256.Load(held + (2 * lanes)) + s0x2;
-                        s0x3 = Vector256.Load(held + (3 * lanes)) + s0x3;
+                        s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s0x1 = Vector256.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                        s0x2 = Vector256.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                        s0x3 = Vector256.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s0x1.Store(held + (1 * lanes));
-                    s0x2.Store(held + (2 * lanes));
-                    s0x3.Store(held + (3 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector256.Load(held + (0 * lanes));
-                    var t0x1 = Vector256.Load(held + (1 * lanes));
-                    var t0x2 = Vector256.Load(held + (2 * lanes));
-                    var t0x3 = Vector256.Load(held + (3 * lanes));
+                    var t0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t0x1 = Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x2 = Vector256.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t0x3 = Vector256.LoadUnsafe(ref *(held + (3 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector256.Load(held + (0 * lanes));
-                            t0x1 = t0x1 + Vector256.Load(held + (1 * lanes));
-                            t0x2 = t0x2 + Vector256.Load(held + (2 * lanes));
-                            t0x3 = t0x3 + Vector256.Load(held + (3 * lanes));
+                            t0x0 = t0x0 + Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t0x1 = t0x1 + Vector256.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x2 = t0x2 + Vector256.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t0x3 = t0x3 + Vector256.LoadUnsafe(ref *(held + (3 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector256.Load(at) + t0x0).Store(at);
-                    (isFirst ? t0x1 : Vector256.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t0x2 : Vector256.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t0x3 : Vector256.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
+                    (isFirst ? t0x0 : Vector256.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t0x1 : Vector256.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector256.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector256.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
                 }
             }
         }
@@ -3890,26 +3890,26 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                             else
                             {
-                                (Vector256.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
+                                (Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector256.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector256.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector256.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector256.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector256.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector256.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                         }
                     }
@@ -3961,27 +3961,27 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector256.Load(held + (0 * lanes)) + s0x0;
+                        s0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector256.Load(held + (0 * lanes));
+                    var t0x0 = Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector256.Load(held + (0 * lanes));
+                            t0x0 = t0x0 + Vector256.LoadUnsafe(ref *(held + (0 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector256.Load(at) + t0x0).Store(at);
+                    (isFirst ? t0x0 : Vector256.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
                 }
             }
         }
@@ -4032,8 +4032,8 @@ internal static unsafe partial class MatrixProduct
                         var s1x3 = Vector128<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector128.Load(a);
-                            var a1 = Vector128.Load(a + (1 * lanes));
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
                             var b0 = right0[step];
                             s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
@@ -4052,103 +4052,103 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
-                                s0x1.Store(scratch + (2 * lanes));
-                                s1x1.Store(scratch + (3 * lanes));
-                                s0x2.Store(scratch + (4 * lanes));
-                                s1x2.Store(scratch + (5 * lanes));
-                                s0x3.Store(scratch + (6 * lanes));
-                                s1x3.Store(scratch + (7 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s1x1.StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                s1x2.StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                s1x3.StoreUnsafe(ref *(scratch + (7 * lanes)));
                             }
                             else
                             {
-                                (Vector128.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector128.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
-                                (Vector128.Load(scratch + (2 * lanes)) + s0x1).Store(scratch + (2 * lanes));
-                                (Vector128.Load(scratch + (3 * lanes)) + s1x1).Store(scratch + (3 * lanes));
-                                (Vector128.Load(scratch + (4 * lanes)) + s0x2).Store(scratch + (4 * lanes));
-                                (Vector128.Load(scratch + (5 * lanes)) + s1x2).Store(scratch + (5 * lanes));
-                                (Vector128.Load(scratch + (6 * lanes)) + s0x3).Store(scratch + (6 * lanes));
-                                (Vector128.Load(scratch + (7 * lanes)) + s1x3).Store(scratch + (7 * lanes));
+                                (Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1).StoreUnsafe(ref *(scratch + (3 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (4 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2).StoreUnsafe(ref *(scratch + (5 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (6 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3).StoreUnsafe(ref *(scratch + (7 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector128.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector128.Load(scratch + (2 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector128.Load(scratch + (3 * lanes)) + s1x1;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s1x1 : Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector128.Load(scratch + (4 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (4 * lanes)) + ofGroup).Store(gathered + (4 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector128.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (4 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector128.Load(scratch + (5 * lanes)) + s1x2;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (5 * lanes)) + ofGroup).Store(gathered + (5 * lanes));
+                                var ofGroup = first == outer ? s1x2 : Vector128.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (5 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector128.Load(scratch + (6 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (6 * lanes)) + ofGroup).Store(gathered + (6 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector128.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (6 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector128.Load(scratch + (7 * lanes)) + s1x3;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (7 * lanes)) + ofGroup).Store(gathered + (7 * lanes));
+                                var ofGroup = first == outer ? s1x3 : Vector128.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (7 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector128.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector128.Load(scratch + (2 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x1 : Vector128.Load(scratch + (3 * lanes)) + s1x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes) + (1 * productStride)) + ofBlock).Store(at + (1 * lanes) + (1 * productStride));
+                                var ofGroup = first == outer ? s1x1 : Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s1x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector128.Load(scratch + (4 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (4 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector128.LoadUnsafe(ref *(scratch + (4 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (4 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x2 : Vector128.Load(scratch + (5 * lanes)) + s1x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (5 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes) + (2 * productStride)) + ofBlock).Store(at + (1 * lanes) + (2 * productStride));
+                                var ofGroup = first == outer ? s1x2 : Vector128.LoadUnsafe(ref *(scratch + (5 * lanes))) + s1x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (5 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector128.Load(scratch + (6 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (6 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector128.LoadUnsafe(ref *(scratch + (6 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (6 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x3 : Vector128.Load(scratch + (7 * lanes)) + s1x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (7 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes) + (3 * productStride)) + ofBlock).Store(at + (1 * lanes) + (3 * productStride));
+                                var ofGroup = first == outer ? s1x3 : Vector128.LoadUnsafe(ref *(scratch + (7 * lanes))) + s1x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (7 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                             }
                         }
                     }
@@ -4200,8 +4200,8 @@ internal static unsafe partial class MatrixProduct
                     var s1x3 = Vector128<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector128.Load(a);
-                        var a1 = Vector128.Load(a + (1 * lanes));
+                        var a0 = Vector128.LoadUnsafe(ref *(a));
+                        var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
                         var b0 = right0[step];
                         s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
@@ -4219,62 +4219,62 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector128.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector128.Load(held + (1 * lanes)) + s1x0;
-                        s0x1 = Vector128.Load(held + (2 * lanes)) + s0x1;
-                        s1x1 = Vector128.Load(held + (3 * lanes)) + s1x1;
-                        s0x2 = Vector128.Load(held + (4 * lanes)) + s0x2;
-                        s1x2 = Vector128.Load(held + (5 * lanes)) + s1x2;
-                        s0x3 = Vector128.Load(held + (6 * lanes)) + s0x3;
-                        s1x3 = Vector128.Load(held + (7 * lanes)) + s1x3;
+                        s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
+                        s0x1 = Vector128.LoadUnsafe(ref *(held + (2 * lanes))) + s0x1;
+                        s1x1 = Vector128.LoadUnsafe(ref *(held + (3 * lanes))) + s1x1;
+                        s0x2 = Vector128.LoadUnsafe(ref *(held + (4 * lanes))) + s0x2;
+                        s1x2 = Vector128.LoadUnsafe(ref *(held + (5 * lanes))) + s1x2;
+                        s0x3 = Vector128.LoadUnsafe(ref *(held + (6 * lanes))) + s0x3;
+                        s1x3 = Vector128.LoadUnsafe(ref *(held + (7 * lanes))) + s1x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
-                    s0x1.Store(held + (2 * lanes));
-                    s1x1.Store(held + (3 * lanes));
-                    s0x2.Store(held + (4 * lanes));
-                    s1x2.Store(held + (5 * lanes));
-                    s0x3.Store(held + (6 * lanes));
-                    s1x3.Store(held + (7 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s1x1.StoreUnsafe(ref *(held + (3 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (4 * lanes)));
+                    s1x2.StoreUnsafe(ref *(held + (5 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (6 * lanes)));
+                    s1x3.StoreUnsafe(ref *(held + (7 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector128.Load(held + (0 * lanes));
-                    var t1x0 = Vector128.Load(held + (1 * lanes));
-                    var t0x1 = Vector128.Load(held + (2 * lanes));
-                    var t1x1 = Vector128.Load(held + (3 * lanes));
-                    var t0x2 = Vector128.Load(held + (4 * lanes));
-                    var t1x2 = Vector128.Load(held + (5 * lanes));
-                    var t0x3 = Vector128.Load(held + (6 * lanes));
-                    var t1x3 = Vector128.Load(held + (7 * lanes));
+                    var t0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x1 = Vector128.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t1x1 = Vector128.LoadUnsafe(ref *(held + (3 * lanes)));
+                    var t0x2 = Vector128.LoadUnsafe(ref *(held + (4 * lanes)));
+                    var t1x2 = Vector128.LoadUnsafe(ref *(held + (5 * lanes)));
+                    var t0x3 = Vector128.LoadUnsafe(ref *(held + (6 * lanes)));
+                    var t1x3 = Vector128.LoadUnsafe(ref *(held + (7 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector128.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector128.Load(held + (1 * lanes));
-                            t0x1 = t0x1 + Vector128.Load(held + (2 * lanes));
-                            t1x1 = t1x1 + Vector128.Load(held + (3 * lanes));
-                            t0x2 = t0x2 + Vector128.Load(held + (4 * lanes));
-                            t1x2 = t1x2 + Vector128.Load(held + (5 * lanes));
-                            t0x3 = t0x3 + Vector128.Load(held + (6 * lanes));
-                            t1x3 = t1x3 + Vector128.Load(held + (7 * lanes));
+                            t0x0 = t0x0 + Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x1 = t0x1 + Vector128.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t1x1 = t1x1 + Vector128.LoadUnsafe(ref *(held + (3 * lanes)));
+                            t0x2 = t0x2 + Vector128.LoadUnsafe(ref *(held + (4 * lanes)));
+                            t1x2 = t1x2 + Vector128.LoadUnsafe(ref *(held + (5 * lanes)));
+                            t0x3 = t0x3 + Vector128.LoadUnsafe(ref *(held + (6 * lanes)));
+                            t1x3 = t1x3 + Vector128.LoadUnsafe(ref *(held + (7 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector128.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector128.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
-                    (isFirst ? t0x1 : Vector128.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t1x1 : Vector128.Load(at + (1 * lanes) + (1 * productStride)) + t1x1).Store(at + (1 * lanes) + (1 * productStride));
-                    (isFirst ? t0x2 : Vector128.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t1x2 : Vector128.Load(at + (1 * lanes) + (2 * productStride)) + t1x2).Store(at + (1 * lanes) + (2 * productStride));
-                    (isFirst ? t0x3 : Vector128.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
-                    (isFirst ? t1x3 : Vector128.Load(at + (1 * lanes) + (3 * productStride)) + t1x3).Store(at + (1 * lanes) + (3 * productStride));
+                    (isFirst ? t0x0 : Vector128.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector128.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
+                    (isFirst ? t0x1 : Vector128.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t1x1 : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (1 * productStride))) + t1x1).StoreUnsafe(ref *(at + (1 * lanes) + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector128.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t1x2 : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (2 * productStride))) + t1x2).StoreUnsafe(ref *(at + (1 * lanes) + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector128.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
+                    (isFirst ? t1x3 : Vector128.LoadUnsafe(ref *(at + (1 * lanes) + (3 * productStride))) + t1x3).StoreUnsafe(ref *(at + (1 * lanes) + (3 * productStride)));
                 }
             }
         }
@@ -4321,7 +4321,7 @@ internal static unsafe partial class MatrixProduct
                         var s0x3 = Vector128<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector128.Load(a);
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
                             var b0 = right0[step];
                             s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                             var b1 = right1[step];
@@ -4336,59 +4336,59 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s0x1.Store(scratch + (1 * lanes));
-                                s0x2.Store(scratch + (2 * lanes));
-                                s0x3.Store(scratch + (3 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                             else
                             {
-                                (Vector128.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector128.Load(scratch + (1 * lanes)) + s0x1).Store(scratch + (1 * lanes));
-                                (Vector128.Load(scratch + (2 * lanes)) + s0x2).Store(scratch + (2 * lanes));
-                                (Vector128.Load(scratch + (3 * lanes)) + s0x3).Store(scratch + (3 * lanes));
+                                (Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector128.Load(scratch + (1 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector128.Load(scratch + (2 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector128.Load(scratch + (3 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector128.Load(scratch + (1 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector128.Load(scratch + (2 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector128.Load(scratch + (3 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                         }
                     }
@@ -4436,7 +4436,7 @@ internal static unsafe partial class MatrixProduct
                     var s0x3 = Vector128<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector128.Load(a);
+                        var a0 = Vector128.LoadUnsafe(ref *(a));
                         var b0 = right0[step];
                         s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                         var b1 = right1[step];
@@ -4450,42 +4450,42 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector128.Load(held + (0 * lanes)) + s0x0;
-                        s0x1 = Vector128.Load(held + (1 * lanes)) + s0x1;
-                        s0x2 = Vector128.Load(held + (2 * lanes)) + s0x2;
-                        s0x3 = Vector128.Load(held + (3 * lanes)) + s0x3;
+                        s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s0x1 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                        s0x2 = Vector128.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                        s0x3 = Vector128.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s0x1.Store(held + (1 * lanes));
-                    s0x2.Store(held + (2 * lanes));
-                    s0x3.Store(held + (3 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector128.Load(held + (0 * lanes));
-                    var t0x1 = Vector128.Load(held + (1 * lanes));
-                    var t0x2 = Vector128.Load(held + (2 * lanes));
-                    var t0x3 = Vector128.Load(held + (3 * lanes));
+                    var t0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t0x1 = Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x2 = Vector128.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t0x3 = Vector128.LoadUnsafe(ref *(held + (3 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector128.Load(held + (0 * lanes));
-                            t0x1 = t0x1 + Vector128.Load(held + (1 * lanes));
-                            t0x2 = t0x2 + Vector128.Load(held + (2 * lanes));
-                            t0x3 = t0x3 + Vector128.Load(held + (3 * lanes));
+                            t0x0 = t0x0 + Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t0x1 = t0x1 + Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x2 = t0x2 + Vector128.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t0x3 = t0x3 + Vector128.LoadUnsafe(ref *(held + (3 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector128.Load(at) + t0x0).Store(at);
-                    (isFirst ? t0x1 : Vector128.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t0x2 : Vector128.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t0x3 : Vector128.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
+                    (isFirst ? t0x0 : Vector128.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t0x1 : Vector128.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector128.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector128.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
                 }
             }
         }
@@ -4527,8 +4527,8 @@ internal static unsafe partial class MatrixProduct
                         var s1x0 = Vector128<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector128.Load(a);
-                            var a1 = Vector128.Load(a + (1 * lanes));
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
+                            var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
                             var b0 = right0[step];
                             s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                             s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
@@ -4538,37 +4538,37 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s1x0.Store(scratch + (1 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s1x0.StoreUnsafe(ref *(scratch + (1 * lanes)));
                             }
                             else
                             {
-                                (Vector128.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector128.Load(scratch + (1 * lanes)) + s1x0).Store(scratch + (1 * lanes));
+                                (Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0).StoreUnsafe(ref *(scratch + (1 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector128.Load(scratch + (1 * lanes)) + s1x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s1x0 : Vector128.Load(scratch + (1 * lanes)) + s1x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * lanes)) + ofBlock).Store(at + (1 * lanes));
+                                var ofGroup = first == outer ? s1x0 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s1x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * lanes))) + ofBlock).StoreUnsafe(ref *(at + (1 * lanes)));
                             }
                         }
                     }
@@ -4611,8 +4611,8 @@ internal static unsafe partial class MatrixProduct
                     var s1x0 = Vector128<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector128.Load(a);
-                        var a1 = Vector128.Load(a + (1 * lanes));
+                        var a0 = Vector128.LoadUnsafe(ref *(a));
+                        var a1 = Vector128.LoadUnsafe(ref *(a + (1 * lanes)));
                         var b0 = right0[step];
                         s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                         s1x0 = TArithmetic.MultiplyAddByScalar(a1, b0, s1x0);
@@ -4621,32 +4621,32 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector128.Load(held + (0 * lanes)) + s0x0;
-                        s1x0 = Vector128.Load(held + (1 * lanes)) + s1x0;
+                        s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s1x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s1x0.Store(held + (1 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s1x0.StoreUnsafe(ref *(held + (1 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector128.Load(held + (0 * lanes));
-                    var t1x0 = Vector128.Load(held + (1 * lanes));
+                    var t0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t1x0 = Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector128.Load(held + (0 * lanes));
-                            t1x0 = t1x0 + Vector128.Load(held + (1 * lanes));
+                            t0x0 = t0x0 + Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t1x0 = t1x0 + Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector128.Load(at) + t0x0).Store(at);
-                    (isFirst ? t1x0 : Vector128.Load(at + (1 * lanes)) + t1x0).Store(at + (1 * lanes));
+                    (isFirst ? t0x0 : Vector128.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t1x0 : Vector128.LoadUnsafe(ref *(at + (1 * lanes))) + t1x0).StoreUnsafe(ref *(at + (1 * lanes)));
                 }
             }
         }
@@ -4687,7 +4687,7 @@ internal static unsafe partial class MatrixProduct
                         var s0x0 = Vector128<T>.Zero;
                         for (var step = first; step < last; step++, a += leftStepStride)
                         {
-                            var a0 = Vector128.Load(a);
+                            var a0 = Vector128.LoadUnsafe(ref *(a));
                             var b0 = right0[step];
                             s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                         }
@@ -4696,26 +4696,26 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                             else
                             {
-                                (Vector128.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
+                                (Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                         }
                     }
@@ -4757,7 +4757,7 @@ internal static unsafe partial class MatrixProduct
                     var s0x0 = Vector128<T>.Zero;
                     for (var step = first; step < last; step++, a += leftStepStride)
                     {
-                        var a0 = Vector128.Load(a);
+                        var a0 = Vector128.LoadUnsafe(ref *(a));
                         var b0 = right0[step];
                         s0x0 = TArithmetic.MultiplyAddByScalar(a0, b0, s0x0);
                     }
@@ -4765,27 +4765,27 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector128.Load(held + (0 * lanes)) + s0x0;
+                        s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector128.Load(held + (0 * lanes));
+                    var t0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector128.Load(held + (0 * lanes));
+                            t0x0 = t0x0 + Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector128.Load(at) + t0x0).Store(at);
+                    (isFirst ? t0x0 : Vector128.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
                 }
             }
         }
@@ -4849,59 +4849,59 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
-                                s0x1.Store(scratch + (1 * lanes));
-                                s0x2.Store(scratch + (2 * lanes));
-                                s0x3.Store(scratch + (3 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                s0x1.StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                s0x2.StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                s0x3.StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                             else
                             {
-                                (Vector128.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
-                                (Vector128.Load(scratch + (1 * lanes)) + s0x1).Store(scratch + (1 * lanes));
-                                (Vector128.Load(scratch + (2 * lanes)) + s0x2).Store(scratch + (2 * lanes));
-                                (Vector128.Load(scratch + (3 * lanes)) + s0x3).Store(scratch + (3 * lanes));
+                                (Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1).StoreUnsafe(ref *(scratch + (1 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2).StoreUnsafe(ref *(scratch + (2 * lanes)));
+                                (Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3).StoreUnsafe(ref *(scratch + (3 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector128.Load(scratch + (1 * lanes)) + s0x1;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup).Store(gathered + (1 * lanes));
+                                var ofGroup = first == outer ? s0x1 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (1 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector128.Load(scratch + (2 * lanes)) + s0x2;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (2 * lanes)) + ofGroup).Store(gathered + (2 * lanes));
+                                var ofGroup = first == outer ? s0x2 : Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (2 * lanes)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector128.Load(scratch + (3 * lanes)) + s0x3;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (3 * lanes)) + ofGroup).Store(gathered + (3 * lanes));
+                                var ofGroup = first == outer ? s0x3 : Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (3 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                             {
-                                var ofGroup = first == outer ? s0x1 : Vector128.Load(scratch + (1 * lanes)) + s0x1;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (1 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (1 * productStride)) + ofBlock).Store(at + (1 * productStride));
+                                var ofGroup = first == outer ? s0x1 : Vector128.LoadUnsafe(ref *(scratch + (1 * lanes))) + s0x1;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (1 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (1 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (1 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x2 : Vector128.Load(scratch + (2 * lanes)) + s0x2;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (2 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (2 * productStride)) + ofBlock).Store(at + (2 * productStride));
+                                var ofGroup = first == outer ? s0x2 : Vector128.LoadUnsafe(ref *(scratch + (2 * lanes))) + s0x2;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (2 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (2 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (2 * productStride)));
                             }
                             {
-                                var ofGroup = first == outer ? s0x3 : Vector128.Load(scratch + (3 * lanes)) + s0x3;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (3 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at + (3 * productStride)) + ofBlock).Store(at + (3 * productStride));
+                                var ofGroup = first == outer ? s0x3 : Vector128.LoadUnsafe(ref *(scratch + (3 * lanes))) + s0x3;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (3 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at + (3 * productStride))) + ofBlock).StoreUnsafe(ref *(at + (3 * productStride)));
                             }
                         }
                     }
@@ -4965,42 +4965,42 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector128.Load(held + (0 * lanes)) + s0x0;
-                        s0x1 = Vector128.Load(held + (1 * lanes)) + s0x1;
-                        s0x2 = Vector128.Load(held + (2 * lanes)) + s0x2;
-                        s0x3 = Vector128.Load(held + (3 * lanes)) + s0x3;
+                        s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
+                        s0x1 = Vector128.LoadUnsafe(ref *(held + (1 * lanes))) + s0x1;
+                        s0x2 = Vector128.LoadUnsafe(ref *(held + (2 * lanes))) + s0x2;
+                        s0x3 = Vector128.LoadUnsafe(ref *(held + (3 * lanes))) + s0x3;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
-                    s0x1.Store(held + (1 * lanes));
-                    s0x2.Store(held + (2 * lanes));
-                    s0x3.Store(held + (3 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
+                    s0x1.StoreUnsafe(ref *(held + (1 * lanes)));
+                    s0x2.StoreUnsafe(ref *(held + (2 * lanes)));
+                    s0x3.StoreUnsafe(ref *(held + (3 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector128.Load(held + (0 * lanes));
-                    var t0x1 = Vector128.Load(held + (1 * lanes));
-                    var t0x2 = Vector128.Load(held + (2 * lanes));
-                    var t0x3 = Vector128.Load(held + (3 * lanes));
+                    var t0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                    var t0x1 = Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
+                    var t0x2 = Vector128.LoadUnsafe(ref *(held + (2 * lanes)));
+                    var t0x3 = Vector128.LoadUnsafe(ref *(held + (3 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector128.Load(held + (0 * lanes));
-                            t0x1 = t0x1 + Vector128.Load(held + (1 * lanes));
-                            t0x2 = t0x2 + Vector128.Load(held + (2 * lanes));
-                            t0x3 = t0x3 + Vector128.Load(held + (3 * lanes));
+                            t0x0 = t0x0 + Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
+                            t0x1 = t0x1 + Vector128.LoadUnsafe(ref *(held + (1 * lanes)));
+                            t0x2 = t0x2 + Vector128.LoadUnsafe(ref *(held + (2 * lanes)));
+                            t0x3 = t0x3 + Vector128.LoadUnsafe(ref *(held + (3 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector128.Load(at) + t0x0).Store(at);
-                    (isFirst ? t0x1 : Vector128.Load(at + (1 * productStride)) + t0x1).Store(at + (1 * productStride));
-                    (isFirst ? t0x2 : Vector128.Load(at + (2 * productStride)) + t0x2).Store(at + (2 * productStride));
-                    (isFirst ? t0x3 : Vector128.Load(at + (3 * productStride)) + t0x3).Store(at + (3 * productStride));
+                    (isFirst ? t0x0 : Vector128.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
+                    (isFirst ? t0x1 : Vector128.LoadUnsafe(ref *(at + (1 * productStride))) + t0x1).StoreUnsafe(ref *(at + (1 * productStride)));
+                    (isFirst ? t0x2 : Vector128.LoadUnsafe(ref *(at + (2 * productStride))) + t0x2).StoreUnsafe(ref *(at + (2 * productStride)));
+                    (isFirst ? t0x3 : Vector128.LoadUnsafe(ref *(at + (3 * productStride))) + t0x3).StoreUnsafe(ref *(at + (3 * productStride)));
                 }
             }
         }
@@ -5052,26 +5052,26 @@ internal static unsafe partial class MatrixProduct
                         {
                             if (first == outer)
                             {
-                                s0x0.Store(scratch + (0 * lanes));
+                                s0x0.StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                             else
                             {
-                                (Vector128.Load(scratch + (0 * lanes)) + s0x0).Store(scratch + (0 * lanes));
+                                (Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0).StoreUnsafe(ref *(scratch + (0 * lanes)));
                             }
                         }
                         else if (end < depth)
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                (outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup).Store(gathered + (0 * lanes));
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                (outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup).StoreUnsafe(ref *(gathered + (0 * lanes)));
                             }
                         }
                         else
                         {
                             {
-                                var ofGroup = first == outer ? s0x0 : Vector128.Load(scratch + (0 * lanes)) + s0x0;
-                                var ofBlock = outer == 0 ? ofGroup : Vector128.Load(gathered + (0 * lanes)) + ofGroup;
-                                (isFirst ? ofBlock : Vector128.Load(at) + ofBlock).Store(at);
+                                var ofGroup = first == outer ? s0x0 : Vector128.LoadUnsafe(ref *(scratch + (0 * lanes))) + s0x0;
+                                var ofBlock = outer == 0 ? ofGroup : Vector128.LoadUnsafe(ref *(gathered + (0 * lanes))) + ofGroup;
+                                (isFirst ? ofBlock : Vector128.LoadUnsafe(ref *(at)) + ofBlock).StoreUnsafe(ref *(at));
                             }
                         }
                     }
@@ -5123,27 +5123,27 @@ internal static unsafe partial class MatrixProduct
                     var held = scratch;
                     for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)
                     {
-                        s0x0 = Vector128.Load(held + (0 * lanes)) + s0x0;
+                        s0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes))) + s0x0;
                     }
 
-                    s0x0.Store(held + (0 * lanes));
+                    s0x0.StoreUnsafe(ref *(held + (0 * lanes)));
                     count++;
                 }
 
                 var top = BitOperations.Log2((uint)count);
                 {
                     var held = scratch + (top * level);
-                    var t0x0 = Vector128.Load(held + (0 * lanes));
+                    var t0x0 = Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
                     for (var below = top - 1; below >= 0; below--)
                     {
                         if (((count >> below) & 1) == 1)
                         {
                             held = scratch + (below * level);
-                            t0x0 = t0x0 + Vector128.Load(held + (0 * lanes));
+                            t0x0 = t0x0 + Vector128.LoadUnsafe(ref *(held + (0 * lanes)));
                         }
                     }
 
-                    (isFirst ? t0x0 : Vector128.Load(at) + t0x0).Store(at);
+                    (isFirst ? t0x0 : Vector128.LoadUnsafe(ref *(at)) + t0x0).StoreUnsafe(ref *(at));
                 }
             }
         }

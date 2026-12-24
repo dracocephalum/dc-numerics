@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 using Dracocephalum.Numerics.Kernels;
 
 namespace Dracocephalum.Numerics.MicroKernelGenerator;
@@ -18,7 +19,7 @@ namespace Dracocephalum.Numerics.MicroKernelGenerator;
 /// the caller's, which hands a whole tile of its own instead.
 /// <c>docs/design/fused-arithmetic.md</c> has the orders.
 /// </remarks>
-internal static class OrderedMicroKernelSource
+internal static partial class OrderedMicroKernelSource
 {
     /// <summary>The file the micro-kernels are written to, from the repository's root.</summary>
     internal const string GeneratedFile = "libraries/core/src/Dracocephalum.Numerics/Kernels/MatrixProduct.OrderedMicroKernels.g.cs";
@@ -49,7 +50,13 @@ internal static class OrderedMicroKernelSource
     internal static string Write(IEnumerable<MicroKernelShape> tiles, IEnumerable<MicroKernelShape> inPlaceTiles)
     {
         var source = new StringBuilder();
-        void Line(string line = "") => source.Append(line).Append('\n');
+
+        // A vector is read and stored by the platform's own instruction
+        // for it, named directly: its friendlier methods are methods, each
+        // of which the platform's compiler has to put in place of its
+        // call, and it puts only so many into one method. A micro-kernel
+        // of many sums ran out, and its last reads and stores were calls.
+        void Line(string line = "") => source.Append(Store().Replace(Load().Replace(line, "$1.LoadUnsafe(ref *($2))"), ".StoreUnsafe(ref *($1));")).Append('\n');
 
         Line("// SPDX-License-Identifier: Apache-2.0");
         Line("// Part of Dracocephalum.Numerics: kernels of numerical work over many elements at once.");
@@ -121,7 +128,14 @@ internal static class OrderedMicroKernelSource
 
     // A routine that calls the micro-kernel of one kind for the kind of
     // vector given, so that the loops around them name no shape.
-    private static void WriteDispatch(Action<string> line, List<MicroKernelShape> tiles, string kind, string how)
+    [GeneratedRegex(@"(Vector\d+)\.Load\(((?:[^()]|\([^()]*\))*)\)")]
+    private static partial Regex Load();
+
+    [GeneratedRegex(@"\.Store\(((?:[^()]|\([^()]*\))*)\);")]
+    private static partial Regex Store();
+
+    private static void WriteDispatch(
+Action<string> line, List<MicroKernelShape> tiles, string kind, string how)
     {
         line($"        /// <summary>Adds the sums of one block, taken {how}, to tiles of the product, by the micro-kernel for the kind of vector given.</summary>");
         line("        [MethodImpl(MethodImplOptions.AggressiveInlining)]");

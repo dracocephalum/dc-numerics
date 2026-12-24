@@ -266,6 +266,14 @@ read.
   a few parts in a hundred to a fifth from run to run, and one name is
   given machines of several makes. What may be called a difference
   there is what the contender against itself allows.
+- **A change is set against what it changes in one run.** The
+  workflow builds another commit's kernel beside the one it runs, and
+  the contenders `kernel-base-*` are that kernel. Built, after an
+  evening of comparing runs that had drawn other machines, and ways of
+  planning that shared a method and slowed one another.
+- **A run says the widest vector the kernel takes there**, in the line
+  of the machine: the processor's 512 bits where it has them, though
+  the platform on some processors takes narrower ones of itself.
 - **Compilers and libraries are installed by the workflow** and never
   kept in a repository. Whether their terms allow each use is read in
   the licence that comes with each, before a figure is published.
