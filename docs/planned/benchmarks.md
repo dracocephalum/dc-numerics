@@ -129,16 +129,12 @@ read.
   shims in other languages want the like, a file each includes, is not
   known until there are two in one language: there are two in C# now,
   and what they share is one file each compiles.
-- **`matmul.f90` is not translated yet.** It is written without what it
-  knew the translator has not, arguments of the command line and files
-  of stream access, and met three things more:
-  [`FEATURES.md`](https://github.com/fortrania/dc-fortrania/blob/main/FEATURES.md) has each as not yet. Whole numbers
-  of 64 bits, which its generator, its clock and its checksums are in;
-  a procedure inside the program that uses the program's constants,
-  for its kinds; and `TRANSFER` of one value. They are the
-  translator's to take, the file as it is being their test, and the
-  translated shim is then a contender beside the kernel's own: what
-  the two differ by is what the translation adds.
+- **`matmul.f90` is not translated yet.** What it wants of the
+  translator is the translator's to take, and is owed in its
+  repository's
+  [`TODO.md`](https://github.com/fortrania/dc-fortrania/blob/main/TODO.md).
+  The translated shim is then a contender beside the kernel's own:
+  what the two differ by is what the translation adds.
 
 ## Data
 
@@ -289,8 +285,8 @@ repository, where the suites of whole Fortran programs are to be as
 well: their cases stay
 what they are, and a contender is how a program is built.
 
-It stands beside [`tools/benchmarks`](https://github.com/fortrania/dc-fortrania/blob/main/tools/benchmarks/README.md)
-and does not replace it. That one sets ways of writing one thing
+The first caller keeps [`tools/benchmarks`](https://github.com/fortrania/dc-fortrania/blob/main/tools/benchmarks/README.md)
+in its repository, which this does not replace. That one sets ways of writing one thing
 against each other inside one process of the platform, which is how a
 choice in the runtime or the emitter is decided; this one sets whole
 programs against each other, whatever they are written in. That one
@@ -308,6 +304,3 @@ a suite of this driver's or a part beside it, is not decided.
    nothing of the library.
 4. Tables for the design, written by `report` from a run picked for
    it. Runs are kept and compared: `compare` is built.
-5. Each contender held to its level's ceiling in a run of nearness,
-   by the referee's sums.
-6. The workflow.
