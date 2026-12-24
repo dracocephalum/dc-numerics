@@ -392,6 +392,6 @@ public unsafe class MatrixProductTests
 
         NativeMemory.AlignedFree(workspace);
 
-        MemoryMarshal.AsBytes(product.AsSpan()).SequenceEqual(MemoryMarshal.AsBytes(expected.AsSpan())).ShouldBeTrue();
+        ResultBits.AreSame<T>(product, expected).ShouldBeTrue();
     }
 }

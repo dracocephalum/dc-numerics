@@ -532,7 +532,7 @@ public unsafe class MatrixProductOrderedTests
                 MatrixProduct.Simd.MultiplyDot2<T, TArithmetic>(l, leftColumnStride, r, rightColumnStride, p, rows, columns, shared, Enum.Parse<MicroKernelShape.VectorKind>(vectors["Dot2".Length..]), workspace);
                 MatrixProduct.Scalar.MultiplyMatrices<T, TArithmetic>(l, leftColumnStride, r, rightColumnStride, e, rows, columns, shared, order);
                 NativeMemory.AlignedFree(workspace);
-                MemoryMarshal.AsBytes(product.AsSpan()).SequenceEqual(MemoryMarshal.AsBytes(expected.AsSpan())).ShouldBeTrue();
+                ResultBits.AreSame<T>(product, expected).ShouldBeTrue();
                 return;
             }
 
@@ -600,6 +600,6 @@ public unsafe class MatrixProductOrderedTests
 
         NativeMemory.AlignedFree(workspace);
 
-        MemoryMarshal.AsBytes(product.AsSpan()).SequenceEqual(MemoryMarshal.AsBytes(expected.AsSpan())).ShouldBeTrue();
+        ResultBits.AreSame<T>(product, expected).ShouldBeTrue();
     }
 }

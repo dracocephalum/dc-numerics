@@ -38,9 +38,23 @@ compared when a package is packed.
 ## A result's bits are part of what a caller is given
 
 A level of accuracy names an order for every sum, and the library gives
-that order's result to the bit on every processor. So the bits are
+that order's result to the bit on every processor: every result that is
+a number or infinite, a zero's sign with it. So the bits are
 promised as a method's name is: once there is a release, a change that
 gives other bits for the same level and the same values is a break, and
 raises the number as a break does. Until the first release nothing is
 promised, and an order may still change where a measurement shows it
 pays; it then changes for every processor at once, never for one.
+
+**One thing is left out of it: the sign of a result that is no number.**
+Where a result is no number it is no number on every processor, and its
+sign is the processor's. The standard of the arithmetic gives that sign
+no meaning and leaves it to whoever builds a processor: the value one
+makes of an operation that has no result, infinity less infinity say, has
+its sign set on x64 and clear on Arm, and where an operation meets two
+such values, which of them it keeps differs from one processor to the
+next and from one operation to another. Nothing that compares values
+sees it; a program that reads the bytes of a result, or asks for the
+sign of a value that is no number, does. The tests hold such a result
+to every bit but that one, and a pipeline runs them on both kinds of
+processor. It is the one such outlier known.
