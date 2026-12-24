@@ -53,4 +53,34 @@ public class MachineContextTests
         // Assert
         name.ShouldBeNull();
     }
+
+    [Fact]
+    public void Describe_WhenTheVectorsAreKnown_ShouldSayThemBetweenTheArchitectureAndTheSystem()
+    {
+        // Act
+        var line = new MachineContext("a processor", "X64", 8, "a system", 256).Describe();
+
+        // Assert
+        line.ShouldBe("a processor, X64, vectors of 256 bits, a system");
+    }
+
+    [Fact]
+    public void Describe_OfARunWrittenBeforeTheVectorsWereSaid_ShouldLeaveThemOut()
+    {
+        // Act
+        var line = new MachineContext("a processor", "X64", 8, "a system").Describe();
+
+        // Assert
+        line.ShouldBe("a processor, X64, a system");
+    }
+
+    [Fact]
+    public void Read_ShouldSayTheVectorsThePlatformWorksIn()
+    {
+        // Act
+        var machine = MachineContext.Read();
+
+        // Assert: one of the platform's widths, or none where it has no vectors.
+        machine.VectorBits.ShouldBeOneOf(0, 128, 256, 512);
+    }
 }

@@ -18,7 +18,7 @@ internal static class ComparisonWriter
         output.WriteLine($"{later.Suite}: the later run's times over the earlier's, each a contender's time over that of {later.Reference} in the same case of its own run.");
         WriteRun(output, "earlier", earlier);
         WriteRun(output, "later", later);
-        if (earlier.Machine.Processor != later.Machine.Processor || earlier.Machine.System != later.Machine.System)
+        if (earlier.Machine.Processor != later.Machine.Processor || earlier.Machine.System != later.Machine.System || earlier.Machine.VectorBits != later.Machine.VectorBits)
         {
             output.WriteLine("  The two were taken on other machines: what follows is of the machines as much as of the contenders.");
         }
