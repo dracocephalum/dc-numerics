@@ -11,7 +11,8 @@ namespace Dracocephalum.Numerics.Benchmarking.Shims.Matmul;
 /// that it shows what such a caller adds to the kernel's own time.
 /// </summary>
 /// <param name="context">The context, made for the level the contender is of.</param>
-internal readonly unsafe struct FortraniaProductContender(FortranContext context) : IProductContender
+/// <param name="kernel">A kernel of the same level, which says what that level promises: the context's own is not a caller's to ask.</param>
+internal readonly unsafe struct FortraniaProductContender(FortranContext context, Kernel kernel) : IProductContender
 {
     /// <inheritdoc/>
     public void Begin<T>(int rows, int columns, int shared, int leftStep, int rightStep)
@@ -36,6 +37,11 @@ internal readonly unsafe struct FortraniaProductContender(FortranContext context
             context.MultiplyMatrices(left, leftStep, leftColumn, right, rightStep, rightColumn, product, rows, columns, shared);
         }
     }
+
+    /// <inheritdoc/>
+    public long GetLongestChain<T>(int rows, int columns, int shared)
+        where T : unmanaged, INumber<T> =>
+        kernel.GetLongestChain<T>(rows, columns, shared);
 
     /// <inheritdoc/>
     public void End()

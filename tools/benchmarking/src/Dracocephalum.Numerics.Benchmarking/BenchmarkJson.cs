@@ -23,7 +23,10 @@ internal static class BenchmarkJson
     {
         options.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         options.PropertyNameCaseInsensitive = true;
-        options.NumberHandling = JsonNumberHandling.AllowReadingFromString;
+
+        // A measurement that failed has no number where its distance would
+        // be, and a run is written all the same: such a value is a word.
+        options.NumberHandling = JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.AllowNamedFloatingPointLiterals;
         options.Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping;
 
         // A suite's file is written by hand, with a note beside a

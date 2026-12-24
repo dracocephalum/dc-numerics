@@ -97,6 +97,14 @@ internal sealed class SuiteOptions
         /// </summary>
         public IReadOnlyList<string> LeavesOut { get; init; } = [];
 
+        /// <summary>
+        /// Gets a value indicating whether it promises how near its
+        /// results are: a shim that answers, for a case, how far each
+        /// value may be from the exact one at the most. A run of nearness
+        /// holds it to that, and fails where a value is past it.
+        /// </summary>
+        public bool GivesBounds { get; init; }
+
         /// <summary>What builds a shim.</summary>
         internal sealed class BuildOptions
         {

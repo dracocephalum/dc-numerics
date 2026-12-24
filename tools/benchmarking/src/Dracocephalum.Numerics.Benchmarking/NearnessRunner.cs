@@ -50,7 +50,10 @@ internal static class NearnessRunner
                 try
                 {
                     var values = await session.GetValuesAsync(@case, cancellationToken).ConfigureAwait(false);
-                    measurements.Add(Measure(@case, name, values, exact));
+
+                    // What it promises of the case, where it promises anything.
+                    var bounds = session.GivesBounds ? await session.GetBoundsAsync(@case, cancellationToken).ConfigureAwait(false) : null;
+                    measurements.Add(Measure(@case, name, values, exact, bounds));
                 }
                 catch (BenchmarkException exception)
                 {
@@ -68,8 +71,23 @@ internal static class NearnessRunner
     /// <param name="values">Its result.</param>
     /// <param name="exact">The referee's.</param>
     /// <returns>How near it came, or that it is of another length and so of something else.</returns>
-    internal static NearnessMeasurement Measure(BenchmarkCase @case, string contender, IReadOnlyList<double> values, IReadOnlyList<double> exact)
+    internal static NearnessMeasurement Measure(BenchmarkCase @case, string contender, IReadOnlyList<double> values, IReadOnlyList<double> exact) =>
+        Measure(@case, contender, values, exact, null);
+
+    /// <summary>Sets a result against the referee's, and against what its contender promised of it.</summary>
+    /// <param name="case">The case.</param>
+    /// <param name="contender">The contender's name.</param>
+    /// <param name="values">Its result.</param>
+    /// <param name="exact">The referee's.</param>
+    /// <param name="bounds">For each value, how far from the exact one the contender promised it is at the most; <see langword="null"/> where it promised nothing.</param>
+    /// <returns>How near it came and how much of its promise it used, or that it is of another length and so of something else.</returns>
+    internal static NearnessMeasurement Measure(BenchmarkCase @case, string contender, IReadOnlyList<double> values, IReadOnlyList<double> exact, IReadOnlyList<double>? bounds)
     {
+        if (bounds is not null && bounds.Count != values.Count)
+        {
+            return new NearnessMeasurement(@case.Id, contender, values.Count, 0, 0, double.NaN, double.NaN, $"It gave {bounds.Count} bounds for {values.Count} values.");
+        }
+
         if (values.Count != exact.Count)
         {
             return new NearnessMeasurement(@case.Id, contender, values.Count, 0, 0, double.NaN, double.NaN, $"It gave {values.Count} values where the referee gave {exact.Count}.");
@@ -79,8 +97,10 @@ internal static class NearnessRunner
         var same = 0;
         var wrong = 0;
         var measured = 0;
+        var past = 0;
         double most = 0;
         double sum = 0;
+        double mostOfBound = 0;
         for (var index = 0; index < values.Count; index++)
         {
             var steps = isSingle ? StepDistance.GetSteps((float)values[index], (float)exact[index]) : StepDistance.GetSteps(values[index], exact[index]);
@@ -94,8 +114,20 @@ internal static class NearnessRunner
             same += distance == 0 ? 1 : 0;
             most = Math.Max(most, distance);
             sum += distance;
+            if (bounds is not null)
+            {
+                // The referee's value is the exact one rounded once, so it
+                // may itself be half a step of the type from the exact:
+                // that much is allowed beside what was promised.
+                var size = Math.Abs(exact[index]);
+                var halfStep = (isSingle ? (double)MathF.BitIncrement((float)size) - (float)size : Math.BitIncrement(size) - size) / 2;
+                var allowed = bounds[index] + halfStep;
+                var error = Math.Abs(values[index] - exact[index]);
+                past += error > allowed ? 1 : 0;
+                mostOfBound = Math.Max(mostOfBound, allowed > 0 ? error / allowed : error > 0 ? double.PositiveInfinity : 0);
+            }
         }
 
-        return new NearnessMeasurement(@case.Id, contender, values.Count, same, wrong, most, measured == 0 ? double.NaN : sum / measured, null);
+        return new NearnessMeasurement(@case.Id, contender, values.Count, same, wrong, most, measured == 0 ? double.NaN : sum / measured, null, bounds is null ? null : mostOfBound, past);
     }
 }

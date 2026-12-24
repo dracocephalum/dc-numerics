@@ -89,6 +89,34 @@ public class ShimTests
     }
 
     [Fact]
+    public void Run_WhenAskedForBounds_ShouldGiveEachAsAValueIs()
+    {
+        // Arrange
+        using var input = new StringReader(Lines("bounds 4 double wide lehmer 7 0 1 9", "values 5 double wide lehmer 7 0 1 9"));
+        using var output = new StringWriter();
+
+        // Act
+        Shim.Run(input, output, ["lehmer"], _ => new ShimResult(1, 1, "a", "b"), _ => [1.0], @case => [0.5, @case.Parameters[0]]);
+
+        // Assert: under the word a request for values is answered with, and the values after them are the result's.
+        Split(output).ShouldBe(["ready lehmer", "values 4 2", "3FE0000000000000", "4022000000000000", "values 5 1", "3FF0000000000000"]);
+    }
+
+    [Fact]
+    public void Run_WhenAskedForBoundsItPromisesNot_ShouldSaySo()
+    {
+        // Arrange
+        using var input = new StringReader(Lines("bounds 4 double wide lehmer 7 0 1 9"));
+        using var output = new StringWriter();
+
+        // Act
+        Shim.Run(input, output, ["lehmer"], _ => new ShimResult(1, 1, "a", "b"), _ => [1.0]);
+
+        // Assert
+        Split(output).ShouldBe(["ready lehmer", "error 4 this shim promises no bounds"]);
+    }
+
+    [Fact]
     public void TimeFastestBatch_ShouldDoubleTheRepetitionsUntilABatchIsLongEnoughAndThenTakeFourMore()
     {
         // Arrange: nothing takes as long as an hour, so the repetitions

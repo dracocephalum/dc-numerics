@@ -211,6 +211,24 @@ machine's times say little alone: read each contender against the
 reference of the same run, and against how far the reference stands
 from itself.
 
+## A promise held
+
+A run of nearness, the preset `accuracy`, sets each contender's values
+against the ones correctly rounded. A contender whose entry says
+`givesBounds` promises how near it comes, and is held to it: its shim
+answers, for a case, the most each value may be from the exact one, and
+the report gives a second table, how much of that promise the farthest
+value of each case used.
+
+    case                       kernel-higher   kernel-medium
+    accuracy/double/40x40x40           0.387           0.187
+
+Past 1 a value is farther than was promised: it is marked, its case is
+named beneath the table, and the run fails. The kernel's contenders
+promise their level's ceiling, the longest chain of a sum times half a
+unit of the type, of the sum of the sizes of an element's products:
+[`docs/design/fused-arithmetic.md`](../../docs/design/fused-arithmetic.md#a-level-has-a-ceiling-the-longest-chain-of-a-sum).
+
 ## Reading a run
 
     case                    gfortran, ns        gfortran-O0

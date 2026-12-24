@@ -16,4 +16,4 @@ var options = new FortranContextOptions();
 options.Kernel.ArithmeticAccuracy = accuracy;
 using var io = new FortranIO(new FortranIOOptions(), FortranHeap.Native, [], null);
 using var context = new FortranContext(options, FortranClock.System, FortranHeap.Native, io);
-return ProductShim.Run(Console.In, Console.Out, new FortraniaProductContender(context));
+return ProductShim.Run(Console.In, Console.Out, new FortraniaProductContender(context, new Kernel(new KernelOptions(accuracy))));

@@ -45,6 +45,11 @@ internal unsafe struct KernelProductContender(Kernel kernel) : IProductContender
     }
 
     /// <inheritdoc/>
+    public readonly long GetLongestChain<T>(int rows, int columns, int shared)
+        where T : unmanaged, INumber<T> =>
+        kernel.GetLongestChain<T>(rows, columns, shared);
+
+    /// <inheritdoc/>
     public void End()
     {
         NativeMemory.AlignedFree(_workspace);

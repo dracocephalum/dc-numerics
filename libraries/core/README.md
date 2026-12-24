@@ -35,6 +35,10 @@ takes Fortran's `MATMUL` by it.
   result to the bit; `Medium`, `High`, `Higher` and `Highest` each take a
   sum in an order of their own, a product and its sum rounded once, and
   put a ceiling on a sum's error whatever its length.
+- **A kernel says what its level promises**, `GetLongestChain` of a
+  product's sizes: an element's error is no more than so many half
+  units in the last place of the type, of the sum of the sizes of its
+  products, whatever the values and on every processor.
 - **A plan says how many bytes of workspace it wants**, and the caller
   brings them: the kernel takes no memory of its own.
 - **Matrices are given by address**, with how far apart their columns

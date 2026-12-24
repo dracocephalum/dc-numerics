@@ -28,8 +28,9 @@ internal sealed class LineContenderSession : IContenderSession
     private readonly CasesLeftOut _leftOut;
     private int _asked;
 
-    private LineContenderSession(string name, Process process, IReadOnlyList<string> generators, CasesLeftOut leftOut, TimeProvider timeProvider, TimeSpan caseTimeout)
+    private LineContenderSession(string name, Process process, IReadOnlyList<string> generators, CasesLeftOut leftOut, bool givesBounds, TimeProvider timeProvider, TimeSpan caseTimeout)
     {
+        GivesBounds = givesBounds;
         _name = name;
         _process = process;
         _leftOut = leftOut;
@@ -40,6 +41,9 @@ internal sealed class LineContenderSession : IContenderSession
 
     /// <inheritdoc/>
     public IReadOnlyList<string> Generators { get; }
+
+    /// <inheritdoc/>
+    public bool GivesBounds { get; }
 
     /// <inheritdoc/>
     public bool LeavesOut(BenchmarkCase @case) => _leftOut.Holds(@case.Id);
@@ -97,7 +101,7 @@ internal sealed class LineContenderSession : IContenderSession
         {
             KeepToCore(process, core);
             var line = await ReadLineAsync(name, process, readyTimeout, timeProvider, "to say it is ready", cancellationToken).ConfigureAwait(false);
-            return new LineContenderSession(name, process, ShimProtocol.ParseReady(line), new CasesLeftOut(name, contender.LeavesOut), timeProvider, caseTimeout);
+            return new LineContenderSession(name, process, ShimProtocol.ParseReady(line), new CasesLeftOut(name, contender.LeavesOut), contender.GivesBounds, timeProvider, caseTimeout);
         }
         catch
         {
@@ -128,12 +132,22 @@ internal sealed class LineContenderSession : IContenderSession
     }
 
     /// <inheritdoc/>
-    public async Task<IReadOnlyList<double>> GetValuesAsync(BenchmarkCase @case, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<double>> GetValuesAsync(BenchmarkCase @case, CancellationToken cancellationToken) =>
+        AskValuesAsync(@case, isOfBounds: false, cancellationToken);
+
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<double>> GetBoundsAsync(BenchmarkCase @case, CancellationToken cancellationToken) =>
+        AskValuesAsync(@case, isOfBounds: true, cancellationToken);
+
+    // A case's values, or what the contender promises of them: one request
+    // with another first word, answered alike.
+    private async Task<IReadOnlyList<double>> AskValuesAsync(BenchmarkCase @case, bool isOfBounds, CancellationToken cancellationToken)
     {
         var number = ++_asked;
         try
         {
-            await _process.StandardInput.WriteLineAsync(ShimProtocol.FormatValuesRequest(number, @case).AsMemory(), cancellationToken).ConfigureAwait(false);
+            var request = isOfBounds ? ShimProtocol.FormatBoundsRequest(number, @case) : ShimProtocol.FormatValuesRequest(number, @case);
+            await _process.StandardInput.WriteLineAsync(request.AsMemory(), cancellationToken).ConfigureAwait(false);
             await _process.StandardInput.FlushAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (IOException exception)
@@ -141,10 +155,10 @@ internal sealed class LineContenderSession : IContenderSession
             throw new BenchmarkException($"The contender '{_name}' has ended and takes no more cases.", exception);
         }
 
-        var doing = $"over the values of the case {@case.Id}";
+        var doing = $"over the {(isOfBounds ? "bounds" : "values")} of the case {@case.Id}";
         var header = await ReadLineAsync(_name, _process, _caseTimeout, _timeProvider, doing, cancellationToken).ConfigureAwait(false);
         var count = ShimProtocol.ParseValuesHeader(header, number, out var failure)
-            ?? throw new BenchmarkException($"The contender '{_name}' gave no values of the case {@case.Id}: {failure}");
+            ?? throw new BenchmarkException($"The contender '{_name}' gave no {(isOfBounds ? "bounds" : "values")} of the case {@case.Id}: {failure}");
         var values = new double[count];
         for (var index = 0; index < count; index++)
         {

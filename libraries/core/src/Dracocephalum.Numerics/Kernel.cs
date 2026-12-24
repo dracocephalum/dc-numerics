@@ -58,6 +58,46 @@ public sealed unsafe class Kernel
         where T : unmanaged, INumber<T> =>
         MatrixProduct.PlanMultiplyMatrices<T>(Options, rows, columns, shared);
 
+    /// <summary>Gives the ceiling this kernel's level puts on the error of each element of a product of matrices of the sizes given, as the longest chain of its sum.</summary>
+    /// <typeparam name="T">The type of an element.</typeparam>
+    /// <param name="rows">How many rows the first matrix and the product have.</param>
+    /// <param name="columns">How many columns the second matrix and the product have.</param>
+    /// <param name="shared">How many columns the first matrix has, and rows the second: the products in each sum.</param>
+    /// <returns>
+    /// The most operations that round which any one product's share of a
+    /// sum passes through, from the product to the result; none for a
+    /// type whose arithmetic is exact, or where there is nothing to sum.
+    /// </returns>
+    /// <remarks>
+    /// An element's error is no more than this many times half a unit in
+    /// the last place of the type, of the sum of the sizes of its
+    /// products: to the first order, and where nothing overflows or
+    /// underflows. It follows from the level and the sizes alone, and so
+    /// is the same on every processor. At <see cref="ArithmeticAccuracy.Basic"/>
+    /// it is the number of products, since the plain loop's sum is one
+    /// chain from end to end; at every level above it stays under a bound
+    /// of the level's however long the sum.
+    /// </remarks>
+    public long GetLongestChain<T>(long rows, long columns, long shared)
+        where T : unmanaged, INumber<T>
+    {
+        if (shared <= 0 || rows <= 0 || columns <= 0 || (typeof(T) != typeof(double) && typeof(T) != typeof(float)))
+        {
+            return 0;
+        }
+
+        if (Options.ArithmeticAccuracy == ArithmeticAccuracy.Basic)
+        {
+            return shared;
+        }
+
+        // A sum of single precision taken in double and rounded once to
+        // single has that one rounding, and what the double sum adds is
+        // lost beneath it.
+        var plan = PlanMultiplyMatrices<T>(rows, columns, shared);
+        return plan.Routine == MatrixProductRoutine.Widened ? 1 : plan.Order.GetLongestChain(shared);
+    }
+
     /// <summary>Gives how many bytes of workspace a plan wants for a product whose matrices' rows may lie apart.</summary>
     /// <typeparam name="T">The type of an element.</typeparam>
     /// <param name="plan">The plan, made for these sizes.</param>

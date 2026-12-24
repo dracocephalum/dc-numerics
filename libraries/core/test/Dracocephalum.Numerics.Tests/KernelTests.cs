@@ -135,4 +135,90 @@ public unsafe class KernelTests
         // Assert
         MemoryMarshal.AsBytes(product.AsSpan()).SequenceEqual(MemoryMarshal.AsBytes(expected.AsSpan())).ShouldBeTrue();
     }
+
+    [Theory]
+    [InlineData(nameof(ArithmeticAccuracy.Basic), 16, 16)]
+    [InlineData(nameof(ArithmeticAccuracy.Basic), 1792, 1792)]
+    [InlineData(nameof(ArithmeticAccuracy.Medium), 16, 16)]
+    [InlineData(nameof(ArithmeticAccuracy.Medium), 256, 129)]
+    [InlineData(nameof(ArithmeticAccuracy.Medium), 1792, 135)]
+    [InlineData(nameof(ArithmeticAccuracy.High), 16, 9)]
+    [InlineData(nameof(ArithmeticAccuracy.High), 256, 22)]
+    [InlineData(nameof(ArithmeticAccuracy.High), 1792, 28)]
+    [InlineData(nameof(ArithmeticAccuracy.Higher), 16, 9)]
+    [InlineData(nameof(ArithmeticAccuracy.Higher), 256, 13)]
+    [InlineData(nameof(ArithmeticAccuracy.Higher), 1792, 19)]
+    [InlineData(nameof(ArithmeticAccuracy.Highest), 16, 1)]
+    [InlineData(nameof(ArithmeticAccuracy.Highest), 1792, 1)]
+    public void GetLongestChain_OfAProductOfManyRowsAndColumns_ShouldBeTheLevelsChainForTheSumsLength(string level, long shared, long expected)
+    {
+        // Arrange: rows and columns enough that no sum is taken in lanes.
+        var kernel = new Kernel(new KernelOptions(Enum.Parse<ArithmeticAccuracy>(level)));
+
+        // Act
+        var chain = kernel.GetLongestChain<double>(200, 200, shared);
+
+        // Assert
+        chain.ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(nameof(ArithmeticAccuracy.Medium), 135)]
+    [InlineData(nameof(ArithmeticAccuracy.High), 28)]
+    [InlineData(nameof(ArithmeticAccuracy.Higher), 19)]
+    [InlineData(nameof(ArithmeticAccuracy.Highest), 1)]
+    public void GetLongestChain_OfAnyShapeAtAnyWidth_ShouldStayUnderTheLevelsCeiling(string level, long ceiling)
+    {
+        // Arrange
+        long[] sizes = [1, 2, 3, 4, 7, 8, 16, 33, 128, 200];
+        long[] lengths = [1, 2, 8, 24, 64, 128, 129, 256, 257, 1024, 1792, 1793, 5000, 100_000];
+        long most = 0;
+
+        // Act: the chain is the level's and the sizes', and no width of vector changes it.
+        foreach (var width in (int[])[0, 128, 256, 512])
+        {
+            var kernel = new Kernel(new KernelOptions(Enum.Parse<ArithmeticAccuracy>(level), width));
+            var unbounded = new Kernel(new KernelOptions(Enum.Parse<ArithmeticAccuracy>(level)));
+            foreach (var rows in sizes)
+            {
+                foreach (var columns in sizes)
+                {
+                    foreach (var shared in lengths)
+                    {
+                        var chain = kernel.GetLongestChain<double>(rows, columns, shared);
+                        chain.ShouldBe(unbounded.GetLongestChain<double>(rows, columns, shared), $"{rows} by {columns} by {shared} at {width} bits");
+                        chain.ShouldBeGreaterThan(0);
+                        most = Math.Max(most, chain);
+                    }
+                }
+            }
+        }
+
+        // Assert: under the ceiling everywhere, and at it somewhere.
+        most.ShouldBe(ceiling);
+    }
+
+    [Fact]
+    public void GetLongestChain_OfSinglePrecisionAtTheHighestLevel_ShouldBeTheOneRoundingToSingle()
+    {
+        // Arrange
+        var kernel = new Kernel(new KernelOptions(ArithmeticAccuracy.Highest));
+
+        // Act
+        var chain = kernel.GetLongestChain<float>(50, 50, 3000);
+
+        // Assert
+        chain.ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData(5, 5, 0)]
+    [InlineData(0, 5, 5)]
+    [InlineData(5, 0, 5)]
+    public void GetLongestChain_WhereThereIsNothingToSum_ShouldBeNone(long rows, long columns, long shared) =>
+        new Kernel(new KernelOptions(ArithmeticAccuracy.Medium)).GetLongestChain<double>(rows, columns, shared).ShouldBe(0);
+
+    [Fact]
+    public void GetLongestChain_OfIntegers_ShouldBeNoneSinceTheirArithmeticIsExact() =>
+        new Kernel(new KernelOptions(ArithmeticAccuracy.Basic)).GetLongestChain<long>(9, 9, 500).ShouldBe(0);
 }

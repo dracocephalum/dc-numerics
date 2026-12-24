@@ -197,7 +197,7 @@ internal static class SuiteRun
         ReportWriter.Write(output, record);
         await output.WriteLineAsync().ConfigureAwait(false);
         await output.WriteLineAsync($"written to {file}").ConfigureAwait(false);
-        return measurements.All(measurement => measurement.Failure is null) && nearness.All(measurement => measurement.Failure is null);
+        return measurements.All(measurement => measurement.Failure is null) && nearness.All(measurement => measurement.Failure is null && measurement.PastBound == 0);
     }
 
     // The reference and whichever others are asked for, in the order the
