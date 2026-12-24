@@ -139,6 +139,19 @@ around micro-kernels the runtime's generator writes:
   time from 512; in vectors of 256 bits it came even at about 320 and
   took half the time at 768. Below, it costs up to five times as much, as
   what the tiles read fits the caches and copying it gains nothing.
+- **In the narrowest vectors a micro-kernel multiplies by a value where
+  it lies**, `MultiplyAddByScalar`, and spreads none over a vector. On
+  an Arm processor spreading one takes a place a product and its sum
+  are worked in, and a tile of twelve sums spread four values a step,
+  a quarter of its work; with the instruction that takes the value as
+  it is, nothing is spread. On a Neoverse-N2 `Medium` took 0.93 of the
+  reference compiler's time at 200 a side, from 1.72, where a library
+  of linear algebra took 0.87; and `Higher`, whose tiles read the
+  matrices where they lie, 0.93 at 64 a side, from 1.53. The tile
+  stayed three vectors by four columns: with nothing to spread, its
+  twelve sums already fill the two places the processor has. A
+  processor of wider vectors spreads a value for nothing, and its
+  micro-kernels are as they were. No bit changes.
 
 ## A very small product is taken by plain loops
 
@@ -809,9 +822,14 @@ Of the machine:
   packing, which was not measured again when 512 bits went to 176.
 - **Four vectors of rows at a time is taken on Arm alone**, where it
   was measured. A processor of 32 registers and wider vectors keeps
-  pairs, which were not tried against four there; and above the size
-  packing begins at, an Arm processor still takes tiles of twelve
-  sums, and stands where it stood.
+  pairs, which were not tried against four there.
+- **A tile of the narrowest vectors is twelve sums on every processor**,
+  three vectors by four columns. An Arm processor has registers for
+  twice as many, and a taller tile was not tried once the spreading
+  was gone: `Medium` stood within a tenth of a library of linear
+  algebra there from 128 a side, and strict arithmetic, which works a
+  product and its sum apart, gained nothing and stands at more than
+  twice it.
 - **The planner is to take these from the machine.** Until it does,
   each of the limits above is a guess for any other processor:
   `docs/planned/planner.md`.
