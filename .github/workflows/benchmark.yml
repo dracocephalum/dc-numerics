@@ -115,7 +115,11 @@ jobs:
           set -- run suites/matmul/suite.json --preset "$PRESET" --time-limit "$TIME_LIMIT" --results results
           [ -z "$SETS" ] || set -- "$@" --sets "$SETS"
           [ -z "$CONTENDERS" ] || set -- "$@" --contenders "$CONTENDERS"
-          dotnet src/Dracocephalum.Numerics.Benchmarking/bin/Release/net10.0/benchmark.dll "$@" | tee report.txt
+          # The driver is run from a copy of itself: a shim it builds refers
+          # to it, and a system that locks a program while it runs would
+          # not let that build write the driver again.
+          cp -r src/Dracocephalum.Numerics.Benchmarking/bin/Release/net10.0 "$RUNNER_TEMP/driver"
+          dotnet "$RUNNER_TEMP/driver/benchmark.dll" "$@" | tee report.txt
           { echo '```text'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
