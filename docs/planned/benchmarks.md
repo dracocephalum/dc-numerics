@@ -226,6 +226,13 @@ read.
   of every case; the levels below it and the reference compiler were
   some steps off in the mean and up to hundreds at the farthest, in
   the order of the levels where the sums are long.
+- **A contender that promises how near it comes is held to it.** A
+  contender's entry says so, `givesBounds`, and its shim then answers,
+  for a case, the most each value of its result may be from the exact
+  one; the driver wants nothing of where that comes from. It counts
+  the values past their bound, allowing the referee's own rounding
+  beside it, says how much of its promise the farthest used, and fails
+  the run where one is past. Built, for the kernel's levels.
 - **Still to build**: data that cancels to a condition number asked
   for, which only the driver can make and so is handed to the shims;
   cases whose truth is known by how they were built, so that a fault

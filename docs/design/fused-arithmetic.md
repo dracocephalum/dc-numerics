@@ -525,6 +525,23 @@ what a level may be chosen by.
 | More than 1,792 | as many | 130 | 23 | 14 to 17 | 1 |
 | **Any number** | as many | **135** | **28** | **19** | **1** |
 
+- **A caller asks the kernel for it**, `Kernel.GetLongestChain`, of the
+  sizes of a product: the level's chain for those sizes, the number of
+  products at `Basic`, and none for integers, whose arithmetic is
+  exact. It follows from the level and the sizes alone, so it is the
+  same on every processor, and the tests hold it to the table below.
+- **The benchmarks hold every level to it.** In a run of nearness each
+  of the kernel's contenders says, for each element, the most it
+  promises: its chain times half a unit, of the sum of the sizes of
+  that element's products, with what the second order may add beside
+  it. The driver sets each value against the one correctly rounded,
+  and a value farther than was promised fails the run. Over sums of 8
+  to 5,000 products of values across forty powers of two, in both
+  precisions, no level used more than two fifths of its ceiling, and
+  `Highest` none of it. A chain understated four times over, tried, was
+  caught in four cases. That shows the ceiling is not broken on such
+  data, and not that it is the least there is: data made to reach it
+  is not built.
 - **Strict arithmetic has no ceiling**: its sum is one chain from end
   to end, a product rounded and then each addition, as the language
   defines it. The table has it to be compared with.

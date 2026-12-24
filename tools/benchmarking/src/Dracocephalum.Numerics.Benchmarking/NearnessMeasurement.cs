@@ -9,4 +9,6 @@ namespace Dracocephalum.Numerics.Benchmarking;
 /// <param name="MostSteps">The farthest any other value is from the referee's, in steps of the case's type from one value to the next.</param>
 /// <param name="MeanSteps">The mean of those distances over every value that has one.</param>
 /// <param name="Failure">What went wrong, where something did.</param>
-internal sealed record NearnessMeasurement(string Case, string Contender, int Count, int Exact, int Wrong, double MostSteps, double MeanSteps, string? Failure);
+/// <param name="MostOfBound">Of a contender that promises how near it comes: the most of its promise any value used, its distance from the referee's over what it may be at the most; past one, it broke the promise. Nothing of a contender that promises none.</param>
+/// <param name="PastBound">How many of its values are farther from the referee's than it promised.</param>
+internal sealed record NearnessMeasurement(string Case, string Contender, int Count, int Exact, int Wrong, double MostSteps, double MeanSteps, string? Failure, double? MostOfBound = null, int PastBound = 0);

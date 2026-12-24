@@ -134,16 +134,115 @@ public class NearnessRunnerTests
     }
 
     // A contender with one generator that gives the same values of every case, or is never to be asked for any.
-    private static IContenderSession MakeSession(string generator, double[]? values)
+    // One that promises bounds gives those of every case as well; one that does not is never to be asked for any.
+    private static IContenderSession MakeSession(string generator, double[]? values, double[]? bounds = null)
     {
         var session = A.Fake<IContenderSession>(options => options.Strict());
         A.CallTo(() => session.Generators).Returns([generator]);
         A.CallTo(() => session.LeavesOut(A<BenchmarkCase>._)).Returns(false);
+        A.CallTo(() => session.GivesBounds).Returns(bounds is not null);
         if (values is not null)
         {
             A.CallTo(() => session.GetValuesAsync(A<BenchmarkCase>._, A<CancellationToken>._)).Returns(values);
         }
 
+        if (bounds is not null)
+        {
+            A.CallTo(() => session.GetBoundsAsync(A<BenchmarkCase>._, A<CancellationToken>._)).Returns(bounds);
+        }
+
         return session;
+    }
+
+    [Fact]
+    public void Measure_WhenEveryValueIsWithinWhatWasPromised_ShouldSayHowMuchOfThePromiseTheFarthestUsed()
+    {
+        // Arrange: a step of 1.0 is 2.2e-16, and half of one is allowed beside the promise for the referee's own rounding.
+        var step = Math.BitIncrement(1.0) - 1.0;
+        double[] exact = [1.0, 1.0, 1.0];
+        double[] values = [1.0, Step(1.0, 1), Step(1.0, 3)];
+        double[] bounds = [0.0, 1.5 * step, 5.5 * step];
+
+        // Act
+        var measurement = NearnessRunner.Measure(OfDoubles, "one", values, exact, bounds);
+
+        // Assert: nothing of a half step, one step of two, three steps of six.
+        measurement.PastBound.ShouldBe(0);
+        measurement.MostOfBound.ShouldNotBeNull().ShouldBe(0.5, 1e-12);
+        measurement.MostSteps.ShouldBe(3);
+    }
+
+    [Fact]
+    public void Measure_WhenAValueIsFartherThanWasPromised_ShouldCountItPastItsBound()
+    {
+        // Arrange: three steps off, where two and a half were promised with the referee's half.
+        var step = Math.BitIncrement(1.0) - 1.0;
+        double[] exact = [1.0, 2.0];
+        double[] values = [Step(1.0, 3), 2.0];
+        double[] bounds = [2.0 * step, 0.0];
+
+        // Act
+        var measurement = NearnessRunner.Measure(OfDoubles, "one", values, exact, bounds);
+
+        // Assert
+        measurement.PastBound.ShouldBe(1);
+        measurement.MostOfBound.ShouldNotBeNull().ShouldBe(3 / 2.5, 1e-12);
+    }
+
+    [Fact]
+    public void Measure_OfSinglesWithBounds_ShouldAllowHalfAStepOfASingle()
+    {
+        // Arrange: one step of a single off, with nothing promised: twice the half step that is allowed.
+        double[] exact = [1.0];
+        double[] values = [BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(1.0f) + 1)];
+
+        // Act
+        var measurement = NearnessRunner.Measure(OfSingles, "one", values, exact, [0.0]);
+
+        // Assert
+        measurement.PastBound.ShouldBe(1);
+        measurement.MostOfBound.ShouldNotBeNull().ShouldBe(2, 1e-9);
+    }
+
+    [Fact]
+    public void Measure_WhenTheBoundsAreOfAnotherLength_ShouldSaySo()
+    {
+        // Act
+        var measurement = NearnessRunner.Measure(OfDoubles, "one", [1.0, 2.0], [1.0, 2.0], [0.0]);
+
+        // Assert
+        measurement.Failure.ShouldNotBeNull().ShouldContain("1 bounds for 2 values");
+    }
+
+    [Fact]
+    public void Measure_WhenNothingWasPromised_ShouldSayNothingOfAPromise()
+    {
+        // Act
+        var measurement = NearnessRunner.Measure(OfDoubles, "one", [Step(1.0, 9)], [1.0]);
+
+        // Assert
+        measurement.MostOfBound.ShouldBeNull();
+        measurement.PastBound.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task RunAsync_ShouldHoldAContenderThatPromisesBoundsToThemAndAskNoOtherForAny()
+    {
+        // Arrange: the second is a strict fake that promises nothing, so asking it for bounds would throw.
+        var step = Math.BitIncrement(1.0) - 1.0;
+        var sessions = new Dictionary<string, IContenderSession>
+        {
+            ["keeps"] = MakeSession("lehmer", [Step(1.0, 1)], [4 * step]),
+            ["breaks"] = MakeSession("lehmer", [Step(1.0, 9)], [4 * step]),
+            ["promises-nothing"] = MakeSession("lehmer", [Step(1.0, 9)]),
+        };
+
+        // Act
+        var measurements = await NearnessRunner.RunAsync([OfDoubles], sessions, MakeSession("lehmer", [1.0]), TestContext.Current.CancellationToken);
+
+        // Assert
+        measurements.Select(measurement => (measurement.Contender, measurement.PastBound, measurement.MostOfBound is not null))
+            .ShouldBe([("breaks", 1, true), ("keeps", 0, true), ("promises-nothing", 0, false)]);
+        measurements.ShouldAllBe(measurement => measurement.Failure == null);
     }
 }

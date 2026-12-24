@@ -28,7 +28,18 @@ public static class Shim
     /// <param name="take">What takes a case and gives its result, or throws a <see cref="ShimException"/> where it cannot.</param>
     /// <param name="give">What works a case out once and gives the values of its result, each as a double; <see langword="null"/> for a shim that gives none.</param>
     /// <returns>Zero, for the process to end with.</returns>
-    public static int Run(TextReader input, TextWriter output, IReadOnlyList<string> generators, Func<ShimCase, ShimResult> take, Func<ShimCase, IReadOnlyList<double>>? give)
+    public static int Run(TextReader input, TextWriter output, IReadOnlyList<string> generators, Func<ShimCase, ShimResult> take, Func<ShimCase, IReadOnlyList<double>>? give) =>
+        Run(input, output, generators, take, give, null);
+
+    /// <summary>Takes cases from the driver, gives the values of a case's result where it is asked for them, and what it promises of them where it promises anything.</summary>
+    /// <param name="input">Where the driver's lines come from, the console's input.</param>
+    /// <param name="output">Where the answers go, the console's output.</param>
+    /// <param name="generators">The generators the shim has.</param>
+    /// <param name="take">What takes a case and gives its result, or throws a <see cref="ShimException"/> where it cannot.</param>
+    /// <param name="give">What works a case out once and gives the values of its result, each as a double; <see langword="null"/> for a shim that gives none.</param>
+    /// <param name="bound">What gives, for each value of a case's result, how far from the exact one the shim promises it is at the most; <see langword="null"/> for a shim that promises nothing.</param>
+    /// <returns>Zero, for the process to end with.</returns>
+    public static int Run(TextReader input, TextWriter output, IReadOnlyList<string> generators, Func<ShimCase, ShimResult> take, Func<ShimCase, IReadOnlyList<double>>? give, Func<ShimCase, IReadOnlyList<double>>? bound)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(output);
@@ -40,7 +51,7 @@ public static class Shim
         output.Flush();
         while (input.ReadLine() is { } line && line != ShimProtocol.Quit)
         {
-            foreach (var answer in Answer(line, generators, take, give))
+            foreach (var answer in Answer(line, generators, take, give, bound))
             {
                 output.WriteLine(answer);
             }
@@ -101,7 +112,7 @@ public static class Shim
 
     // The answer to a line: a result, or the values of one, or an error
     // and why.
-    private static IEnumerable<string> Answer(string line, IReadOnlyList<string> generators, Func<ShimCase, ShimResult> take, Func<ShimCase, IReadOnlyList<double>>? give)
+    private static IEnumerable<string> Answer(string line, IReadOnlyList<string> generators, Func<ShimCase, ShimResult> take, Func<ShimCase, IReadOnlyList<double>>? give, Func<ShimCase, IReadOnlyList<double>>? bound)
     {
         if (ShimProtocol.TryParseCase(line, out var number) is not { } asked)
         {
@@ -115,6 +126,17 @@ public static class Shim
 
         try
         {
+            if (ShimProtocol.IsBoundsRequest(line))
+            {
+                if (bound is null)
+                {
+                    return [ShimProtocol.FormatError(number, "this shim promises no bounds")];
+                }
+
+                var bounds = bound(asked);
+                return [ShimProtocol.FormatValuesHeader(number, bounds.Count), .. bounds.Select(ShimProtocol.FormatValue)];
+            }
+
             if (!ShimProtocol.IsValuesRequest(line))
             {
                 return [ShimProtocol.FormatResult(number, take(asked))];

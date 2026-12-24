@@ -62,6 +62,47 @@ internal static class ReportWriter
         {
             output.WriteLine($"  {failure.Contender}, {failure.Case}: {failure.Failure}");
         }
+
+        WriteBounds(output, nearness, cases, width);
+    }
+
+    // Of the contenders that promise how near they come: how much of the
+    // promise the farthest value of each case used, and where one broke it.
+    private static void WriteBounds(TextWriter output, IReadOnlyList<NearnessMeasurement> nearness, string[] cases, int width)
+    {
+        var promising = nearness.Where(measurement => measurement.MostOfBound is not null).Select(measurement => measurement.Contender).Distinct().Order(StringComparer.Ordinal).ToArray();
+        if (promising.Length == 0)
+        {
+            return;
+        }
+
+        output.WriteLine("What each contender that promises a ceiling used of it: its farthest value's distance from the exact one,");
+        output.WriteLine("over the most it promised. Past 1 it broke the promise, and the run fails.");
+        output.WriteLine();
+        output.Write("case".PadRight(width));
+        foreach (var contender in promising)
+        {
+            output.Write("  " + contender.PadLeft(18));
+        }
+
+        output.WriteLine();
+        foreach (var @case in cases)
+        {
+            output.Write(@case.PadRight(width));
+            foreach (var contender in promising)
+            {
+                var measurement = nearness.FirstOrDefault(each => each.Case == @case && each.Contender == contender);
+                output.Write("  " + (measurement?.MostOfBound is { } used ? used.ToString(used < 100 ? "0.###" : "0.#e0", CultureInfo.InvariantCulture) + (measurement.PastBound > 0 ? "!" : string.Empty) : "-").PadLeft(18));
+            }
+
+            output.WriteLine();
+        }
+
+        output.WriteLine();
+        foreach (var broken in nearness.Where(measurement => measurement.PastBound > 0))
+        {
+            output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  {broken.Contender}, {broken.Case}: {broken.PastBound} of {broken.Count} values are farther from the exact ones than it promised."));
+        }
     }
 
     // What the scans show: where a contender's own time stands out from

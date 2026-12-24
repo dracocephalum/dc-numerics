@@ -34,6 +34,15 @@ internal unsafe interface IProductContender
     void Multiply<T>(T* left, int leftStep, long leftColumn, T* right, int rightStep, long rightColumn, T* product, int rows, int columns, int shared)
         where T : unmanaged, INumber<T>;
 
+    /// <summary>Gives the ceiling the contender puts on the error of each element of a product of the sizes given, as the longest chain of its sum.</summary>
+    /// <typeparam name="T">The type of an element.</typeparam>
+    /// <param name="rows">How many rows the first matrix and the product have.</param>
+    /// <param name="columns">How many columns the second matrix and the product have.</param>
+    /// <param name="shared">How many columns the first matrix has, and rows the second.</param>
+    /// <returns>The most operations that round on the way of any one product to its sum: an element's error is no more than so many half units of the type, of the sum of its products' sizes.</returns>
+    long GetLongestChain<T>(int rows, int columns, int shared)
+        where T : unmanaged, INumber<T>;
+
     /// <summary>Gives back what <see cref="Begin"/> took, the case done.</summary>
     void End();
 }

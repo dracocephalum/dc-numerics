@@ -25,4 +25,14 @@ internal interface IContenderSession : IAsyncDisposable
     /// <returns>The values of its result, each as a double whatever the case's type.</returns>
     /// <exception cref="BenchmarkException">The contender gives no values, said the case failed, did not answer as a shim does, or did not answer in time.</exception>
     Task<IReadOnlyList<double>> GetValuesAsync(BenchmarkCase @case, CancellationToken cancellationToken);
+
+    /// <summary>Gets a value indicating whether the contender promises how near its results are, and so answers <see cref="GetBoundsAsync"/>.</summary>
+    bool GivesBounds { get; }
+
+    /// <summary>Has the contender say what it promises of a case's result.</summary>
+    /// <param name="case">The case.</param>
+    /// <param name="cancellationToken">Stops the wait.</param>
+    /// <returns>For each value of its result, how far from the exact one it may be at the most.</returns>
+    /// <exception cref="BenchmarkException">The contender promises nothing, said the case failed, did not answer as a shim does, or did not answer in time.</exception>
+    Task<IReadOnlyList<double>> GetBoundsAsync(BenchmarkCase @case, CancellationToken cancellationToken);
 }

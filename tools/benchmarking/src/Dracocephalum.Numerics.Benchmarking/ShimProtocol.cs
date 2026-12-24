@@ -26,6 +26,7 @@ internal static class ShimProtocol
     private const string Result = "result";
     private const string Error = "error";
     private const string Values = "values";
+    private const string Bounds = "bounds";
 
     /// <summary>Writes the line that asks a shim for a case.</summary>
     /// <param name="number">The number the answer is to carry, so that an answer to another line is known for one.</param>
@@ -89,6 +90,15 @@ internal static class ShimProtocol
             CultureInfo.InvariantCulture,
             $"{Values} {number} {@case.Type} {@case.Kind} {@case.Generator} {@case.Seed} 0 {@case.Parameters.Count} {string.Join(' ', @case.Parameters)}");
 
+    /// <summary>Writes the line that asks a shim what it promises of a case: for each value of its result, how far from the exact one it may be at the most.</summary>
+    /// <param name="number">The number the answer is to carry.</param>
+    /// <param name="case">The case.</param>
+    /// <returns>The line, without its end: a request for values, with another first word. Its answer is written as values are.</returns>
+    public static string FormatBoundsRequest(int number, BenchmarkCase @case) =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"{Bounds} {number} {@case.Type} {@case.Kind} {@case.Generator} {@case.Seed} 0 {@case.Parameters.Count} {string.Join(' ', @case.Parameters)}");
+
     /// <summary>Reads the first line of a shim's answer to a request for values.</summary>
     /// <param name="line">The line.</param>
     /// <param name="number">The number the request was made under.</param>
@@ -138,6 +148,11 @@ internal static class ShimProtocol
     /// <returns>Whether its first word is the one that asks for values.</returns>
     public static bool IsValuesRequest(string line) => Split(line) is [Values, ..];
 
+    /// <summary>Says whether a line asks what a shim promises of a case and not for its time.</summary>
+    /// <param name="line">The line.</param>
+    /// <returns>Whether its first word is the one that asks for bounds.</returns>
+    public static bool IsBoundsRequest(string line) => Split(line) is [Bounds, ..];
+
     /// <summary>Writes the line a shim says when it has started.</summary>
     /// <param name="generators">The generators the shim has.</param>
     /// <returns>The line, without its end.</returns>
@@ -153,7 +168,7 @@ internal static class ShimProtocol
         var words = Split(line);
         number = words.Length > 1 && int.TryParse(words[1], NumberStyles.None, CultureInfo.InvariantCulture, out var given) ? given : 0;
         if (words.Length < 8
-            || words[0] is not (Case or Values)
+            || words[0] is not (Case or Values or Bounds)
             || !long.TryParse(words[5], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var seed)
             || !long.TryParse(words[6], NumberStyles.None, CultureInfo.InvariantCulture, out var minimum)
             || !int.TryParse(words[7], NumberStyles.None, CultureInfo.InvariantCulture, out var count)

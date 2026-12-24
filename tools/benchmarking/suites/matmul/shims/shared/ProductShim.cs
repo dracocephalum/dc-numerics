@@ -21,9 +21,24 @@ internal static unsafe class ProductShim
     /// <returns>Zero.</returns>
     public static int Run<TContender>(TextReader input, TextWriter output, TContender contender)
         where TContender : struct, IProductContender =>
-        Shim.Run(input, output, ["lehmer"], asked => Take(ref contender, asked, shouldGiveValues: false).Result, asked => Take(ref contender, asked, shouldGiveValues: true).Values);
+        Shim.Run(
+            input,
+            output,
+            ["lehmer"],
+            asked => Take(ref contender, asked, Asked.Time).Result,
+            asked => Take(ref contender, asked, Asked.Values).Values,
+            asked => Take(ref contender, asked, Asked.Bounds).Values);
 
-    private static (ShimResult Result, IReadOnlyList<double> Values) Take<TContender>(ref TContender contender, ShimCase asked, bool shouldGiveValues)
+    // What is asked of a case: its time, the values of its result, or
+    // what the contender promises of each of them.
+    private enum Asked
+    {
+        Time,
+        Values,
+        Bounds,
+    }
+
+    private static (ShimResult Result, IReadOnlyList<double> Values) Take<TContender>(ref TContender contender, ShimCase asked, Asked what)
         where TContender : struct, IProductContender
     {
         if (asked.Parameters.Count is not (3 or 6))
@@ -50,14 +65,14 @@ internal static unsafe class ProductShim
         var (rows, columns, shared) = ((int)asked.Parameters[0], (int)asked.Parameters[1], (int)asked.Parameters[2]);
         return asked.Type switch
         {
-            "double" => Time<double, TContender>(ref contender, asked, rows, columns, shared, lie, shouldGiveValues),
-            "single" => Time<float, TContender>(ref contender, asked, rows, columns, shared, lie, shouldGiveValues),
+            "double" => Time<double, TContender>(ref contender, asked, rows, columns, shared, lie, what),
+            "single" => Time<float, TContender>(ref contender, asked, rows, columns, shared, lie, what),
             _ => throw new ShimException("the type is not one this shim has"),
         };
     }
 
     // The product timed, or worked out once and its values given.
-    private static (ShimResult Result, IReadOnlyList<double> Values) Time<T, TContender>(ref TContender contender, ShimCase asked, int rows, int columns, int shared, Lie lie, bool shouldGiveValues)
+    private static (ShimResult Result, IReadOnlyList<double> Values) Time<T, TContender>(ref TContender contender, ShimCase asked, int rows, int columns, int shared, Lie lie, Asked what)
         where T : unmanaged, INumber<T>
         where TContender : struct, IProductContender
     {
@@ -110,12 +125,17 @@ internal static unsafe class ProductShim
                 }
             }
 
+            if (what == Asked.Bounds)
+            {
+                return (default, Bound<T>(contender.GetLongestChain<T>(rows, columns, shared), firstOfLeft, lie.LeftStep, leftColumn, firstOfRight, lie.RightStep, rightColumn, rows, columns, shared));
+            }
+
             // What the contender does once for the case, and a copy of it
             // for the timing to call: a structure, so nothing lies between.
             contender.Begin<T>(rows, columns, shared, lie.LeftStep, lie.RightStep);
             var taker = contender;
 
-            if (shouldGiveValues)
+            if (what == Asked.Values)
             {
                 taker.Multiply(firstOfLeft, lie.LeftStep, leftColumn, firstOfRight, lie.RightStep, rightColumn, product, rows, columns, shared);
                 var values = new double[(long)rows * columns];
@@ -150,6 +170,42 @@ internal static unsafe class ProductShim
             NativeMemory.AlignedFree(product);
             contender.End();
         }
+    }
+
+    // What a chain promises of each element: so many half units of the
+    // type, of the sum of the sizes of the element's products. The bound
+    // of the textbooks holds to the first order, so what the second order
+    // may add is allowed beside it: the chain's own, the squares that a
+    // sum which keeps its rounding errors leaves, and for single
+    // precision what a sum taken in double adds beneath its one rounding.
+    private static double[] Bound<T>(long chain, T* left, int leftStep, long leftColumn, T* right, int rightStep, long rightColumn, int rows, int columns, int shared)
+        where T : unmanaged, INumber<T>
+    {
+        var isSingle = typeof(T) == typeof(float);
+        var halfUnit = isSingle ? Math.ScaleB(1.0, -24) : Math.ScaleB(1.0, -53);
+        var ofChain = chain * halfUnit;
+        var ofLength = (shared + 1) * halfUnit;
+        var factor = (ofChain / (1 - ofChain)) + (4 * ofLength * ofLength) + (isSingle ? 256 * Math.ScaleB(1.0, -53) : 0);
+        var bounds = new double[(long)rows * columns];
+        for (long column = 0; column < columns; column++)
+        {
+            for (long row = 0; row < rows; row++)
+            {
+                // The sizes summed in double, which is exact enough for a
+                // bound: a part in a thousand million is added for it.
+                double sizes = 0;
+                for (long step = 0; step < shared; step++)
+                {
+                    var ofLeft = double.CreateTruncating(left[(row * leftStep) + (step * leftColumn)]);
+                    var ofRight = double.CreateTruncating(right[(step * rightStep) + (column * rightColumn)]);
+                    sizes += Math.Abs(ofLeft * ofRight);
+                }
+
+                bounds[row + (column * rows)] = factor * sizes * (1 + 1e-9);
+            }
+        }
+
+        return bounds;
     }
 
     // How the matrices of a case lie in the arrays they are sections of.

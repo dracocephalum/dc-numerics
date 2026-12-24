@@ -49,6 +49,7 @@
     // The library's kernel, called as a caller that holds a plan calls
     // it, at its first level: the textbook's order and rounding.
     "kernel-basic": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "Basic" ],
       "build": {
@@ -59,22 +60,26 @@
     },
     // The same at the first level whose order is the kernel's own.
     "kernel-medium": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "Medium" ],
       "league": "fastest"
     },
     // The levels above it, each nearer and slower.
     "kernel-high": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "High" ],
       "league": "fastest"
     },
     "kernel-higher": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "Higher" ],
       "league": "fastest"
     },
     "kernel-highest": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/kernel/bin/Release/net10.0/matmul-kernel.dll", "Highest" ],
       "league": "fastest"
@@ -150,6 +155,7 @@
     // on, and each of these names it, so that a machine without one
     // leaves them all out.
     "fortrania-basic": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "Basic" ],
       "build": {
@@ -159,6 +165,7 @@
       "league": "textbook"
     },
     "fortrania-medium": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "Medium" ],
       "build": {
@@ -168,6 +175,7 @@
       "league": "fastest"
     },
     "fortrania-high": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "High" ],
       "build": {
@@ -177,6 +185,7 @@
       "league": "fastest"
     },
     "fortrania-higher": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "Higher" ],
       "build": {
@@ -186,6 +195,7 @@
       "league": "fastest"
     },
     "fortrania-highest": {
+      "givesBounds": true,
       "command": "dotnet",
       "arguments": [ "shims/fortrania/bin/Release/net10.0/matmul-fortrania.dll", "Highest" ],
       "build": {
