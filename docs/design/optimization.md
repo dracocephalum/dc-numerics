@@ -261,7 +261,7 @@ one, further down.
   - **What a call costs before its loops is not in what it checks**:
     with the checks of the order taken out, nothing measurable
     changed. Where its 120 to 150 cycles go is not known:
-    [`docs/planned/unexplained.md`](https://github.com/fortrania/dc-fortrania/blob/main/docs/planned/unexplained.md).
+    [`docs/planned/unexplained.md`](../planned/unexplained.md).
   - **Measured in cycles**, a cycle being a quarter of what one fused
     operation waits on the one before, timed beside each trial: the
     processor slows its clock under vectors of 512 bits, and gave

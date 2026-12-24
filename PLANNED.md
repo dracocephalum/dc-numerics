@@ -8,6 +8,7 @@ or is deferred until something calls for it. What is owed now is in
 
 | Part | Holds |
 |---|---|
-| [`optimization.md`](docs/planned/optimization.md) | What was measured of the kernel beside the reference compiler's library and two libraries of linear algebra, how near each level comes, and the measurements still to make |
-| [`planner.md`](docs/planned/planner.md) | What chooses how a routine of the kernel is worked out on a machine: what a plan is made from, and the file of a plan |
+| [`optimization.md`](docs/planned/optimization.md) | What was measured of the kernel beside the reference compiler's library and two libraries of linear algebra, how near each level comes, its backends and a device beside the processor, and the measurements still to make |
+| [`planner.md`](docs/planned/planner.md) | What chooses how a routine of the kernel is worked out on a machine: what a plan is made from, what a kernel and a plan promise, how it is tested, and the file of a plan |
+| [`unexplained.md`](docs/planned/unexplained.md) | What was measured of the kernel and not understood: what was seen, what was ruled out, the best guess, and what would settle it |
 | [`benchmarks.md`](docs/planned/benchmarks.md) | How the kernel, and later whole programs, are timed and checked against others: a driver, shims and sets of cases, and what of it is still to build |

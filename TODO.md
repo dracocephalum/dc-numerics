@@ -9,15 +9,6 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Initialization
 
-- [ ] **What is planned is still in its first caller's words in places.**
-      The documents under `docs/planned` were written beside Fortrania
-      and open with a note that says so. What they said that was no
-      longer true of this library is reworded, and the rest is left: the
-      tables of what compilers do to a translated program, and plans
-      that are as much that caller's as the kernel's. Nine sections that
-      speak of both stayed in that caller's repository whole. Close by: a
-      reading of `docs/planned` with that caller's, which sorts each
-      plan to the repository that is to build it.
 - [ ] **On a Windows runner the benchmarks have no library to set the
       kernel against, and none of Arm.** There the reference compiler is
       the runner's own and nothing installs a library of linear algebra;

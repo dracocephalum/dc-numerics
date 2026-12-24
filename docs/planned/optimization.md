@@ -1,7 +1,8 @@
 # Optimization: what is planned
 
-What was measured of the kernel beside compilers and libraries, and what
-is to be done of it. One of the parts of what is planned, which
+What was measured of the kernel beside compilers and libraries, what
+is to be done of it, and its backends. One of the parts of what is
+planned, which
 [`PLANNED.md`](../../PLANNED.md) lists. What is built is in
 [`docs/design/optimization.md`](../design/optimization.md), where the
 reasoning of each part moves when it is built. What chooses how a
@@ -15,43 +16,14 @@ a translation or a translated program, that caller is meant; a setting
 named for Fortrania is that caller's own, which the kernel does not
 read.
 
-## What was measured
-
-One program of twenty tests, each of one thing an optimizer may change,
-built by the reference compiler, gfortran 16.2 on Windows x64, at nine
-settings, and by the second, ifx 2026.2, at nine; and translated. Each
-was set against the reference compiler without optimization, element
-for element over a thousand values. *same* is the same bits, and
-*other* is not.
-
-| Test | gfortran `-O1`, `-O2` | `-O3` | `-march=native` | `-Ofast` | ifx, its default | ifx `/fp:precise` | ifx `/QxHost` | Translation |
-|---|---|---|---|---|---|---|---|---|
-| `X*Y+Z` in a loop | same | same | other | same | same | same | other | same |
-| A sum in a loop | same | same | same | other | other | same | same | same |
-| `SUM` | same | same | same | other | other | same | other | same |
-| `DOT_PRODUCT` | same | same | same | other | other | same | same | same |
-| Division by a value the loop does not change | same | same | same | other | other | same | other | same |
-| `SQRT` | same | same | same | same | same | same | same | same |
-| `EXP`, `LOG`, `SIN`, `COS`, `ATAN2` | same | same | same | same | other | other | other | same |
-| A real to a whole power known as it runs | same | same | same | same | same | same | same | same |
-| A real to a real power | same | same | same | other | other | other | other | same |
-| A power of named constants | same | same | same | same | same | same | same | other |
-| Numbers too small for the type | same | same | same | other | other | same | other | same |
-| A complex quotient with large parts | same | same | same | other | same | same | same | same |
-| `(X + BIG) - BIG` | same | same | same | other | other | same | other | same |
-| The sign of a negative zero; a not-a-number unequal to itself | same | same | same | other | other | other | other | same |
-| `MAX` and `MIN` given a not-a-number | other | other | other | same | other | other | other | same |
-| An impure function, in `.AND.` and twice in a sum | other | other | other | other | same | same | same | other |
-| Two arguments that are one array | same | other | other | other | other | other | other | same |
-| `MATMUL` of a 40 by 50 and a 50 by 30 | same | same | same | same | other | other | other | other |
-
-What the columns hide: fused products come with a processor that has the
-instruction, `-march=native` or `/QxHost`, and not with the plain target
-the compilers choose by themselves, nor with `/fp:precise`. ifx at `/Od`
-and `/fp:strict` raises a real to a whole power otherwise than gfortran,
-and at `/fp:consistent` works out a power of named constants otherwise.
-The product of matrices is the library's in both gfortran columns, being
-larger than it writes in line.
+What compilers do to a translated program, twenty tests at nine
+settings of each of two compilers, is the first caller's:
+[`docs/planned/optimization.md`, *What was
+measured*](https://github.com/fortrania/dc-fortrania/blob/main/docs/planned/optimization.md#what-was-measured).
+Of the kernel's in it: a `MATMUL` of a 40 by 50 and a 50 by 30 kept
+its bits at every setting of the reference compiler, whose product is
+its library's at that size, and took other bits at every setting of
+the second.
 
 ## Closing the gap to the reference compiler's library
 
@@ -301,7 +273,7 @@ and tabled, `docs/design/fused-arithmetic.md`. Two things follow it:
 
 Every level but `Highest` was faster than libgfortran. Tiers of 8 and 64
 came within a twentieth to a tenth of
-the cascade's error at 1.2 to 1.3 times Normal's time, and nearer with
+the cascade's error at 1.2 to 1.3 times `Medium`'s time, and nearer with
 compensation; it may yet take `Higher`'s place. A cascade of parts of
 4 matched libgfortran at 32 products and cost a
 seventh more than parts of 8 for a twenty-fifth less error: left out.
@@ -345,6 +317,10 @@ what each arithmetic takes of it and what is built, is a table of
 [`FEATURES.md`, *Optimization*](https://github.com/fortrania/dc-fortrania/blob/main/FEATURES.md#optimization), which
 changes as each is built.
 
+- **Which half is whose**: what sees a pattern in a program and hands
+  it over is the first caller's, and that table with it; what each
+  arithmetic may take of a pattern, and the routine that takes it, are
+  the kernel's.
 - **Not planned:** mathematical functions over many elements at once,
   which would keep the bits only were the single ones ours too, and
   they are the system's, as the reference compiler's are; and
@@ -362,8 +338,7 @@ changes as each is built.
   they are drawn on, two of them want care: their sum takes the
   elements in another order, so it is fused arithmetic's at most; and
   their largest gives a not-a-number where any element is one. The
-  kernel's plan has it that the kernel is ours, and draws on them,
-  attributed, where that helps.
+  kernel is our own, and draws on them, attributed, where that helps.
 
 ## The kernel takes sections whose rows lie apart
 
@@ -375,9 +350,11 @@ What it promises, what it costs and what is left of it:
 
 - **Left to do**: a product of rows that lie apart is packed from the
   size one of rows together is, though its rows are copied whatever is
-  done, so the size it pays from is to be measured; and an expression
-  given as a matrix is worked out whole into a temporary array, which
-  a routine that packed from the expression's parts would not need.
+  done, so the size it pays from is to be measured. An expression
+  given as a matrix reaches the kernel worked out whole into a
+  temporary array, which is the translator's to mend and is planned
+  with it: [`docs/planned/optimization.md`, *Sums and their
+  order*](https://github.com/fortrania/dc-fortrania/blob/main/docs/planned/optimization.md#sums-and-their-order).
 - **A section's product is the bits of the same product of a copy**, at
   every size and in either arithmetic: the bits are the order's, the
   order is the level's and the shape's, and every routine gives its
@@ -392,8 +369,10 @@ What it promises, what it costs and what is left of it:
   which another way is taken would be one more thing to hold the same
   everywhere.
 - **Arrays that are not Fortran's want it too**: a view with a step for
-  each dimension, as the library of numerics is to have,
-  [`ROADMAP.md`](https://github.com/fortrania/dc-fortrania/blob/main/ROADMAP.md).
+  each dimension, as this library's own arrays are to have, which its
+  first caller's
+  [`ROADMAP.md`](https://github.com/fortrania/dc-fortrania/blob/main/ROADMAP.md)
+  has.
 - **Two compilers were tried on it**, 2026-12-21, 64 rows taken every
   other of 128, by 64 by 64, in microseconds:
 
@@ -408,8 +387,7 @@ What it promises, what it costs and what is left of it:
   Neither brings the rows together of itself, and each takes six to ten
   times as long as on rows that lie together where it is built for
   speed. The reference compiler's library gives other last bits for the
-  two, taking each another way. What the lowering's loops take on such
-  a product now is not measured.
+  two, taking each another way.
 
 ## What the benchmarks' ladder found beside the libraries
 
@@ -495,8 +473,10 @@ to be seen, not to be closed. What follows, by what it would gain:
   faster library, 1.5 to 1.9 at 132 to 168. Packing now begins at 176
   a side in vectors of 512 bits, `docs/design/fused-arithmetic.md`,
   which took a fifth to a quarter off `Medium` at 130 to 160. Left:
-  - **The volume for narrower vectors**, 128 a side as before: to be
-    measured on a processor of 256 bits and on Arm, by a probe.
+  - **The volume for narrower vectors**, 128 a side as before. On
+    Neoverse-N2 `Medium` took the faster library's time at 129 to 192
+    a side, above; a processor of x64 that has no more than 256 bits
+    is still to be measured there.
   - **A volume is not the whole of it**: `Higher`'s tiles fall behind
     packing sooner than `Medium`'s loops, and a product of long sums
     sooner than a cube of its volume. For the planner.
@@ -526,15 +506,104 @@ to be seen, not to be closed. What follows, by what it would gain:
     the loop is compiled. 24 by 24 by 2 and 7 by 7 by 7 read a
     twentieth less, in three runs of each build in turn.
 
+## Backends as classes, arithmetic as a type
+
+Each routine of the kernel has one body for each backend, and the
+arithmetic is a type parameter, a structure the platform's compiler
+builds the body for once for each arithmetic, so that one loop serves
+both. Built, with the product of matrices:
+[`docs/design/optimization.md`, *The kernel's routines give the
+textbook's bits at their first level, as fast as that
+allows*](../design/optimization.md#the-kernels-routines-give-the-textbooks-bits-at-their-first-level-as-fast-as-that-allows).
+Left:
+
+- **Where fused arithmetic's order follows the machine**, each
+  configuration it can take, a length of part or a number of sums under
+  way, is to have a scalar definition of its own order, which the tests
+  hold that configuration's bytes to.
+- **The names.** `Simd` is what the processors' makers, the compilers
+  and the platform's documents call work on many elements by one
+  instruction. Not "vectorized", since in Fortran a vector is an array of
+  one dimension, as in "a vector given first"; not "tensor", which in
+  the platform's routines over spans names the data and not the
+  technique, and on a graphics processor names its units for products
+  of matrices; not "accelerated", which elsewhere means a device beside
+  the processor. `Scalar` and not "plain", since scalar against SIMD is
+  the pair the processors' makers use, and a scalar in Fortran is a
+  single value, which is what it works on; and it is a backend, not an
+  arithmetic, since fused arithmetic has a scalar backend too, its
+  definition. The arithmetic that keeps the textbook's bits is strict,
+  as Java's `strictfp` is, every operation rounded as IEEE
+  754 has it in the order written, and as the strict models of Intel's
+  and Microsoft's compilers are, which promise the flags of floating-point
+  exceptions and modes of rounding besides, as this does not. Not
+  "standard": here that is the standard of the language, which lets a
+  compiler take a sum in any order that is the same in mathematics, the
+  very freedom strict arithmetic refuses. Not "tier" for the two kinds of
+  arithmetic, which reads as a rank and is also the name of the
+  platform compiler's levels of compiling; and not "path" for the backends, which in a runtime
+  of files is a file's. The words are in the first caller's
+  [`GLOSSARY.md`](https://github.com/fortrania/dc-fortrania/blob/main/GLOSSARY.md).
+- **A native backend, which calls built libraries of a platform, may
+  come after.** It leaves what the first caller is for, code that is
+  managed throughout, so it is an extra, kept out of what is published
+  unless asked for, with its binaries for each platform and their
+  terms; and what it gives is an unrated kernel's,
+  [`planner.md`](planner.md), and never what is set against a
+  reference. What native code is good for is whole routines, a product
+  of matrices, and not one sum.
+
+## A device beside the processor, far off
+
+A graphics processor would be another backend, and would keep both
+kinds of arithmetic as they are. Not planned beyond what follows, which
+was written while the kernel was its first caller's and so has a
+context register the device. A caller may as well hold a kernel and
+never learn where its work is done: who knows of the device is not
+designed.
+
+- **One contract, many devices.** The interfaces differ too much to be
+  one backend: CUDA, HIP, Metal, Vulkan, OpenCL, DirectX and SYCL, each
+  with its own language, platforms and defaults. What is one is the
+  contract: a routine's parameters, each arithmetic's guarantee, and the
+  tests against `Scalar` under each. The basic linear algebra routines are the
+  precedent: one interface, and the reference routines, OpenBLAS, MKL and
+  cuBLAS behind it.
+- **Each device a package of its own**, named for what it uses, `Cuda`
+  first if any, which an application takes in and registers on a
+  context, as it gives a context its files and its heap; nothing of it
+  in this library, nor in a caller's runtime. Generated code holds its context already, and gives it
+  to a routine of the kernel as one more argument. The arithmetic is the
+  process's, a constant inside every loop; the device is the context's,
+  asked once for each call, so it can be an object, and two contexts
+  can have two devices, or none.
+- **The backend is chosen call by call**: the device, where one is
+  registered, takes the routine, its type and its arithmetic, the work is
+  large enough to pay for copying to it and back, with a size for each
+  routine on each device, and the device is well; else `Simd` where the
+  platform has vectors; else `Scalar`. Under strict arithmetic every
+  backend gives its bits, so falling back changes only speed, a device
+  out of memory or its driver failing included, and a device that
+  cannot give them for a routine declines it, and never gives something
+  near them. Under fused arithmetic a device takes an order of its own,
+  held to the same nearness as the processor's.
+- **What makes a device pay is data kept on it** between calls, which
+  is a heap's whose memory lives on the device: its first caller's [`memory.md`, *A
+  context's native memory comes from one
+  heap*](https://github.com/fortrania/dc-fortrania/blob/main/docs/planned/memory.md#a-contexts-native-memory-comes-from-one-heap).
+- **The textbook's bits are there to be had.** A thread for each element
+  of a product, adding its products in order, is many results at once,
+  which keeps the bits, and is what such a processor does best. What is
+  to be turned off is its compilers' defaults: CUDA joins a product and
+  a sum in one rounding unless told not to, and its options for speed
+  take small numbers of single precision as zero.
+- **What it would gain is unmeasured.** The libraries translated work in
+  double precision, which the graphics processors of an ordinary machine
+  run at a thirty-second to a sixty-fourth of their speed in single, and
+  those made for data centres at full speed.
+
 ## Measurements still to make
 
-- **The reference build at `-O3`** for the comparison of the libraries
-  translated, with `-ffp-contract=off` as at `-O2`. On the test above it
-  changed no bits but those of the arguments that overlap, which is what
-  the comparison at `-O2` is there for, more strongly. To be measured on
-  the libraries before it replaces or joins `-O2`.
-- **The same tests on Linux and FreeBSD**, where the compilers target
-  other processors by default and the systems' libraries differ.
 - **The sizes of the blocks for other processors**: 128, 512 and 4,096
   were measured on one; the planner is to work them out from the caches.
   Where packing starts, by kind of vector, likewise.
@@ -554,9 +623,11 @@ to be seen, not to be closed. What follows, by what it would gain:
   the tile there is the one measured for 256 bits, and may want to be
   larger. The small product's loops take four vectors of rows there
   already, `docs/design/optimization.md`.
-- **Vectors of 256 bits against a library held to them.** The race so
-  far sets the kernel held to 256 bits beside libraries that take 512,
-  which says nothing of a processor that has no more than 256.
+- **Vectors of 256 bits, at length.** On the machine at hand the
+  kernel held to 256 bits stands beside libraries that take 512, which
+  says nothing of a processor that has no more than 256. A hosted
+  machine is such a processor now and then, one of AMD's, and what was
+  seen there is above; a ladder taken on one is left.
 - **The small cubes, further.** With eight sums under way `Medium` is
   between OpenBLAS's time and 1.4 times it from 8 to 64 a side,
   `docs/design/optimization.md`. What is seen of the rest:
@@ -567,7 +638,7 @@ to be seen, not to be closed. What follows, by what it would gain:
     tried, in the registers the totals of a sum's parts now take.
   - **A vector of rows that makes no pair is slower than a pair**, by a
     half for each product, and why is not known:
-    [`unexplained.md`](https://github.com/fortrania/dc-fortrania/blob/main/docs/planned/unexplained.md).
+    [`unexplained.md`](unexplained.md).
   - **Each group of columns costs some hundred cycles beside its
     loop**, and a product of 100 by 100 by 10 has many short ones.
   - **`High` and `Higher` past their parts in turn**, sums of more than
