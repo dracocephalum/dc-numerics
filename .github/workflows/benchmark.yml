@@ -1,0 +1,100 @@
+# Runs a suite of the benchmarks on the host's runners, by hand and never
+# by a change: each runner is another processor, and what is learnt is how
+# the kernel stands to the others there. Times on a shared machine say
+# little alone; the driver gives each contender's time over the
+# reference's within one run, and how far the reference stands from
+# itself, which is the noise to read the rest against.
+#
+# A run records its processor and its system and nothing else of the
+# machine. Its report is in the job's summary, and its file is kept as
+# an artifact of the run.
+name: Benchmark
+
+on:
+  # TEMPORARY, for the trial of this workflow before it is merged.
+  push:
+    branches: [benchmark-workflow]
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: The preset of the suite to run
+        type: choice
+        options: [libraries, libraries-sections, quick, sections, accuracy, full]
+        default: libraries
+      sets:
+        description: The sets to take, with commas between, in place of the preset's
+        type: string
+        default: ''
+      contenders:
+        description: The contenders to take beside the reference, with commas between, in place of the preset's
+        type: string
+        default: ''
+      time-limit:
+        description: The seconds a run may take before it starts no further case
+        type: string
+        default: '900'
+
+# Two runs of one branch would tell the same thing twice.
+concurrency:
+  group: benchmark-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  run:
+    name: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      # One runner's failure says nothing of another's processor.
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    defaults:
+      run:
+        working-directory: tools/benchmarking
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      # The reference compiler is the runner's own. The library is the
+      # system's package of it, linked by name; a contender whose library
+      # a machine has not got is left out by the driver.
+      - name: Install the libraries to set the kernel against
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends libopenblas-dev > /dev/null
+          gfortran --version | head -n 1
+      - name: Build the driver
+        run: |
+          dotnet restore Dracocephalum.Numerics.Benchmarking.slnx --locked-mode
+          dotnet build Dracocephalum.Numerics.Benchmarking.slnx -c Release --no-restore --verbosity quiet
+      - name: Run
+        env:
+          # What the suite's file calls {openblas}: how the library is linked.
+          openblas: -lopenblas
+          PRESET: ${{ inputs.preset || 'libraries' }}
+          SETS: ${{ inputs.sets }}
+          CONTENDERS: ${{ inputs.contenders }}
+          TIME_LIMIT: ${{ inputs.time-limit || '900' }}
+        run: |
+          set -o pipefail
+          set -- run suites/matmul/suite.json --preset "$PRESET" --time-limit "$TIME_LIMIT" --results results
+          [ -z "$SETS" ] || set -- "$@" --sets "$SETS"
+          [ -z "$CONTENDERS" ] || set -- "$@" --contenders "$CONTENDERS"
+          dotnet src/Dracocephalum.Numerics.Benchmarking/bin/Release/net10.0/benchmark.dll "$@" | tee report.txt
+          { echo '```text'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: benchmark-${{ matrix.runner }}
+          path: tools/benchmarking/results/*.json
+          if-no-files-found: warn
+          retention-days: 30
