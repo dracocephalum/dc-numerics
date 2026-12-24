@@ -26,6 +26,10 @@ on:
         description: The contenders to take beside the reference, with commas between, in place of the preset's
         type: string
         default: ''
+      mkl:
+        description: Take Intel's library of linear algebra as well, where a runner's processor is x64 and its system Linux; a large download
+        type: boolean
+        default: false
       time-limit:
         description: The seconds a run may take before it starts no further case
         type: string
@@ -52,31 +56,53 @@ jobs:
       # One runner's failure says nothing of another's processor.
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025]
     defaults:
       run:
         working-directory: tools/benchmarking
+        # One shell on every system, so that a step is written once.
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
-      # The reference compiler is the runner's own. The library is the
-      # system's package of it, linked by name; a contender whose library
-      # a machine has not got is left out by the driver.
-      - name: Install the libraries to set the kernel against
+      # The reference compiler is the runner's own. A library is linked by
+      # name where a system has a package of it; a contender whose library
+      # a machine has not got is left out by the driver, as on Windows,
+      # where there is the reference compiler and the kernel.
+      - name: Install the library to set the kernel against
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends libopenblas-dev > /dev/null
-          gfortran --version | head -n 1
+          # What the suite's file calls {openblas}: how the library is linked.
+          echo "openblas=-lopenblas" >> "$GITHUB_ENV"
+      # Intel's library, as Intel publishes it for Python's installer: the
+      # one library that chooses its parts as it is loaded, told by the
+      # suite's file to take the reference compiler's conventions and one
+      # thread. It is made for x64 alone.
+      - name: Install Intel's library
+        if: inputs.mkl && runner.os == 'Linux' && runner.arch == 'X64'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/mkl"
+          "$RUNNER_TEMP/mkl/bin/pip" install --quiet mkl-devel
+          "$RUNNER_TEMP/mkl/bin/pip" show mkl | grep -E '^(Name|Version|License)'
+          library=$(cd "$RUNNER_TEMP/mkl/lib" && ls libmkl_rt.so* | head -n 1)
+          [ -n "$library" ] || { echo "The library was not found where it was installed."; exit 1; }
+          # What the suite's file calls {mkl}, and where the linker and the
+          # program look for it.
+          echo "mkl=-l:$library" >> "$GITHUB_ENV"
+          echo "LIBRARY_PATH=$RUNNER_TEMP/mkl/lib" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/mkl/lib" >> "$GITHUB_ENV"
+      - name: The reference compiler
+        run: gfortran --version | head -n 1
       - name: Build the driver
         run: |
           dotnet restore Dracocephalum.Numerics.Benchmarking.slnx --locked-mode
           dotnet build Dracocephalum.Numerics.Benchmarking.slnx -c Release --no-restore --verbosity quiet
       - name: Run
         env:
-          # What the suite's file calls {openblas}: how the library is linked.
-          openblas: -lopenblas
           PRESET: ${{ inputs.preset || 'libraries' }}
           SETS: ${{ inputs.sets }}
           CONTENDERS: ${{ inputs.contenders }}
@@ -86,7 +112,11 @@ jobs:
           set -- run suites/matmul/suite.json --preset "$PRESET" --time-limit "$TIME_LIMIT" --results results
           [ -z "$SETS" ] || set -- "$@" --sets "$SETS"
           [ -z "$CONTENDERS" ] || set -- "$@" --contenders "$CONTENDERS"
-          dotnet src/Dracocephalum.Numerics.Benchmarking/bin/Release/net10.0/benchmark.dll "$@" | tee report.txt
+          # The driver is run from a copy of itself: a shim it builds refers
+          # to it, and a system that locks a program while it runs would
+          # not let that build write the driver again.
+          cp -r src/Dracocephalum.Numerics.Benchmarking/bin/Release/net10.0 "$RUNNER_TEMP/driver"
+          dotnet "$RUNNER_TEMP/driver/benchmark.dll" "$@" | tee report.txt
           { echo '```text'; cat report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

@@ -23,10 +23,12 @@ undecided adds it here rather than mentioning it once in a conversation.
       a processor's name from the system's list of them, which names
       none there, and a run says `unknown`. Close by: the name taken
       from what that list does give, the maker's and the part's numbers.
-- [ ] **The benchmarks on the host's runners are Linux alone, with one
-      library.** Close by: the Windows runners, and a second library
-      of linear algebra as an input that is off unless asked for, on
-      the processors it is made for.
+- [ ] **On a Windows runner the benchmarks have no library to set the
+      kernel against, and none of Arm.** There the reference compiler is
+      the runner's own and nothing installs a library of linear algebra;
+      and Windows of Arm64 is not run at all, where no build of the
+      reference compiler was looked for. Close by: a library linked on
+      Windows, and the Arm runner tried.
 - [ ] **One shim of the benchmarks names a ci version of a runtime.**
       `Fortrania.Runtime` has no release yet, so `Directory.Packages.props`
       names a `-ci.` version of it, for
