@@ -463,6 +463,34 @@ to be seen, not to be closed. What follows, by what it would gain:
   columns, 1.25 to 1.4 at 448 to 736 by 8, and `Medium` behind
   `Higher` at 6 rows by 128 to 224, which a level that is a floor
   need not be.
+- **What `Higher` costs over `Medium`, and what was tried of it,
+  2026-12-24.** A sum folded in parts of 8 has an addition more for
+  every 8 products, so 1.125 times `Medium`'s time is the least it
+  can take. On cubes, on hosted machines, a commit's kernel beside
+  another's in one run: packed it takes 1.14 to 1.18 on Neoverse-N2,
+  which is that least, 1.19 to 1.25 in vectors of 512 bits and 1.26 to
+  1.35 in 256; read where it lies, 32 to 96 a side, 1.34 to 1.42 on
+  Neoverse-N2, 1.3 to 1.5 on a Xeon of 512 bits and 1.04 to 1.11 on an
+  EPYC of 256. With parts of 32 it takes `Medium`'s time everywhere,
+  so what is over the least is of the folding and not of the tiles.
+  - **Tried, and brought back**: the folding of four parts written
+    out, so that three of four ask no loop which levels to carry to;
+    and a part's eight steps written out with no loop around them.
+    Neither gained on any machine by more than a run's noise. Both
+    lost on Neoverse-N2, to 1.87 times `Medium`: in the longer method
+    the platform's compiler no longer found that two products
+    multiply by the same value, and copied it for the second, an
+    operation more on the pipes the products need. Where it stops finding
+    it was not looked for.
+  - **So what was to be tested was not, on that processor**: whether
+    a processor guesses wrong where the loop of 8 steps is left, once
+    a part. To test it the value has to be made a vector once, by the
+    micro-kernel, and handed to both products, which the kernel's
+    arithmetic has no entry for yet.
+  - **The code the compiler makes is not what is wrong**: on
+    Neoverse-N2 a step is two rows read, four values, and eight
+    products fused into eight sums, and nothing on the stack; read on
+    a hosted runner, by a workflow of a throwaway branch.
 - **129 to 192 a side, where packing begins**: `Medium` 1.43 times the
   faster library, 1.5 to 1.9 at 132 to 168. Packing now begins at 176
   a side in vectors of 512 bits, `docs/design/fused-arithmetic.md`,

@@ -211,6 +211,22 @@ machine's times say little alone: read each contender against the
 reference of the same run, and against how far the reference stands
 from itself.
 
+### A change against what it changes
+
+Two runs on the host's runners are two machines: one name is given
+processors of several makes, and two of one make have differed by a
+half. So a change to the kernel is not read by a run before and a run
+after. The workflow takes a commit to build beside the one it runs,
+`base`, and the contenders `kernel-base-basic`, `-medium`, `-high` and
+`-higher` are that commit's kernel, in the same run on the same machine:
+
+    gh workflow run Benchmark --ref my-branch -f preset=quick -f sets=cubes -f base=main -f contenders=kernel-base-medium,kernel-medium,kernel-base-higher,kernel-higher
+
+On a machine of one's own they want the name `base` in
+`suite.local.json`: a checkout of the other commit, its kernel's shim
+built. Without it they are left out, as any contender that wants what a
+machine has not.
+
 ## A promise held
 
 A run of nearness, the preset `accuracy`, sets each contender's values

@@ -302,10 +302,6 @@ Action<string> line, List<MicroKernelShape> tiles, string kind, string how)
     // folded into the sums held of as many parts, as a counter in binary
     // carries, the earlier first; what is held at the block's end added
     // from the longest held to the shortest.
-    // How many steps a part has for them to be written out: the level's
-    // that takes a cascade.
-    private const int StepsWrittenOut = 8;
-
     private static void WriteCascade(Action<string> line, MicroKernelShape shape, bool isInPlace, bool isUnderMask = false)
     {
         var vector = GetSpelling(shape);
@@ -332,44 +328,7 @@ Action<string> line, List<MicroKernelShape> tiles, string kind, string how)
         }
 
         line("                var count = 0;");
-        line("                var first = 0;");
-
-        // Whole parts of so many steps have their steps written out, one
-        // after another, with no loop around them: a loop of eight turns
-        // is left once for every part, and a processor that guesses
-        // wrong where it is left pays as much as a part's additions.
-        line($"                if (part == {StepsWrittenOut})");
-        line("                {");
-        line($"                    for (; first <= depth - {StepsWrittenOut}; first += {StepsWrittenOut})");
-        line("                    {");
-        ForEachSum(shape, (sum, _) => line($"                        var {sum} = {vector.Type}.Zero;"));
-        for (var index = 0; index < StepsWrittenOut; index++)
-        {
-            line("                        {");
-            if (isInPlace)
-            {
-                line($"                            var step = first + {index};");
-            }
-
-            WriteStep(line, shape, vector, "                            ", isInPlace, isUnderMask);
-            line("                        }");
-            line(string.Empty);
-            line(isInPlace ? "                        a += leftStepStride;" : $"                        a += leftStepStride;\n                        b += {shape.Columns};");
-        }
-
-        line(string.Empty);
-        line("                        var held = scratch;");
-        line("                        for (var bits = count; (bits & 1) == 1; bits >>= 1, held += level)");
-        line("                        {");
-        ForEachSum(shape, (sum, index) => line($"                            {sum} = {vector.Load}(held + ({index} * lanes)) + {sum};"));
-        line("                        }");
-        line(string.Empty);
-        ForEachSum(shape, (sum, index) => line($"                        {sum}.Store(held + ({index} * lanes));"));
-        line("                        count++;");
-        line("                    }");
-        line("                }");
-        line(string.Empty);
-        line("                for (; first < depth; first += part)");
+        line("                for (var first = 0; first < depth; first += part)");
         line("                {");
         line("                    var last = Math.Min(depth, first + part);");
         WritePart(line, shape, vector, "                    ", isInPlace, isUnderMask);
@@ -458,19 +417,11 @@ Action<string> line, List<MicroKernelShape> tiles, string kind, string how)
             ? $"{indent}for (var step = first; step < last; step++, a += leftStepStride)"
             : $"{indent}for (var step = first; step < last; step++, a += leftStepStride, b += {shape.Columns})");
         line($"{indent}{{");
-        WriteStep(line, shape, vector, indent + "    ", isInPlace, isUnderMask);
-        line($"{indent}}}");
-    }
-
-    // One step of a part: the first matrix's rows read, and each column's
-    // value of the second multiplied by them into its sums.
-    private static void WriteStep(Action<string> line, MicroKernelShape shape, VectorSpelling vector, string indent, bool isInPlace, bool isUnderMask)
-    {
         for (var vectorRow = 0; vectorRow < shape.Rows; vectorRow++)
         {
             line(isUnderMask
-                ? $"{indent}var a{vectorRow} = Kernel{vector.Type}.LoadFirst(a, mask);"
-                : $"{indent}var a{vectorRow} = {vector.Load}({(vectorRow == 0 ? "a" : $"a + ({vectorRow} * lanes)")});");
+                ? $"{indent}    var a{vectorRow} = Kernel{vector.Type}.LoadFirst(a, mask);"
+                : $"{indent}    var a{vectorRow} = {vector.Load}({(vectorRow == 0 ? "a" : $"a + ({vectorRow} * lanes)")});");
         }
 
         // In the narrowest vectors a value of the second matrix is multiplied
@@ -482,13 +433,15 @@ Action<string> line, List<MicroKernelShape> tiles, string kind, string how)
         {
             var value = isInPlace ? $"right{column}[step]" : $"b[{column}]";
             line(isByValue
-                ? $"{indent}var b{column} = {value};"
-                : $"{indent}var b{column} = {vector.Create}({value});");
+                ? $"{indent}    var b{column} = {value};"
+                : $"{indent}    var b{column} = {vector.Create}({value});");
             for (var vectorRow = 0; vectorRow < shape.Rows; vectorRow++)
             {
-                line($"{indent}s{vectorRow}x{column} = TArithmetic.{(isByValue ? "MultiplyAddByScalar" : "MultiplyAdd")}(a{vectorRow}, b{column}, s{vectorRow}x{column});");
+                line($"{indent}    s{vectorRow}x{column} = TArithmetic.{(isByValue ? "MultiplyAddByScalar" : "MultiplyAdd")}(a{vectorRow}, b{column}, s{vectorRow}x{column});");
             }
         }
+
+        line($"{indent}}}");
     }
 
     // The mask of the rows the first matrix has, where they are read under one.
