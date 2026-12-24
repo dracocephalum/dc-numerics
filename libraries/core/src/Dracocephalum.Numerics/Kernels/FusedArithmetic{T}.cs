@@ -7,6 +7,7 @@ using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
 
 namespace Dracocephalum.Numerics.Kernels;
 
@@ -79,6 +80,26 @@ internal readonly struct FusedArithmetic<T> : IKernelArithmetic<T>
         }
 
         return StrictArithmetic<T>.MultiplyAdd(left, right, addend);
+    }
+
+    /// <inheritdoc/>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Vector128<T> MultiplyAddByScalar(Vector128<T> left, T right, Vector128<T> addend)
+    {
+        // An Arm processor multiplies by a value where it lies in a
+        // register, and adds, in one instruction: spreading the value
+        // over a vector first is an instruction more for the same result.
+        if (AdvSimd.Arm64.IsSupported && typeof(T) == typeof(double))
+        {
+            return AdvSimd.Arm64.FusedMultiplyAddByScalar(addend.As<T, double>(), left.As<T, double>(), Vector64.CreateScalarUnsafe(Unsafe.BitCast<T, double>(right))).As<double, T>();
+        }
+
+        if (AdvSimd.Arm64.IsSupported && typeof(T) == typeof(float))
+        {
+            return AdvSimd.Arm64.FusedMultiplyAddByScalar(addend.As<T, float>(), left.As<T, float>(), Vector64.CreateScalarUnsafe(Unsafe.BitCast<T, float>(right))).As<float, T>();
+        }
+
+        return MultiplyAdd(left, Vector128.Create(right), addend);
     }
 
     /// <inheritdoc/>
