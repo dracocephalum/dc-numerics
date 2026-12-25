@@ -20,9 +20,10 @@ on:
         required: false
         type: boolean
         default: false
-      # The runner the steps are taken on. This repository's own addition:
-      # the library has code for one kind of processor and for another,
-      # and each is tested where it runs.
+      # The runner the steps are taken on. A caller names another where
+      # the code differs by processor or system, and calls this once for
+      # each: agentics/rules/delivery/github.md, "What the workflow does,
+      # and why".
       runner:
         required: false
         type: string
