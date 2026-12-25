@@ -285,13 +285,13 @@ repository, where the suites of whole Fortran programs are to be as
 well: their cases stay
 what they are, and a contender is how a program is built.
 
-The first caller keeps [`tools/benchmarks`](https://github.com/fortrania/dc-fortrania/blob/main/tools/benchmarks/README.md)
+The first caller keeps [`tools/trials`](https://github.com/fortrania/dc-fortrania/blob/main/tools/trials/README.md)
 in its repository, which this does not replace. That one sets ways of writing one thing
 against each other inside one process of the platform, which is how a
-choice in the runtime or the emitter is decided; this one sets whole
-programs against each other, whatever they are written in. That one
-is a harness too, and is to come under the same name later: how, as
-a suite of this driver's or a part beside it, is not decided.
+choice in the runtime or the emitter is decided, and is no standing
+comparison; this one sets whole programs against each other, whatever
+they are written in, and is where a translation is set beside other
+compilers' programs.
 
 ## In order
 
