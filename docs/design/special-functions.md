@@ -69,4 +69,5 @@ The tails of the error function, from 1.25 on, call `Math.Exp` or
 `MathF.Exp`, which the platform takes from the system's own library. A
 result there is as near as that exponential is, and may differ in its
 last place from one machine to another. The tests hold those stretches
-to one step and the rest to the bit.
+to one step and the rest to the bit. Whether the library should have an
+exponential of its own for them is open, in [`TODO.md`](../../TODO.md).

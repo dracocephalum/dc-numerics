@@ -29,6 +29,20 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Decisions pending
 
+- [ ] **The special functions call the platform's exponential, which is
+      not the same on every machine.** The tails of `Erf` and `Erfc`,
+      from 1.25 on, call `Math.Exp` and `MathF.Exp`, which the platform
+      takes from the system's own library; a result there may differ in
+      its last place between machines, where everything else in the
+      library has the same bits everywhere. Its tests allow one step
+      there. The choice to make: an exponential of the library's own,
+      ported from the same C library as the functions that call it, so
+      that they are the same on every machine and match that library to
+      the bit; or the platform's kept, and the difference recorded as it
+      is. What would settle it: a result seen to differ between two
+      machines, or a caller that needs the bits; and what a ported one
+      costs in speed beside the platform's, measured. Close by: the
+      decision, written in `docs/design/special-functions.md`.
 - [ ] **The registry keeps a hundred ci versions, for now.** Twenty is
       what the pipeline came with, and while the library changes several
       times a day twenty last a few days: a repository that builds
