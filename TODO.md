@@ -36,6 +36,26 @@ undecided adds it here rather than mentioning it once in a conversation.
       `Math.Exp` a call. Close by: the two set against each other in the
       benchmarks, on a hosted runner, and the figure in
       `docs/design/special-functions.md`.
+- [ ] **A second exponential, of the newer kind, is not looked into.**
+      The one ported is Sun's of 1993, which FreeBSD still has: no
+      table, a division at its centre, and branches by the size of the
+      argument, which is likely why it is slower. Newer routines read a
+      table of powers of two, take a short polynomial with fused
+      multiply-add, and divide nothing. From memory and not checked: the
+      C libraries most Linux programs are built with replaced their
+      exponential, logarithm and power with such routines, from a
+      project of a processor's maker that publishes them under
+      permissive terms; a program built there then gets those results
+      and not Sun's. What is to be checked before anything is taken:
+      which libraries have which routine today, read from their sources;
+      the terms of the original, since a library's own copy may be under
+      terms that rule a port out; and whether a result is the same on a
+      processor with fused multiply-add and one without, which the
+      library's promise of one result everywhere needs. If it holds, the
+      library would have both, as it has two routes for single
+      precision: the classic one and the newer, each named for what it
+      matches. Close by: those three checked and the decision written in
+      `docs/design/special-functions.md`.
 - [ ] **The other elementary functions are still the platform's.** Only
       the exponential is ported. The logarithm and the trigonometric
       functions come from the system's library wherever a caller takes
