@@ -1,15 +1,16 @@
 # Special functions
 
-The functions of one number that the platform's `Math` does not have:
-today the error function and its complement, in
-`Dracocephalum.Numerics.SpecialFunctions`. Each decision is a heading
-that states it.
+The functions of one number, in two classes named by what mathematics
+calls them: `ElementaryFunctions`, today the exponential, which the
+platform has but not with the same result on every machine; and
+`SpecialFunctions`, today the error function and its complement, which
+the platform does not have. Each decision is a heading that states it.
 
 ## A function is the routine of a C library in long use, ported as it stands
 
 The error function is ported from FreeBSD's `lib/msun/src/s_erf.c` and
-`s_erff.c`, which are Sun's routines of 1993: the ones most C libraries
-descend from.
+`s_erff.c`, and the exponential from `e_exp.c` and `e_expf.c`. They are
+Sun's routines, the ones most C libraries descend from.
 
 - **Why a port and not our own**: such a routine is a set of fitted
   polynomials whose every coefficient was chosen with its error in mind.
@@ -18,8 +19,9 @@ descend from.
 - **Ported to the bit**: the coefficients are taken from the source by a
   script and not typed, and every expression is taken in the order the C
   takes it. Set beside the C routines compiled as they are, over 800,000
-  numbers in each precision, across every stretch and on either side of
-  every place the formula changes, no result differed in any bit.
+  numbers for each function in each precision, across every stretch and
+  on either side of every place the formula changes, no result differed
+  in any bit.
 - **How near it is**: against values worked out in quadruple precision,
   the error function is within one unit in the last place everywhere;
   its complement is within one for all but two numbers in a thousand,
@@ -35,9 +37,9 @@ descend from.
 
 ## A function in single precision is the routine for single precision
 
-`Erf(float)` and `Erfc(float)` are ports of the library's own routines
-for single precision, every step taken in it, with polynomials fitted
-for it.
+`Erf(float)`, `Erfc(float)` and `Exp(float)` are ports of the library's
+own routines for single precision, every step taken in it, with
+polynomials fitted for it.
 
 - **Why both**: what a program built with that library gets is one
   thing, and the nearest value is another. A caller that wants the
@@ -63,11 +65,21 @@ nothing else. The platform gives no way to raise or to read one.
   with the flag's name, so that they are found by a search when flags
   are kept.
 
-## A result is the same on every machine, but where the platform's exponential is called
+## A function is built on the library's own elementary functions, never the platform's
 
-The tails of the error function, from 1.25 on, call `Math.Exp` or
-`MathF.Exp`, which the platform takes from the system's own library. A
-result there is as near as that exponential is, and may differ in its
-last place from one machine to another. The tests hold those stretches
-to one step and the rest to the bit. Whether the library should have an
-exponential of its own for them is open, in [`TODO.md`](../../TODO.md).
+The tails of the error function, from 1.25 on, take an exponential. It
+is `ElementaryFunctions.Exp`, the port, and not `Math.Exp`.
+
+- **Why**: the platform takes `Math.Exp` from the system's own library,
+  which is not the same one on every system. A function built on it has
+  results that differ in the last place from one machine to another,
+  and is not what the C library gives.
+- **Measured**: the C routines of the error function were built twice,
+  on this system's exponential and on the original's. About two results
+  in a hundred differed, in each precision, over 800,000 numbers.
+- **So a result has the same bits on every machine**, and is what a
+  program built with that C library gets. The tests hold every row to
+  the bit.
+- **Not measured yet**: what the port costs beside the platform's, in
+  [`TODO.md`](../../TODO.md) with the elementary functions not ported
+  yet.

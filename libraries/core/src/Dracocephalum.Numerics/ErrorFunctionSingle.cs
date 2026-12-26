@@ -39,8 +39,8 @@ namespace Dracocephalum.Numerics;
 /// The original raises a floating-point flag where a result is not exact
 /// or is too small to hold. Nothing can raise one here; each such place
 /// is marked "The original raises", with the flag's name, so that they
-/// are found when flags are kept. The tails call the platform's
-/// exponential, and are as near as it is.
+/// are found when flags are kept. The tails call the library's own
+/// exponential, <see cref="ExponentialSingle"/>.
 /// </para>
 /// </remarks>
 internal static class ErrorFunctionSingle
@@ -218,6 +218,6 @@ internal static class ErrorFunctionSingle
         }
 
         var z = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(x) & unchecked((int)0xffffe000));
-        return MathF.Exp((-z * z) - 0.5625F) * MathF.Exp(((z - x) * (z + x)) + (r / d)) / x;
+        return ExponentialSingle.Exp((-z * z) - 0.5625F) * ExponentialSingle.Exp(((z - x) * (z + x)) + (r / d)) / x;
     }
 }

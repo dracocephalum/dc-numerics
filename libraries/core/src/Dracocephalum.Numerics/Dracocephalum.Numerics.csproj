@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <Description>A base library of numerics: kernels of numerical work over many elements at once, in vectors, with the order of every sum defined, its accuracy a level the caller chooses, and its result the same on every machine. Today, the product of matrices; and the special functions the platform lacks, the error function first.</Description>
+    <Description>A base library of numerics: kernels of numerical work over many elements at once, in vectors, with the order of every sum defined, its accuracy a level the caller chooses, and its result the same on every machine. Today, the product of matrices; and functions of one number with the same bits on every machine: the exponential and the error function.</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Every file states its own usings, so that it compiles in a project that is not this one. -->
     <ImplicitUsings>disable</ImplicitUsings>

@@ -33,10 +33,11 @@ processor has, of 128, 256 or 512 bits:
   of workspace it wants, and the caller brings them. It reads no
   setting and no environment variable.
 
-It also has the special functions of one number that `Math` lacks, in
-`SpecialFunctions`: the error function and its complement, `Erf` and
-`Erfc`, in both precisions, ported to the bit from the routines most C
-libraries use.
+It also has functions of one number, in both precisions, ported to the
+bit from the routines most C libraries use: in `SpecialFunctions` those
+`Math` lacks, the error function and its complement, `Erf` and `Erfc`;
+and in `ElementaryFunctions` the exponential, `Exp`, with the same bits
+on every machine, where `Math.Exp` is the system's own.
 
 It is written in managed C# with no native code, and depends on nothing
 but the base class library. Its first caller, and for now the one it is

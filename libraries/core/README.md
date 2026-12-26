@@ -22,9 +22,10 @@ work by. Its first caller, and for now the one it is built for, is the
 runtime of [Fortrania](https://github.com/fortrania/dc-fortrania), which
 takes Fortran's `MATMUL` by it.
 
-It also has the special functions of one number that the platform's
-`Math` lacks, in `SpecialFunctions`: the error function and its
-complement, in both precisions.
+It also has functions of one number, in both precisions: in
+`SpecialFunctions` those the platform's `Math` lacks, the error function
+and its complement; and in `ElementaryFunctions` the exponential, with
+the same bits on every machine.
 
 ## Use it
 

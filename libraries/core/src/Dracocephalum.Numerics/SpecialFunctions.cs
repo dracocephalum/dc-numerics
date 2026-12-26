@@ -21,9 +21,9 @@ namespace Dracocephalum.Numerics;
 /// for single precision is.
 /// </para>
 /// <para>
-/// A result is the same on every machine but where the routine calls the
-/// platform's exponential, in the tails of the error function, where it
-/// is as near as that exponential is.
+/// A result is the same on every machine: where a routine needs an
+/// elementary function it takes that of <see cref="ElementaryFunctions"/>,
+/// and nothing of the system's library.
 /// </para>
 /// </remarks>
 public static class SpecialFunctions

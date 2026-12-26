@@ -37,8 +37,8 @@ namespace Dracocephalum.Numerics;
 /// The original raises a floating-point flag where a result is not exact
 /// or is too small to hold. Nothing can raise one here; each such place
 /// is marked "The original raises", with the flag's name, so that they
-/// are found when flags are kept. The tails call the platform's
-/// exponential, and are as near as it is.
+/// are found when flags are kept. The tails call the library's own
+/// exponential, <see cref="ExponentialDouble"/>.
 /// </para>
 /// </remarks>
 internal static class ErrorFunctionDouble
@@ -243,7 +243,7 @@ internal static class ErrorFunctionDouble
         }
 
         var z = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(x) & unchecked((long)0xFFFFFFFF00000000UL));
-        return Math.Exp((-z * z) - 0.5625) * Math.Exp(((z - x) * (z + x)) + (r / d)) / x;
+        return ExponentialDouble.Exp((-z * z) - 0.5625) * ExponentialDouble.Exp(((z - x) * (z + x)) + (r / d)) / x;
     }
 
     // The upper 32 bits of a number: its sign, its exponent and the top of its fraction.
