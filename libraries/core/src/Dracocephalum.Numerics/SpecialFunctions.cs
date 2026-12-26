@@ -33,7 +33,7 @@ public static partial class SpecialFunctions
     /// <returns>erf(x), between minus one and one, with an error below one unit in the last place; not a number where <paramref name="x"/> is not one.</returns>
     public static double Erf(double x)
     {
-        var none = default(NoFloatingPointFlags);
+        var none = default(NullFloatingPointStatusFlagSink);
         return ErrorFunctionDouble.Erf(x, ref none);
     }
 
@@ -42,7 +42,7 @@ public static partial class SpecialFunctions
     /// <returns>erf(x), between minus one and one; not a number where <paramref name="x"/> is not one.</returns>
     public static float Erf(float x)
     {
-        var none = default(NoFloatingPointFlags);
+        var none = default(NullFloatingPointStatusFlagSink);
         return ErrorFunctionSingle.Erf(x, ref none);
     }
 
@@ -51,7 +51,7 @@ public static partial class SpecialFunctions
     /// <returns>erfc(x), between nothing and two, with an error below one unit in the last place; not a number where <paramref name="x"/> is not one.</returns>
     public static double Erfc(double x)
     {
-        var none = default(NoFloatingPointFlags);
+        var none = default(NullFloatingPointStatusFlagSink);
         return ErrorFunctionDouble.Erfc(x, ref none);
     }
 
@@ -60,7 +60,7 @@ public static partial class SpecialFunctions
     /// <returns>erfc(x), between nothing and two; not a number where <paramref name="x"/> is not one.</returns>
     public static float Erfc(float x)
     {
-        var none = default(NoFloatingPointFlags);
+        var none = default(NullFloatingPointStatusFlagSink);
         return ErrorFunctionSingle.Erfc(x, ref none);
     }
 
@@ -70,11 +70,11 @@ public static partial class SpecialFunctions
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, underflow where the result is too small to hold in full, and invalid for a signaling value that is not a number.</param>
     /// <returns>erf(x), as <see cref="Erf(double)"/> gives it.</returns>
     internal static double Erf<TFlags>(double x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointFlagSink => ErrorFunctionDouble.Erf(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => ErrorFunctionDouble.Erf(x, ref flags);
 
     /// <inheritdoc cref="Erf{TFlags}(double, ref TFlags)"/>
     internal static float Erf<TFlags>(float x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointFlagSink => ErrorFunctionSingle.Erf(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => ErrorFunctionSingle.Erf(x, ref flags);
 
     /// <summary>Gives the complement of the error function of a number, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
@@ -82,9 +82,9 @@ public static partial class SpecialFunctions
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, underflow where the result is too small to hold in full, and invalid for a signaling value that is not a number.</param>
     /// <returns>erfc(x), as <see cref="Erfc(double)"/> gives it.</returns>
     internal static double Erfc<TFlags>(double x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointFlagSink => ErrorFunctionDouble.Erfc(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => ErrorFunctionDouble.Erfc(x, ref flags);
 
     /// <inheritdoc cref="Erfc{TFlags}(double, ref TFlags)"/>
     internal static float Erfc<TFlags>(float x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointFlagSink => ErrorFunctionSingle.Erfc(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => ErrorFunctionSingle.Erfc(x, ref flags);
 }

@@ -83,16 +83,16 @@ public static partial class SpecialFunctions
         /// <param name="flags">Is told each flag the routine raises.</param>
         /// <returns>erf(x), between minus one and one; not a number where <paramref name="x"/> is not one.</returns>
         public static float Erf<TFlags>(float x, ref TFlags flags)
-            where TFlags : struct, IFloatingPointFlagSink
+            where TFlags : struct, IFloatingPointStatusFlagSink
         {
             var hx = BitConverter.SingleToInt32Bits(x);
             var ix = hx & 0x7fffffff;
             if (ix >= 0x7f800000)
             {
                 // Not a number stays one, and an infinity gives one of its sign.
-                if (SignalingNaN.Is(x))
+                if (float.IsSignalingNaN(x))
                 {
-                    flags.Raise(FloatingPointFlags.Invalid);
+                    flags.Raise(FloatingPointStatusFlags.Invalid);
                 }
 
                 var i = (int)((uint)hx >> 31) << 1;
@@ -102,7 +102,7 @@ public static partial class SpecialFunctions
             // Of nothing the result is exact, and of no other number.
             if (x != 0.0F)
             {
-                flags.Raise(FloatingPointFlags.Inexact);
+                flags.Raise(FloatingPointStatusFlags.Inexact);
             }
 
             if (ix < 0x3f580000)
@@ -125,7 +125,7 @@ public static partial class SpecialFunctions
                     // bits; in double precision both steps are exact to compare with.
                     if ((float.IsSubnormal(scaled) && (double)scaled != (double)Efx8 * x) || (float.IsSubnormal(least) && (double)least != (double)sum / 8))
                     {
-                        flags.Raise(FloatingPointFlags.Underflow);
+                        flags.Raise(FloatingPointStatusFlags.Underflow);
                     }
 
                     return least;
@@ -163,16 +163,16 @@ public static partial class SpecialFunctions
         /// <param name="flags">Is told each flag the routine raises.</param>
         /// <returns>erfc(x), between nothing and two; not a number where <paramref name="x"/> is not one.</returns>
         public static float Erfc<TFlags>(float x, ref TFlags flags)
-            where TFlags : struct, IFloatingPointFlagSink
+            where TFlags : struct, IFloatingPointStatusFlagSink
         {
             var hx = BitConverter.SingleToInt32Bits(x);
             var ix = hx & 0x7fffffff;
             if (ix >= 0x7f800000)
             {
                 // Not a number stays one; plus infinity gives nothing and minus infinity two.
-                if (SignalingNaN.Is(x))
+                if (float.IsSignalingNaN(x))
                 {
-                    flags.Raise(FloatingPointFlags.Invalid);
+                    flags.Raise(FloatingPointStatusFlags.Invalid);
                 }
 
                 return (float)((int)((uint)hx >> 31) << 1) + (1.0F / x);
@@ -181,7 +181,7 @@ public static partial class SpecialFunctions
             // Of nothing the result is exact, and of no other number.
             if (x != 0.0F)
             {
-                flags.Raise(FloatingPointFlags.Inexact);
+                flags.Raise(FloatingPointStatusFlags.Inexact);
             }
 
             if (ix < 0x3f580000)
@@ -242,7 +242,7 @@ public static partial class SpecialFunctions
 
                 if (float.IsSubnormal(tail) || tail == 0.0F)
                 {
-                    flags.Raise(FloatingPointFlags.Underflow);
+                    flags.Raise(FloatingPointStatusFlags.Underflow);
                 }
 
                 return tail;
@@ -251,7 +251,7 @@ public static partial class SpecialFunctions
             // Past 11 either way: nothing, too small to hold, or two.
             if (hx > 0)
             {
-                flags.Raise(FloatingPointFlags.Underflow);
+                flags.Raise(FloatingPointStatusFlags.Underflow);
                 return 0.0F;
             }
 
@@ -263,7 +263,7 @@ public static partial class SpecialFunctions
         // two parts, of the number cut to its upper bits and of what is left,
         // so that the square loses nothing.
         private static float GetTail<TFlags>(float x, ref TFlags flags, bool isNear)
-            where TFlags : struct, IFloatingPointFlagSink
+            where TFlags : struct, IFloatingPointStatusFlagSink
         {
             var s = 1.0F / (x * x);
             float r;

@@ -252,7 +252,7 @@ public class FunctionFlagsTests
 
             for (var function = 0; function < 3; function++)
             {
-                var flags = default(RaisedFloatingPointFlags);
+                var flags = default(StickyFloatingPointStatusFlagSink);
 
                 // Act
                 var result = function switch
@@ -281,7 +281,7 @@ public class FunctionFlagsTests
 
             for (var function = 0; function < 3; function++)
             {
-                var flags = default(RaisedFloatingPointFlags);
+                var flags = default(StickyFloatingPointStatusFlagSink);
 
                 // Act
                 var result = function switch
@@ -303,17 +303,17 @@ public class FunctionFlagsTests
     public void Raise_WhenFlagsAreKept_ShouldKeepEachUntilTheyAreSetAgain()
     {
         // Arrange
-        var flags = default(RaisedFloatingPointFlags);
+        var flags = default(StickyFloatingPointStatusFlagSink);
 
         // Act
         ElementaryFunctions.Exp(1000.0, ref flags);
         ElementaryFunctions.Exp(0.0, ref flags);
         var kept = flags.Value;
-        flags.Value = FloatingPointFlags.None;
+        flags.Value = FloatingPointStatusFlags.None;
         ElementaryFunctions.Exp(0.0, ref flags);
 
         // Assert
-        kept.ShouldBe(FloatingPointFlags.Overflow | FloatingPointFlags.Inexact);
-        flags.Value.ShouldBe(FloatingPointFlags.None);
+        kept.ShouldBe(FloatingPointStatusFlags.Overflow | FloatingPointStatusFlags.Inexact);
+        flags.Value.ShouldBe(FloatingPointStatusFlags.None);
     }
 }

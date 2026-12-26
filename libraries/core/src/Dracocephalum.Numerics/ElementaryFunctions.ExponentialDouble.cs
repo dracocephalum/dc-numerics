@@ -58,7 +58,7 @@ public static partial class ElementaryFunctions
         /// <param name="flags">Is told each flag the routine raises.</param>
         /// <returns>exp(x); infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
         public static double Exp<TFlags>(double x, ref TFlags flags)
-            where TFlags : struct, IFloatingPointFlagSink
+            where TFlags : struct, IFloatingPointStatusFlagSink
         {
             var bits = BitConverter.DoubleToInt64Bits(x);
             var isNegative = bits < 0;
@@ -75,9 +75,9 @@ public static partial class ElementaryFunctions
                     if (((hx & 0xfffff) | (uint)bits) != 0)
                     {
                         // Not a number stays one, and a signaling one is made quiet.
-                        if (SignalingNaN.Is(x))
+                        if (double.IsSignalingNaN(x))
                         {
-                            flags.Raise(FloatingPointFlags.Invalid);
+                            flags.Raise(FloatingPointStatusFlags.Invalid);
                         }
 
                         return x + x;
@@ -89,13 +89,13 @@ public static partial class ElementaryFunctions
 
                 if (x > OverflowThreshold)
                 {
-                    flags.Raise(FloatingPointFlags.Overflow | FloatingPointFlags.Inexact);
+                    flags.Raise(FloatingPointStatusFlags.Overflow | FloatingPointStatusFlags.Inexact);
                     return double.PositiveInfinity;
                 }
 
                 if (x < UnderflowThreshold)
                 {
-                    flags.Raise(FloatingPointFlags.Underflow | FloatingPointFlags.Inexact);
+                    flags.Raise(FloatingPointStatusFlags.Underflow | FloatingPointStatusFlags.Inexact);
                     return 0.0;
                 }
             }
@@ -125,14 +125,14 @@ public static partial class ElementaryFunctions
                 // |x| < 2**-28: one and the number, which is exact for nothing alone.
                 if (x != 0.0)
                 {
-                    flags.Raise(FloatingPointFlags.Inexact);
+                    flags.Raise(FloatingPointStatusFlags.Inexact);
                 }
 
                 return 1.0 + x;
             }
 
             // x is now in the primary range, and no result from here is exact.
-            flags.Raise(FloatingPointFlags.Inexact);
+            flags.Raise(FloatingPointStatusFlags.Inexact);
             var square = x * x;
             var c = x - (square * (P1 + (square * (P2 + (square * (P3 + (square * (P4 + (square * P5)))))))));
             if (k == 0)
@@ -153,7 +153,7 @@ public static partial class ElementaryFunctions
             var small = held * TwoToMinus1000;
             if (small * ToPowerOfTwo(1000) != held)
             {
-                flags.Raise(FloatingPointFlags.Underflow);
+                flags.Raise(FloatingPointStatusFlags.Underflow);
             }
 
             return small;

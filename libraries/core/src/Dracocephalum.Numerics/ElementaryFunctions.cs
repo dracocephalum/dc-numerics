@@ -26,7 +26,7 @@ public static partial class ElementaryFunctions
     /// <returns>exp(x), with an error below one unit in the last place; infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
     public static double Exp(double x)
     {
-        var none = default(NoFloatingPointFlags);
+        var none = default(NullFloatingPointStatusFlagSink);
         return ExponentialDouble.Exp(x, ref none);
     }
 
@@ -35,7 +35,7 @@ public static partial class ElementaryFunctions
     /// <returns>exp(x); infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
     public static float Exp(float x)
     {
-        var none = default(NoFloatingPointFlags);
+        var none = default(NullFloatingPointStatusFlagSink);
         return ExponentialSingle.Exp(x, ref none);
     }
 
@@ -45,9 +45,9 @@ public static partial class ElementaryFunctions
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, with overflow or underflow where the result is too large or too small to hold, and invalid for a signaling value that is not a number.</param>
     /// <returns>exp(x), as <see cref="Exp(double)"/> gives it.</returns>
     internal static double Exp<TFlags>(double x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointFlagSink => ExponentialDouble.Exp(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => ExponentialDouble.Exp(x, ref flags);
 
     /// <inheritdoc cref="Exp{TFlags}(double, ref TFlags)"/>
     internal static float Exp<TFlags>(float x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointFlagSink => ExponentialSingle.Exp(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => ExponentialSingle.Exp(x, ref flags);
 }

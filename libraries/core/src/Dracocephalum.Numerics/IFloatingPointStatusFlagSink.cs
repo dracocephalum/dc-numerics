@@ -11,9 +11,9 @@ namespace Dracocephalum.Numerics;
 /// once for each kind: for one that ignores flags, the telling is
 /// written out of the function altogether and costs nothing.
 /// </summary>
-internal interface IFloatingPointFlagSink
+internal interface IFloatingPointStatusFlagSink
 {
     /// <summary>Notes that an operation raised flags.</summary>
     /// <param name="flags">The flags raised, one or several.</param>
-    void Raise(FloatingPointFlags flags);
+    void Raise(FloatingPointStatusFlags flags);
 }

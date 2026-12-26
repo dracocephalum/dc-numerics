@@ -8,19 +8,19 @@ using System;
 namespace Dracocephalum.Numerics;
 
 /// <summary>
-/// The five exceptions of IEEE 754 arithmetic, as flags: what a processor
-/// notes of an operation whose result is not what the operation asks for
-/// in exact arithmetic. A flag once raised stays raised until it is
-/// cleared, whatever is worked out after.
+/// The status flags of IEEE 754 arithmetic, one for each of its five
+/// exceptions: what a processor notes of an operation whose result is not
+/// what the operation asks for in exact arithmetic. A flag once raised
+/// stays raised until it is cleared, whatever is worked out after.
 /// </summary>
 /// <remarks>
 /// The platform gives no way to read the processor's own flags, so a
 /// function of this library says what it raises to whoever asks, through
-/// an <see cref="IFloatingPointFlagSink"/>. It is not public yet: nothing
+/// an <see cref="IFloatingPointStatusFlagSink"/>. It is not public yet: nothing
 /// outside the library reads a flag.
 /// </remarks>
 [Flags]
-internal enum FloatingPointFlags
+internal enum FloatingPointStatusFlags
 {
     /// <summary>Nothing was raised.</summary>
     None = 0,

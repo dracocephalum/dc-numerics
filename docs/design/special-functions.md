@@ -73,7 +73,7 @@ original raises.
 
 - **What is told is a struct the routine takes by its type**,
   `Exp<TFlags>(x, ref flags)`. The compiler writes the routine once for
-  each such type. For `NoFloatingPointFlags`, whose `Raise` does
+  each such type. For `NullFloatingPointStatusFlagSink`, whose `Raise` does
   nothing, every call of it is written out of the routine: the function
   a caller takes for its value alone, `Exp(x)`, is that one.
 - **Not a callback and not a flag kept for the thread**: a callback is
