@@ -41,8 +41,21 @@ undecided adds it here rather than mentioning it once in a conversation.
       the bit; or the platform's kept, and the difference recorded as it
       is. What would settle it: a result seen to differ between two
       machines, or a caller that needs the bits; and what a ported one
-      costs in speed beside the platform's, measured. Close by: the
-      decision, written in `docs/design/special-functions.md`.
+      costs in speed beside the platform's, measured. One of the
+      library's own would not be a special function: it would be in a
+      class `ElementaryFunctions`, the term for the exponential, the
+      logarithm and the trigonometric functions, beside
+      `SpecialFunctions`. Close by: the decision, written in
+      `docs/design/special-functions.md`.
+- [ ] **No function of one number has a form over many yet.** `Erf` of
+      a whole array is a loop over the function of one. A form over
+      many belongs with the kernels, under the same name, taking spans
+      as the product of matrices does. What it has to hold: at the first
+      level of accuracy, the bits of the function of one number, element
+      by element; above it, a faster routine made for vectors may be
+      taken, with its error stated. What would settle it: a program seen
+      to spend its time there. Close by: the first such form, or a line
+      in the design that none is wanted.
 - [ ] **The registry keeps a hundred ci versions, for now.** Twenty is
       what the pipeline came with, and while the library changes several
       times a day twenty last a few days: a repository that builds
