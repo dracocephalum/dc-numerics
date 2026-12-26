@@ -26,25 +26,65 @@ namespace Dracocephalum.Numerics;
 /// and nothing of the system's library.
 /// </para>
 /// </remarks>
-public static class SpecialFunctions
+public static partial class SpecialFunctions
 {
     /// <summary>Gives the error function of a number: twice the integral of <c>exp(-t*t)</c> from nothing to the number, over the square root of pi.</summary>
     /// <param name="x">The number.</param>
     /// <returns>erf(x), between minus one and one, with an error below one unit in the last place; not a number where <paramref name="x"/> is not one.</returns>
-    public static double Erf(double x) => ErrorFunctionDouble.Erf(x);
+    public static double Erf(double x)
+    {
+        var none = default(NoFloatingPointFlags);
+        return ErrorFunctionDouble.Erf(x, ref none);
+    }
 
     /// <summary>Gives the error function of a number in single precision, every step taken in single precision.</summary>
     /// <param name="x">The number.</param>
     /// <returns>erf(x), between minus one and one; not a number where <paramref name="x"/> is not one.</returns>
-    public static float Erf(float x) => ErrorFunctionSingle.Erf(x);
+    public static float Erf(float x)
+    {
+        var none = default(NoFloatingPointFlags);
+        return ErrorFunctionSingle.Erf(x, ref none);
+    }
 
     /// <summary>Gives the complement of the error function of a number, one less erf, which keeps its digits where erf is near one.</summary>
     /// <param name="x">The number.</param>
     /// <returns>erfc(x), between nothing and two, with an error below one unit in the last place; not a number where <paramref name="x"/> is not one.</returns>
-    public static double Erfc(double x) => ErrorFunctionDouble.Erfc(x);
+    public static double Erfc(double x)
+    {
+        var none = default(NoFloatingPointFlags);
+        return ErrorFunctionDouble.Erfc(x, ref none);
+    }
 
     /// <summary>Gives the complement of the error function of a number in single precision, every step taken in single precision.</summary>
     /// <param name="x">The number.</param>
     /// <returns>erfc(x), between nothing and two; not a number where <paramref name="x"/> is not one.</returns>
-    public static float Erfc(float x) => ErrorFunctionSingle.Erfc(x);
+    public static float Erfc(float x)
+    {
+        var none = default(NoFloatingPointFlags);
+        return ErrorFunctionSingle.Erfc(x, ref none);
+    }
+
+    /// <summary>Gives the error function of a number, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number but nothing, underflow where the result is too small to hold in full, and invalid for a signaling value that is not a number.</param>
+    /// <returns>erf(x), as <see cref="Erf(double)"/> gives it.</returns>
+    internal static double Erf<TFlags>(double x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointFlagSink => ErrorFunctionDouble.Erf(x, ref flags);
+
+    /// <inheritdoc cref="Erf{TFlags}(double, ref TFlags)"/>
+    internal static float Erf<TFlags>(float x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointFlagSink => ErrorFunctionSingle.Erf(x, ref flags);
+
+    /// <summary>Gives the complement of the error function of a number, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number but nothing, underflow where the result is too small to hold in full, and invalid for a signaling value that is not a number.</param>
+    /// <returns>erfc(x), as <see cref="Erfc(double)"/> gives it.</returns>
+    internal static double Erfc<TFlags>(double x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointFlagSink => ErrorFunctionDouble.Erfc(x, ref flags);
+
+    /// <inheritdoc cref="Erfc{TFlags}(double, ref TFlags)"/>
+    internal static float Erfc<TFlags>(float x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointFlagSink => ErrorFunctionSingle.Erfc(x, ref flags);
 }

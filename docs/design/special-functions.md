@@ -53,17 +53,50 @@ polynomials fitted for it.
   library computes in double precision and converts, as the library
   does.
 
-## A place the original raises a flag is marked, and raises none
+## A routine is a private class nested in the class a caller uses
 
-The C raises a floating-point flag where a result is not exact or is too
-small to hold: it computes `1 - tiny` or `tiny * tiny` for that and
-nothing else. The platform gives no way to raise or to read one.
+Each ported source file is one nested class, in a file of its own named
+for both: `ElementaryFunctions.ExponentialDouble.cs`. The files of one
+family lie together, a routine is reached through its public class and
+no other way, and each file still opens with the notice of the one
+source it is ported from. The exponential's two are internal and not
+private, since the special functions are built on them.
 
-- **The value is the same**: `1 - tiny` is one and `tiny * tiny` is
-  nothing, so the port returns those.
-- **Each such place has a comment that begins "The original raises"**,
-  with the flag's name, so that they are found by a search when flags
-  are kept.
+## A function tells the flags it raises to a struct given by its type
+
+A processor notes five things of an operation, as flags that stay
+raised: invalid, divide by zero, overflow, underflow and inexact. A C
+routine raises them as it computes, and some on purpose, `1 - tiny` for
+inexact. The platform gives no way to raise or to read the processor's
+flags, so a routine here tells them: `flags.Raise(...)`, where the
+original raises.
+
+- **What is told is a struct the routine takes by its type**,
+  `Exp<TFlags>(x, ref flags)`. The compiler writes the routine once for
+  each such type. For `NoFloatingPointFlags`, whose `Raise` does
+  nothing, every call of it is written out of the routine: the function
+  a caller takes for its value alone, `Exp(x)`, is that one.
+- **Not a callback and not a flag kept for the thread**: a callback is
+  a call through an address at each raise and keeps the routine from
+  being written in line; a flag kept for the thread is looked up at
+  each raise, wanted or not.
+- **What a routine raises is what the original does, to the flag.** The
+  C routines were run with the processor's flags read after each call,
+  over 400,000 numbers in each precision: across every stretch, among
+  the numbers too small to hold in full, and at what is not a number,
+  quiet and signaling. No flag differed, for any of the three
+  functions. The tests hold 218 such rows.
+- **Inexact is raised for every number but nothing**, since no other
+  result of these functions is exact; **underflow** where a result too
+  small to hold in full lost bits on the way, which is not every such
+  result; **invalid** for a signaling value that is not a number.
+- **It is not public yet.** The flags, what is told them and the
+  functions that take them are internal: nothing outside the library
+  reads a flag, and a type is made public for a caller that exists.
+- **Measured once, roughly**: on a machine whose timings swing by a
+  fifth from run to run, the function that tells flags and the one that
+  does not took the same time within that swing, 45 to 55 ns a call for
+  the exponential.
 
 ## A function is built on the library's own elementary functions, never the platform's
 
@@ -80,6 +113,7 @@ is `ElementaryFunctions.Exp`, the port, and not `Math.Exp`.
 - **So a result has the same bits on every machine**, and is what a
   program built with that C library gets. The tests hold every row to
   the bit.
-- **Not measured yet**: what the port costs beside the platform's, in
-  [`TODO.md`](../../TODO.md) with the elementary functions not ported
-  yet.
+- **What it costs is measured only roughly**: on the same machine and
+  in the same run, about twice the platform's a call for the
+  exponential. [`TODO.md`](../../TODO.md) has that to be measured
+  properly, with the elementary functions not ported yet.

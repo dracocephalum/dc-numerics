@@ -19,15 +19,35 @@ namespace Dracocephalum.Numerics;
 /// <see cref="SpecialFunctions"/> are built on these and not on the
 /// platform's.
 /// </remarks>
-public static class ElementaryFunctions
+public static partial class ElementaryFunctions
 {
     /// <summary>Gives e raised to a number.</summary>
     /// <param name="x">The number.</param>
     /// <returns>exp(x), with an error below one unit in the last place; infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
-    public static double Exp(double x) => ExponentialDouble.Exp(x);
+    public static double Exp(double x)
+    {
+        var none = default(NoFloatingPointFlags);
+        return ExponentialDouble.Exp(x, ref none);
+    }
 
     /// <summary>Gives e raised to a number in single precision, every step taken in single precision.</summary>
     /// <param name="x">The number.</param>
     /// <returns>exp(x); infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
-    public static float Exp(float x) => ExponentialSingle.Exp(x);
+    public static float Exp(float x)
+    {
+        var none = default(NoFloatingPointFlags);
+        return ExponentialSingle.Exp(x, ref none);
+    }
+
+    /// <summary>Gives e raised to a number, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number but nothing, with overflow or underflow where the result is too large or too small to hold, and invalid for a signaling value that is not a number.</param>
+    /// <returns>exp(x), as <see cref="Exp(double)"/> gives it.</returns>
+    internal static double Exp<TFlags>(double x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointFlagSink => ExponentialDouble.Exp(x, ref flags);
+
+    /// <inheritdoc cref="Exp{TFlags}(double, ref TFlags)"/>
+    internal static float Exp<TFlags>(float x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointFlagSink => ExponentialSingle.Exp(x, ref flags);
 }

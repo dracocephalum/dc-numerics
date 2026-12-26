@@ -30,10 +30,12 @@ undecided adds it here rather than mentioning it once in a conversation.
 ## Decisions pending
 
 - [ ] **What the library's exponential costs beside the platform's is
-      not measured.** `ElementaryFunctions.Exp` is a port, taken so that
-      a result has the same bits on every machine; the platform's
-      `Math.Exp` may be faster. Close by: the two timed, one number at a
-      time, and the figure in `docs/design/special-functions.md`.
+      measured only roughly.** `ElementaryFunctions.Exp` is a port, taken
+      so that a result has the same bits on every machine. Timed once in
+      a loop on a noisy machine, it took about twice the platform's
+      `Math.Exp` a call. Close by: the two set against each other in the
+      benchmarks, on a hosted runner, and the figure in
+      `docs/design/special-functions.md`.
 - [ ] **The other elementary functions are still the platform's.** Only
       the exponential is ported. The logarithm and the trigonometric
       functions come from the system's library wherever a caller takes
