@@ -13,6 +13,7 @@ it, and what follows says why, what was measured and what was not taken.
 | Part | Holds |
 |---|---|
 | [`optimization.md`](docs/design/optimization.md) | The kernel, which works over many elements at once with the textbook's bits at its first level: the routines of the product of matrices, what each size is taken by, where it stands beside compilers and libraries, and the trade-offs taken |
+| [`special-functions.md`](docs/design/special-functions.md) | The functions of one number, elementary and special: the exponential, the same on every machine where the platform's is not, and the error function, which the platform does not have; ported from a C library in long use to the bit, the routine for single precision beside the one for double, and how near each is |
 | [`fused-arithmetic.md`](docs/design/fused-arithmetic.md) | What the kernel does at the levels above its first: a product and its sum rounded once, the order of a sum at each level, and the ceiling each level puts on a sum's error |
 
 ## The repository is versioned as one, and a build says what kind it is

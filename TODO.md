@@ -29,6 +29,48 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Decisions pending
 
+- [ ] **What the library's exponential costs beside the platform's is
+      measured only roughly.** `ElementaryFunctions.Exp` is a port, taken
+      so that a result has the same bits on every machine. Timed once in
+      a loop on a noisy machine, it took about twice the platform's
+      `Math.Exp` a call. Close by: the two set against each other in the
+      benchmarks, on a hosted runner, and the figure in
+      `docs/design/special-functions.md`.
+- [ ] **A second exponential, of the newer kind, is not looked into.**
+      The one ported is Sun's of 1993, which FreeBSD still has: no
+      table, a division at its centre, and branches by the size of the
+      argument, which is likely why it is slower. Newer routines read a
+      table of powers of two, take a short polynomial with fused
+      multiply-add, and divide nothing. From memory and not checked: the
+      C libraries most Linux programs are built with replaced their
+      exponential, logarithm and power with such routines, from a
+      project of a processor's maker that publishes them under
+      permissive terms; a program built there then gets those results
+      and not Sun's. What is to be checked before anything is taken:
+      which libraries have which routine today, read from their sources;
+      the terms of the original, since a library's own copy may be under
+      terms that rule a port out; and whether a result is the same on a
+      processor with fused multiply-add and one without, which the
+      library's promise of one result everywhere needs. If it holds, the
+      library would have both, as it has two routes for single
+      precision: the classic one and the newer, each named for what it
+      matches. Close by: those three checked and the decision written in
+      `docs/design/special-functions.md`.
+- [ ] **The other elementary functions are still the platform's.** Only
+      the exponential is ported. The logarithm and the trigonometric
+      functions come from the system's library wherever a caller takes
+      them from `Math`, and may differ in the last place between
+      machines. Close by: each ported as a function of the library needs
+      it, or as a caller asks for the bits.
+- [ ] **No function of one number has a form over many yet.** `Erf` of
+      a whole array is a loop over the function of one. A form over
+      many belongs with the kernels, under the same name, taking spans
+      as the product of matrices does. What it has to hold: at the first
+      level of accuracy, the bits of the function of one number, element
+      by element; above it, a faster routine made for vectors may be
+      taken, with its error stated. What would settle it: a program seen
+      to spend its time there. Close by: the first such form, or a line
+      in the design that none is wanted.
 - [ ] **The registry keeps a hundred ci versions, for now.** Twenty is
       what the pipeline came with, and while the library changes several
       times a day twenty last a few days: a repository that builds
