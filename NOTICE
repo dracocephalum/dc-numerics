@@ -13,6 +13,20 @@ WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
 License for the specific language governing permissions and limitations under
 the License.
 
+The library holds routines ported from other works, each under its own
+terms, which the file that holds it states in its first lines:
+
+  libraries/core/src/Dracocephalum.Numerics/ErrorFunctionDouble.cs
+  libraries/core/src/Dracocephalum.Numerics/ErrorFunctionSingle.cs
+    From FreeBSD's lib/msun/src/s_erf.c and s_erff.c.
+
+    Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+
+    Developed at SunPro, a Sun Microsystems, Inc. business.
+    Permission to use, copy, modify, and distribute this
+    software is freely granted, provided that this notice
+    is preserved.
+
 The files under agentics/ and .claude/skills/ were initialized from
 dc-agentics (https://github.com/dracocephalum/dc-agentics), whose payload is
 offered under the Zero-Clause BSD licence (0BSD).

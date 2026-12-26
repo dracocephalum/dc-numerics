@@ -1,0 +1,72 @@
+# Special functions
+
+The functions of one number that the platform's `Math` does not have:
+today the error function and its complement, in
+`Dracocephalum.Numerics.SpecialFunctions`. Each decision is a heading
+that states it.
+
+## A function is the routine of a C library in long use, ported as it stands
+
+The error function is ported from FreeBSD's `lib/msun/src/s_erf.c` and
+`s_erff.c`, which are Sun's routines of 1993: the ones most C libraries
+descend from.
+
+- **Why a port and not our own**: such a routine is a set of fitted
+  polynomials whose every coefficient was chosen with its error in mind.
+  Thirty years of use have found its faults; a new one would have its
+  own to find.
+- **Ported to the bit**: the coefficients are taken from the source by a
+  script and not typed, and every expression is taken in the order the C
+  takes it. Set beside the C routines compiled as they are, over 800,000
+  numbers in each precision, across every stretch and on either side of
+  every place the formula changes, no result differed in any bit.
+- **How near it is**: against values worked out in quadruple precision,
+  the error function is within one unit in the last place everywhere;
+  its complement is within one for all but two numbers in a thousand,
+  and within two in double precision and three in single for those. That
+  is the routine's own error, the same in the C.
+- **The notice is kept**: each ported file opens with the notice of its
+  source, and `NOTICE` at the root names the files, since the terms ask
+  that the notice be preserved.
+- **Not taken**: a routine built on a table and a short polynomial, which
+  is faster and made to run over many numbers at once. A program calls
+  these functions a few times, not in a loop over an array; such a
+  routine belongs with the kernels if that changes.
+
+## A function in single precision is the routine for single precision
+
+`Erf(float)` and `Erfc(float)` are ports of the library's own routines
+for single precision, every step taken in it, with polynomials fitted
+for it.
+
+- **Why both**: what a program built with that library gets is one
+  thing, and the nearest value is another. A caller that wants the
+  nearest takes the function in double precision and converts its
+  result: measured against quadruple precision over 800,000 numbers,
+  that gave the correctly rounded value every time.
+- **Why not the conversion alone**: a caller that is to give what a
+  compiled program gives, a translation of one among them, needs the
+  routine such a program calls.
+- **A function with no routine of its own for single precision** in the
+  library computes in double precision and converts, as the library
+  does.
+
+## A place the original raises a flag is marked, and raises none
+
+The C raises a floating-point flag where a result is not exact or is too
+small to hold: it computes `1 - tiny` or `tiny * tiny` for that and
+nothing else. The platform gives no way to raise or to read one.
+
+- **The value is the same**: `1 - tiny` is one and `tiny * tiny` is
+  nothing, so the port returns those.
+- **Each such place has a comment that begins "The original raises"**,
+  with the flag's name, so that they are found by a search when flags
+  are kept.
+
+## A result is the same on every machine, but where the platform's exponential is called
+
+The tails of the error function, from 1.25 on, call `Math.Exp` or
+`MathF.Exp`, which the platform takes from the system's own library. A
+result there is as near as that exponential is, and may differ in its
+last place from one machine to another. The tests hold those stretches
+to one step and the rest to the bit.
