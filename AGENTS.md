@@ -121,9 +121,9 @@ replace by excluding, amend by saying so in the document — *Precedence* in
 
 | Thing | Convention | Example |
 |---|---|---|
-| Directories | lowercase, hyphenated | `micro-kernels` |
-| Projects, assemblies, namespaces | PascalCase, prefixed | `Dracocephalum.Numerics.Tensors` |
-| Test projects | `test/<Project>.Tests/` mirrors `src/<Project>/` | `Dracocephalum.Numerics.Tensors.Tests` |
+| Directories | lowercase, hyphenated | `micro-kernel-generator` |
+| Projects, assemblies, namespaces | PascalCase, prefixed | `Dracocephalum.Numerics.Benchmarking` |
+| Test projects | `test/<Project>.Tests/` mirrors `src/<Project>/` | `Dracocephalum.Numerics.Benchmarking.Tests` |
 
 A trailing `.Core` names the assembly, not the namespace —
 `Dracocephalum.Numerics.Core` has namespace `Dracocephalum.Numerics` —

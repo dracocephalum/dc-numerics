@@ -261,15 +261,13 @@ product waits on its arithmetic and not on memory, which is where an
 order can be both.
 
 Each level's ceiling, the longest chain of a sum in its order, is built
-and tabled, `docs/design/fused-arithmetic.md`. Two things follow it:
+and tabled, and the benchmarks hold the kernel's levels to it,
+`docs/design/fused-arithmetic.md`. One thing follows it:
 
-- **The benchmarks hold every contender to a ceiling.** The referee has
-  the exact sums and can have the sum of the sizes: a run of nearness
-  then says each contender's error in half units of the sizes, beside
-  the level's ceiling, and a kernel past its own fails the run.
-- **A program asks for a ceiling and is given the level.** The chain is
-  inside the kernel; a way to ask it from outside, or to choose a
-  level by the roundings a program can bear, waits for a caller.
+- **A program asks for a ceiling and is given the level.** A caller
+  asks the kernel for a level's chain, `Kernel.GetLongestChain`; a
+  way to choose a level by the roundings a program can bear waits for
+  a caller.
 
 Every level but `Highest` was faster than libgfortran. Tiers of 8 and 64
 came within a twentieth to a tenth of
@@ -343,7 +341,7 @@ changes as each is built.
 ## The kernel takes sections whose rows lie apart
 
 Built: every `MATMUL` of numbers is the kernel's, in the arithmetic
-and the order of the process and the level, wherever the rows and the
+and the order of the kernel's level, wherever the rows and the
 columns of its matrices lie,
 [`docs/design/optimization.md`](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#matmul-of-arrays-and-sections-is-the-kernels).
 What it promises, what it costs and what is left of it:
@@ -394,10 +392,10 @@ What it promises, what it costs and what is left of it:
 The ladder of 316 shapes in double precision, with oneMKL and OpenBLAS
 on one thread beside the kernel's strict arithmetic, `Medium` and
 `Higher`; one run, on a machine that was not quiet, the reference
-compiler against itself reading 0.81 to 1.62, and before the first
-item below was mended. Medians, of a level's
-time over the faster library's, and of `Higher`'s over `Medium`'s, by
-the side of a cube:
+compiler against itself reading 0.81 to 1.62, and before the end of a
+cascade's block was mended, `docs/design/fused-arithmetic.md`. Medians,
+of a level's time over the faster library's, and of `Higher`'s over
+`Medium`'s, by the side of a cube:
 
 | A side | `Medium` over the library | `Higher` over the library | Strict over the library | `Higher` over `Medium` |
 | --- | --- | --- | --- | --- |
@@ -415,9 +413,7 @@ and in 45 of the 72 sections. The libraries are free of the language's
 order and of any other; strict arithmetic is not, and is in the table
 to be seen, not to be closed. What follows, by what it would gain:
 
-- **`Higher` over `Medium` at 17 to 128 a side.** The end of a
-  cascade's block is mended, `docs/design/fused-arithmetic.md`, and
-  took a sixth off at 32 to 64 a side. Left, measured against
+- **`Higher` over `Medium` at 17 to 128 a side.** Measured against
   `Medium`'s plain loops in one process:
   - **Parts of 8 cost the plain loops 1.2 to 1.45 times parts of 128**,
     and parts of 4 1.5 to 2: about the same for each part, whatever
@@ -470,9 +466,9 @@ to be seen, not to be closed. What follows, by what it would gain:
     products fused into eight sums, and nothing on the stack; read on
     a hosted runner, by a workflow of a throwaway branch.
 - **129 to 192 a side, where packing begins**: `Medium` 1.43 times the
-  faster library, 1.5 to 1.9 at 132 to 168. Packing now begins at 176
-  a side in vectors of 512 bits, `docs/design/fused-arithmetic.md`,
-  which took a fifth to a quarter off `Medium` at 130 to 160. Left:
+  faster library, 1.5 to 1.9 at 132 to 168. Packing begins at 176 a
+  side in vectors of 512 bits, `docs/design/fused-arithmetic.md`.
+  Left:
   - **The volume for narrower vectors**, 128 a side as before. On
     Neoverse-N2 `Medium` took the faster library's time at 129 to 192
     a side, above; a processor of x64 that has no more than 256 bits
@@ -574,7 +570,7 @@ designed.
   context, as it gives a context its files and its heap; nothing of it
   in this library, nor in a caller's runtime. Generated code holds its context already, and gives it
   to a routine of the kernel as one more argument. The arithmetic is the
-  process's, a constant inside every loop; the device is the context's,
+  kernel's, a constant inside every loop; the device is the context's,
   asked once for each call, so it can be an object, and two contexts
   can have two devices, or none.
 - **The backend is chosen call by call**: the device, where one is
@@ -708,7 +704,7 @@ designed.
   textbook's order; and a fused level's where the sum is one part of
   its order, with the fused operation written out, which is every
   product small enough to be worth it. Since the arithmetic is the
-  process's and known only as a program runs, the loops would be a
+  kernel's and known only as a program runs, the loops would be a
   routine of the library's taken in line and not text of the
   translation: it asks a value that never changes which arithmetic to
   take, which the platform's compiler settles once, and so the bits
