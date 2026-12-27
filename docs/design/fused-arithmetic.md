@@ -57,7 +57,7 @@ whose products are exact, keep to strict arithmetic whatever is chosen.
   that compiler's builds of them.
 - **Tested**: under fused arithmetic as under strict, the SIMD backend
   gives the scalar backend's bytes, at every shape the kernel's tests
-  take and over values of every kind, with vectors of either width and
+  take and over values of every kind, with vectors of each width and
   with none; a product and a sum whose two roundings give zero give the
   one rounding's -2^-60; and against an exact referee, which works the
   sums of products out in whole numbers of any size, fused arithmetic's
@@ -537,7 +537,7 @@ what a level may be chosen by.
   sizes of a product: the level's chain for those sizes, the number of
   products at `Basic`, and none for integers, whose arithmetic is
   exact. It follows from the level and the sizes alone, so it is the
-  same on every processor, and the tests hold it to the table below.
+  same on every processor, and the tests hold it to the table above.
 - **The benchmarks hold every level to it.** In a run of nearness each
   of the kernel's contenders says, for each element, the most it
   promises: its chain times half a unit, of the sum of the sizes of

@@ -37,7 +37,8 @@ map of categories.
   test it.
 - `agentics/` and the toolkit's shims under `.claude/skills/` are managed by
   the toolkit and replaced whole by a sync, a shim of the same name included;
-  this repository's own rules live in `docs/rules/`.
+  this repository's own rules would live in `docs/rules/`, and it has
+  none yet.
 
 ## Conventions and rules
 
@@ -45,8 +46,8 @@ map of categories.
 standard for how work is done here: code, tests and dependencies where the
 repository has them, pull requests, and review. They are for people as much
 as for agents, and a sync replaces that folder whole, so an edit there is
-lost. The rules this repository adds are under `docs/rules/`, with
-their own index there.
+lost. The rules this repository adds would be under `docs/rules/`, with
+their own index there; it has none yet.
 
 ## Licence
 

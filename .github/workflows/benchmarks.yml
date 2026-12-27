@@ -8,7 +8,7 @@
 # A run records its processor and its system and nothing else of the
 # machine. Its report is in the job's summary, and its file is kept as
 # an artifact of the run.
-name: Benchmark
+name: Benchmarks
 
 on:
   workflow_dispatch:

@@ -185,7 +185,7 @@ product and its timing, is one file that each compiles:
 
 ## On the host's runners
 
-The workflow `Benchmark`, started by hand and by nothing else, runs a
+The workflow `Benchmarks`, started by hand and by nothing else, runs a
 preset on each of the host's runners it lists, each another processor:
 
     gh workflow run Benchmark -f preset=libraries

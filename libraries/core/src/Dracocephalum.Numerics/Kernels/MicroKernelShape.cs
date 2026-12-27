@@ -18,7 +18,7 @@ namespace Dracocephalum.Numerics.Kernels;
 /// <param name="Columns">How many columns the tile is wide.</param>
 /// <remarks>
 /// The micro-kernels themselves are written from these shapes by the
-/// generator in <c>tools/microkernels</c>, which compiles this file in from
+/// generator in <c>tools/micro-kernel-generator</c>, which compiles this file in from
 /// here, and are in <c>MatrixProduct.MicroKernels.g.cs</c>. This is the one
 /// list of which there are, so that the planner chooses from what exists.
 /// <c>docs/design/optimization.md</c> has why these shapes.

@@ -125,7 +125,7 @@ what is planned of them is in
   share. Singles met it oftenest, 16 to a vector of 512 bits, and it is
   what a first timing of them found: 200 rows of singles took four
   times 200 of doubles, and now take 0.6 of it.
-- **They are written by a tool, not by hand**: one of the kernel's
+- **They are written by a tool, not by hand**: one of this
   repository writes them from the list into `MatrixProduct.MicroKernels.g.cs`, with
   the routines that choose among them by the kind of vector, and its
   tests hold the file in the tree to what it writes. A tile of 24 sums is
@@ -177,9 +177,10 @@ what is planned of them is in
 ## A very small product is taken by plain loops
 
 A fused product whose order is its parts in turn, below the size at
-which packing begins on a processor with 32 registers for vectors, 128
-by 128 by 128, and up to 24 by 24 by 24 on one with 16; and a strict
-one, further down.
+which packing begins on a processor with 32 registers for vectors, 176
+by 176 by 176 in vectors of 512 bits and 128 by 128 by 128 in narrower
+ones, and up to 24 by 24 by 24 on one with 16; and a strict one,
+further down.
 
 - **A short sum's order is its parts added one after another**: one
   block; within it one group of tiers; or a cascade of three parts at
@@ -535,7 +536,8 @@ plain loops and the tiles of both kinds of arithmetic.
   processor found no runner.
 - **Found by the benchmarks' scans**, as a contender's own time that
   stood out from its neighbours' wherever the rows were no multiple of
-  eight: the benchmarks of [the kernel's repository](https://github.com/dracocephalum/dc-numerics).
+  eight: the benchmarks of this repository,
+  [`tools/benchmarking`](../../tools/benchmarking/README.md).
 - **Tested** against the scalar backend's bytes, in strict arithmetic
   and two levels of fused, both precisions and each width of vector,
   with the matrix on a line and off it, its columns its own rows apart
@@ -694,7 +696,7 @@ gained against the choice not taken, and no more.
     what the reference compiler writes in line at 16 rows by 16
     products.
   - **A wide product of short sums**, 1,024 by 1,020 by 32: 0.34 to
-    0.38 against oneMKL's 0.21.
+    0.42 against oneMKL's 0.21.
 - **BLIS is not made for the smallest products**, which it packs as it
   does the large; its figures there say so and nothing else of it.
 - **One contender needed a larger stack than a thread is given**; the

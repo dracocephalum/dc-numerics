@@ -241,7 +241,8 @@ read.
   fails where the innermost loop touches the stack; a system or an
   architecture where that is not yet checked takes a smaller tile; and
   64-bit ARM, whose fused operation can take one element of a register
-  and needs no value spread over one, is to have a form of its own.
+  and needs no value spread over one, has a form of its own,
+  `MultiplyAddByScalar`.
 - **Writing a loop out, asking memory ahead, and stores that pass the
   caches by are choices of a plan**, kept though none gained anything on
   the one processor measured: narrower cores, and many threads sharing
@@ -394,11 +395,15 @@ read.
       how much there is, then packing; the kernel has a column by a row
       beside, which OpenBLAS gives to its small kernels.
     - **Its small kernels reach far further**: a hundred each way where
-      the kernel's plain loops end at 16 strict and 24 fused, its small
-      tiles take over, and packing begins near 192. At 16 and at 24
-      each way OpenBLAS takes half the kernel's time, and larger small
-      tiles are booked for it, [`optimization.md`, *Measurements still
-      to make*](optimization.md#measurements-still-to-make).
+      the kernel's plain loops end at 16 strict and 24 fused on a
+      processor with 16 registers, its small tiles take over, and
+      packing begins at 192 strict and 176 fused in vectors of 512
+      bits; with 32 registers the loops go on to 128 strict and to
+      where packing begins fused. At 16 and at 24 each way OpenBLAS
+      takes 0.15 and 0.13 of the reference compiler's time where
+      `Medium` takes 0.18 and 0.17, and larger small tiles are booked
+      for it, [`optimization.md`, *Measurements still to
+      make*](optimization.md#measurements-still-to-make).
     - **Its numbers are choices measured for a kind of processor** and
       not worked out from what the processor has, which is what an
       entry of the kernel's holds too.
@@ -478,10 +483,8 @@ read.
   scalar backend's bytes; under fused, each order against a scalar
   definition of itself, byte for byte, in every tile and with every
   choice of a plan that only speed follows; each level against the
-  exact referee, its floor held, and the reference compiler's error,
-  within a range; the rule of the orders the same from a caller that
-  works it out beforehand and from the kernel; and special values and
-  sums that cancel at every level.
+  exact referee, its floor held; and special values and sums that
+  cancel at every level.
 - **The two libraries of linear algebra are checks kept apart**: their
   orders are two of the kernel's codes, so their results are the
   kernel's bit for bit where it is given them. Nothing of either is

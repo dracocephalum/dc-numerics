@@ -83,9 +83,9 @@ read.
   compiler's dips where its rows fill its vectors; that the compiler
   writes a product in line while the three sizes multiply to no more
   than 30 cubed, where its bits part from strict arithmetic's; and
-  that the kernel is a third slower between 16 and 128 a side where
+  that the kernel was a third slower between 16 and 128 a side where
   the columns of the first matrix do not start on a line of the cache,
-  [`docs/planned/optimization.md`](optimization.md).
+  [`docs/design/optimization.md`](../design/optimization.md).
 - **It stops when the ratios have settled**, within a tolerance, or
   when the rounds or the time given are used up.
 - **Everything in a suite's file may be overridden on the command
@@ -116,10 +116,11 @@ read.
   at a time, in turn as the rest: for whole programs, which run long
   enough for that to be fair.
 - **A shim may be in any language.** Those of Fortran all begin from
-  one source, and a contender is a way of building it: `matmul.f90`,
-  which uses the language's `MATMUL`, for Fortrania's translation, for
-  each compiler, and for a compiler told to hand `MATMUL` to a library;
-  and `gemm.f90`, which calls a library's routine, for each library.
+  one source, `matmul.f90`, and a contender is a way of building it:
+  with the product included from the folder `matmul`, which uses the
+  language's `MATMUL`, for Fortrania's translation, for each compiler,
+  and for a compiler told to hand `MATMUL` to a library; and from the
+  folder `gemm`, which calls a library's routine, for each library.
 - **The kernel has a shim of its own, in C#**, which calls it as a
   caller that holds a plan does; and the first caller another, which
   calls it through a context as translated code does. The lines, the timing, the generator
@@ -128,7 +129,7 @@ read.
   it times; its tests hold them to what the Fortran shim gives. Whether
   shims in other languages want the like, a file each includes, is not
   known until there are two in one language: there are two in C# now,
-  and what they share is one file each compiles.
+  and what they share is files each compiles.
 - **`matmul.f90` is not translated yet.** What it wants of the
   translator is the translator's to take, and is owed in its
   repository's
@@ -169,8 +170,9 @@ read.
   800 and 6,400 by how many sizes are large.
 - **`ladder`**: every size from 1 to 64 and then every fourth, which is
   what finds rows and columns that fill no vector.
-- **`odd`**: sizes that are multiples of no vector's width, as codes of
-  chemistry have them, and the shapes that found a defect here.
+- **`odd`**, not built: sizes that are multiples of no vector's width,
+  as codes of chemistry have them, and the shapes that found a defect
+  here.
 - **`sections`**: the same shapes as whole arrays, as a block of a
   taller array, with every other row of either matrix or of both, and
   with the rows backwards. Built. Its first run, one run on one
@@ -204,7 +206,7 @@ read.
     same seed, and its shim is now built to round as written; and a
     section of 256 rows it brings together on the stack ended the
     program, and goes to the heap.
-- **`large`**, and **`accuracy`**.
+- **`large`**, not built, and **`accuracy`**.
 - **A scan is one line**: each size is given or follows the range.
 
 ## Nearness
@@ -276,8 +278,7 @@ read.
 
 ## Where it lives
 
-`tools/benchmarking` of [the kernel's
-repository](https://github.com/dracocephalum/dc-numerics), one component: the
+`tools/benchmarking` of this repository, one component: the
 driver, named `Dracocephalum.Numerics.Benchmarking`, with its
 tests; `suites/matmul` with the suite's file, its sets and its shims;
 and the folder of results, ignored. It came with the kernel to this

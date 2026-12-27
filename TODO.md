@@ -84,4 +84,4 @@ undecided adds it here rather than mentioning it once in a conversation.
       referenced by every test project through `Tests.props`, as shipped.
       Close by: keeping them, or removing from `Tests.props` and
       `Directory.Packages.props` any that is not wanted; the tests use
-      `Shouldly`.
+      `Shouldly` and `DeepEqual`.
