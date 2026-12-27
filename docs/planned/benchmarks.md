@@ -4,7 +4,9 @@ How the kernel, and later whole programs, are timed and checked against
 others: one driver that knows nothing of what it runs, a small program
 around each contender, and cases kept as data. One of the parts of what
 is planned, which [`PLANNED.md`](../../PLANNED.md) lists. What is built
-of it is [`tools/benchmarking`](../../tools/benchmarking/README.md).
+of it is [`tools/benchmarking`](../../tools/benchmarking/README.md),
+and why it is built so, with what its first runs found, is in
+[`docs/design/benchmarks.md`](../design/benchmarks.md).
 
 Where what follows says a context, a translation or a translated
 program, the kernel's first caller is meant: [`PLANNED.md`, *Where a
@@ -12,24 +14,12 @@ plan says a context, a translation or a translated program, the first
 caller is
 meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translated-program-the-first-caller-is-meant).
 
-## Why one of our own
-
-- **The machines measured on are not steady.** The clock of the one the
-  kernel was tuned on moved by up to two times between runs, and only
-  figures taken close together, in turn, held. A tool that runs one
-  command's runs and then the next's brings that back.
-- **No tool found takes separate programs in turn.** Those that time
-  commands run each command's runs one after another and see nothing
-  inside a process; those that take their runs in turn are one
-  language's, in one process. Looked up, 2026-12.
-- **Two defects were found by timing shapes nobody had looked at**, rows
-  that fill no vector and rows that half fill one: a scan over sizes,
-  kept and run again, is what finds the next.
-
 ## The parts, and their names
 
 - **A suite** is one subject, `matmul` the first. A new subject is a
-  folder, and no change to the driver.
+  folder, and no change to the driver. The suites of whole Fortran
+  programs are to be here as well: their cases stay what they are,
+  and a contender is how a program is built.
 - **A contender** is one program and what it is run with: its command,
   how it is built, its environment, which league it is in and what it
   supports.
@@ -62,14 +52,7 @@ meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translat
   spread of it is sets how small a difference may be called one.
 - **It reads along a scan**: built, [`tools/benchmarking`, *Reading
   along a
-  scan*](../../tools/benchmarking/README.md#reading-along-a-scan). On
-  its first run it showed the reference
-  compiler's dips where its rows fill its vectors; that the compiler
-  writes a product in line while the three sizes multiply to no more
-  than 30 cubed, where its bits part from strict arithmetic's; and
-  that the kernel was a third slower between 16 and 128 a side where
-  the columns of the first matrix do not start on a line of the cache,
-  [`docs/design/optimization.md`](../design/optimization.md).
+  scan*](../../tools/benchmarking/README.md#reading-along-a-scan).
 - **It stops when the ratios have settled**, within a tolerance, or
   when the rounds or the time given are used up.
 - **Everything in a suite's file may be overridden on the command
@@ -159,37 +142,7 @@ meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translat
   here.
 - **`sections`**: the same shapes as whole arrays, as a block of a
   taller array, with every other row of either matrix or of both, and
-  with the rows backwards. Built. Its first run, one run on one
-  machine: the reference compiler takes six to seven times as long
-  over a product of 100 or 256 a side where the rows of either matrix
-  lie apart, so that the kernel takes a tenth to a twentieth of its
-  time there where it takes a half to four fifths of whole arrays; a
-  block of a taller array costs neither anything to speak of; and a
-  matrix by one vector whose rows lie apart takes the kernel two and
-  a half to three times its time of the whole, which the plan of the
-  kernel has already.
-- **The second compiler and three libraries are contenders**, where a
-  machine has them. Built: the Fortran shim's product is three lines
-  included from one folder or another, the language's or a library's
-  routine, so every such contender is still the one file; and what a
-  machine has is a name in braces, of a local file the repository
-  ignores. Their first runs, on one machine that was not quiet:
-  - **Rows that lie apart cost the libraries nothing to speak of at
-    100 and 256 a side**, where the compiler brings them together
-    before the call: they and the kernel take a twentieth to a tenth
-    of the reference compiler's time there.
-  - **The second compiler's own product is the slowest of all on any
-    section**, eight to ten times the reference compiler's time on a
-    block of a taller array, where on whole arrays it is level.
-  - **A matrix by one vector whose rows lie apart**, the kernel's weak
-    case, is the libraries' worse one: two and a half to six times
-    the reference compiler's time, where the kernel takes about its
-    time.
-  - **The checksums found two faults of the harness's own**: the
-    second compiler, left to round as it likes, made other data of the
-    same seed, and its shim is now built to round as written; and a
-    section of 256 rows it brings together on the stack ended the
-    program, and goes to the heap.
+  with the rows backwards. Built.
 - **`large`**, not built, and **`accuracy`**.
 - **A scan is one line**: each size is given or follows the range.
 
@@ -201,12 +154,6 @@ meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translat
   *Reading how
   near*](../../tools/benchmarking/README.md#reading-how-near) and [*A
   promise held*](../../tools/benchmarking/README.md#a-promise-held).
-- **What it showed first**, of sums of 8 to 5,000 products of values
-  over forty powers of two, in both precisions: the highest level of
-  fused arithmetic gave the value correctly rounded for every element
-  of every case; the levels below it and the reference compiler were
-  some steps off in the mean and up to hundreds at the farthest, in
-  the order of the levels where the sums are long.
 - **Data made to lose all a sum can**, the kind `ties`, is built for
   the ceilings of `Basic` and `Medium`, in the same section of the
   tool's document; data that follows a sum which folds part sums, for
@@ -224,44 +171,6 @@ meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translat
   a folder the repository ignores.
 - **What is published is chosen**: tables written by `report` from a
   run picked for it, into the design.
-
-## Other machines
-
-The workflow, started by hand and by nothing else, and a change set
-against what it changes in one run are built: [`tools/benchmarking`,
-*On the host's
-runners*](../../tools/benchmarking/README.md#on-the-hosts-runners). Of
-it:
-
-- **A hosted runner's figures are ratios within a job and no more.** A
-  runner has four cores, 16 gigabytes and 14 of disk; its time moves by
-  a few parts in a hundred to a fifth from run to run, and one name is
-  given machines of several makes. What may be called a difference
-  there is what the contender against itself allows.
-- **A run says the widest vector the kernel takes there**, in the line
-  of the machine: the processor's 512 bits where it has them, though
-  the platform on some processors takes narrower ones of itself.
-- **Compilers and libraries are installed by the workflow** and never
-  kept in a repository. Whether their terms allow each use is read in
-  the licence that comes with each, before a figure is published.
-
-## Where it lives
-
-`tools/benchmarking` of this repository, one component: the
-driver, named `Dracocephalum.Numerics.Benchmarking`, with its
-tests; `suites/matmul` with the suite's file, its sets and its shims;
-and the folder of results, ignored. It came with the kernel to this
-repository, where the suites of whole Fortran programs are to be as
-well: their cases stay
-what they are, and a contender is how a program is built.
-
-The first caller keeps [`tools/trials`](https://github.com/fortrania/dc-fortrania/blob/main/tools/trials/README.md)
-in its repository, which this does not replace. That one sets ways of writing one thing
-against each other inside one process of the platform, which is how a
-choice in the runtime or the emitter is decided, and is no standing
-comparison; this one sets whole programs against each other, whatever
-they are written in, and is where a translation is set beside other
-compilers' programs.
 
 ## In order
 

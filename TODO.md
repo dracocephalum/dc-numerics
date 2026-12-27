@@ -62,13 +62,6 @@ undecided adds it here rather than mentioning it once in a conversation.
       them from `Math`, and may differ in the last place between
       machines. Close by: each ported as a function of the library needs
       it, or as a caller asks for the bits.
-- [ ] **No function of one number has a form over many yet.** `Erf` of
-      a whole array is a loop over the function of one. Why none is
-      taken, where one would belong and what it would have to hold are
-      in `docs/design/special-functions.md`, *No function of one number
-      has a form over many numbers*. What would settle it: a program
-      seen to spend its time there. Close by: the first such form, or a
-      line in the design that none is wanted.
 - [ ] **The registry keeps a hundred ci versions, for now.** Twenty is
       what the pipeline came with, and while the library changes several
       times a day twenty last a few days: a repository that builds

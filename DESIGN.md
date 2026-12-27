@@ -12,9 +12,10 @@ it, and what follows says why, what was measured and what was not taken.
 
 | Part | Holds |
 |---|---|
-| [`optimization.md`](docs/design/optimization.md) | The kernel, which works over many elements at once with the textbook's bits at its first level: the routines of the product of matrices, what each size is taken by, sections whose rows lie apart, where it stands beside compilers and libraries, and the trade-offs taken |
+| [`optimization.md`](docs/design/optimization.md) | The kernel, which works over many elements at once with the textbook's bits at its first level: the routines of the product of matrices, the vectors it takes, what each size is taken by, sections whose rows lie apart, what it keeps off the stack, where it stands beside compilers and libraries, and the trade-offs taken |
 | [`special-functions.md`](docs/design/special-functions.md) | The functions of one number, elementary and special: the exponential, the same on every machine where the platform's is not, and the error function, which the platform does not have; ported from a C library in long use to the bit, the routine for single precision beside the one for double, how near each is, and why none has a form over many numbers |
 | [`fused-arithmetic.md`](docs/design/fused-arithmetic.md) | What the kernel does at the levels above its first: a product and its sum rounded once, the order of a sum at each level, and the ceiling each level puts on a sum's error |
+| [`benchmarks.md`](docs/design/benchmarks.md) | Why the kernel is timed by a tool of the repository's own, which takes separate programs in turn; where that tool is kept; what its sets found on their first runs; and how a figure of a hosted machine is read |
 
 ## The repository is versioned as one, and a build says what kind it is
 
