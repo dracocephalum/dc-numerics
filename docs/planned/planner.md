@@ -8,20 +8,19 @@ is planned, which
 is built of it is in
 [`docs/design/optimization.md`](../design/optimization.md).
 
-The kernel was written beside its first caller, the runtime of
-[Fortrania](https://github.com/fortrania/dc-fortrania), a translator of
-Fortran, and what follows was planned there. Where it says a context,
-a translation or a translated program, that caller is meant; a setting
-named for Fortrania is that caller's own, which the kernel does not
-read.
+Where what follows says a context, a translation or a translated
+program, the kernel's first caller is meant: [`PLANNED.md`, *Where a
+plan says a context, a translation or a translated program, the first
+caller is
+meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translated-program-the-first-caller-is-meant).
 
 ## What a plan is made from
 
 - **A plan has two parts, and only one of them changes bits.** The
   order of a sum, `SummationOrder`, follows the level and the lengths
-  and nothing of the machine: [*How near fused arithmetic comes: a
-  level, and an order for each
-  sum*](optimization.md#how-near-fused-arithmetic-comes-a-level-and-an-order-for-each-sum).
+  and nothing of the machine: [`docs/design/fused-arithmetic.md`,
+  *Fused arithmetic has a level, and the order of a sum is a
+  value*](../design/fused-arithmetic.md#fused-arithmetic-has-a-level-and-the-order-of-a-sum-is-a-value).
   The rest follows the machine and changes speed alone: the tile, the
   heights of the blocks, whether a matrix is packed, how a loop is
   written out, and the threads. So a plan mistaken in its second part
@@ -39,23 +38,17 @@ read.
   word is that of hwloc, Portable Hardware Locality.
 - **The sizes by which a copy onto lines of the cache is planned are
   the planner's.** They are three numbers fixed in the kernel, each of
-  the caches of the one machine measured: a matrix of twice the first
-  cache, 64 kilobytes; a column of eight lines; and 96 columns of the
-  product in fused arithmetic, 128 in strict, which is what a line
-  costs to copy through the second cache against what a vector costs
-  to multiply and add. A first cache of 48 kilobytes or 64, a second
-  of a quarter of a megabyte or two, and vectors of 256 bits or 128,
-  of which half the reads and a quarter are of two lines and not all,
-  each move where the copy pays. Until then the copy is planned for
-  vectors of 512 bits alone, which is where a probe on hosted machines
-  found anything to gain, on two processors of Intel's; one of AMD's
-  that has such vectors was among those that gained nothing, so the
-  width is not the whole of it, and the maker is the planner's to
-  know. To be worked out from the topology with the other sizes, and
-  measured on the kinds of machine at hand:
-  [`docs/design/optimization.md`, *A first matrix read where it lies
-  is copied onto lines of the cache, where that
+  the caches of the one machine measured, and the copy is planned for
+  vectors of 512 bits alone: [`docs/design/optimization.md`, *A first
+  matrix read where it lies is copied onto lines of the cache, where
+  that
   pays*](../design/optimization.md#a-first-matrix-read-where-it-lies-is-copied-onto-lines-of-the-cache-where-that-pays).
+  A first cache of 48 kilobytes or 64, a second of a quarter of a
+  megabyte or two, and vectors of 256 bits or 128, of which half the
+  reads and a quarter are of two lines and not all, each move where
+  the copy pays; and the width is not the whole of it, so the maker
+  is the planner's to know. To be worked out from the topology with
+  the other sizes, and measured on the kinds of machine at hand.
 - **What hosted machines report was tried**, by a probe on runners of
   Linux, Windows and macOS on 2026-12-20, each a virtual machine of
   four threads or three:
@@ -220,14 +213,15 @@ read.
 - **The loops are BLIS's**: the product's columns in blocks for the
   largest cache, the shared dimension in blocks for the next, the rows
   in blocks for the first; a block of each matrix packed into panels;
-  and the micro-kernel over a tile of the product held in registers:
-  as built, in vectors of 512 bits, 4 vectors of rows by 6 columns for
-  strict arithmetic, and 2 by 14 with blocks of 256 of the shared
-  dimension for a sum taken in an order. A small first matrix is read
-  where it lies.
+  and the micro-kernel over a tile of the product held in registers.
+  The tiles and blocks built are in [`docs/design/optimization.md`, *A
+  large product is packed and taken by
+  micro-kernels*](../design/optimization.md#a-large-product-is-packed-and-taken-by-micro-kernels),
+  and those of a sum taken in an order in
+  [`docs/design/fused-arithmetic.md`](../design/fused-arithmetic.md#a-fused-product-takes-each-sum-in-the-order-its-level-names).
 - **Micro-kernels are code, a few shapes made in advance**, each a
-  routine that calls nothing, chosen as the plan is made by a type
-  argument, as the arithmetic is; the platform's compiler builds each
+  routine that calls nothing, chosen as the plan is made, by the kind
+  of vector; the platform's compiler builds each
   for the processor it runs on, which is what the reference compiler's
   copies for each kind of processor are for. Sizes of blocks and the
   number of threads are numbers, read once and kept `readonly`. The
@@ -252,11 +246,13 @@ read.
   a context, which its first caller's routines for `MATMUL` hand over.
   That is what let it become this library, and is to let it be of use
   outside a translation.
-- **Strict arithmetic keeps its bits under all of it**: packing moves
-  values, blocks and threads divide the product by its elements, and
-  its micro-kernel adds each block's products to the element's sum so
-  far, in order. Fused arithmetic sums a block from nothing and adds it,
-  in the order its level chooses.
+- **Strict arithmetic keeps its bits under all of it**, threads
+  included, which divide the product by its elements as blocks do:
+  [`docs/design/optimization.md`, *A large product is packed and taken
+  by
+  micro-kernels*](../design/optimization.md#a-large-product-is-packed-and-taken-by-micro-kernels).
+  Fused arithmetic sums a block from nothing and adds it, in the order
+  its level chooses.
 
 ## Kernels and plans, and what each promises
 
@@ -394,15 +390,14 @@ read.
     - **The steps are the kernel's own**, thin products, then small by
       how much there is, then packing; the kernel has a column by a row
       beside, which OpenBLAS gives to its small kernels.
-    - **Its small kernels reach far further**: a hundred each way where
-      the kernel's plain loops end at 16 strict and 24 fused on a
-      processor with 16 registers, its small tiles take over, and
-      packing begins at 192 strict and 176 fused in vectors of 512
-      bits; with 32 registers the loops go on to 128 strict and to
-      where packing begins fused. At 16 and at 24 each way OpenBLAS
-      takes 0.15 and 0.13 of the reference compiler's time where
-      `Medium` takes 0.18 and 0.17, and larger small tiles are booked
-      for it, [`optimization.md`, *Measurements still to
+    - **Its small kernels reach far further**: a hundred each way,
+      where the kernel's plain loops end, its small tiles take over
+      and packing begins at the sizes of [`docs/design/optimization.md`,
+      *A very small product is taken by plain
+      loops*](../design/optimization.md#a-very-small-product-is-taken-by-plain-loops).
+      At 16 and at 24 each way OpenBLAS is ahead of `Medium`, by the
+      small cubes of the same document, and larger small tiles are
+      booked for it, [`optimization.md`, *Measurements still to
       make*](optimization.md#measurements-still-to-make).
     - **Its numbers are choices measured for a kind of processor** and
       not worked out from what the processor has, which is what an
@@ -499,8 +494,9 @@ read.
   held on them: [`docs/design/optimization.md`, *Made fast on one
   machine, and one result on every machine
   tried*](../design/optimization.md#made-fast-on-one-machine-and-one-result-on-every-machine-tried).
-  Left are the stack in a micro-kernel, read there, and what the
-  topology finds.
+  The probe that holds them is kept apart from this repository, and
+  is to become a check of its own. Left besides are the stack in a
+  micro-kernel, read there, and what the topology finds.
 - **A machine that stores its bytes the other way round has no workflow
   here.** It ran the kernel's tests while they were its first caller's,
   and gave the same bits: nothing in the kernel reads a number by its

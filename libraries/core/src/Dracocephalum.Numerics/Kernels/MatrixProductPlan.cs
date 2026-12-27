@@ -18,7 +18,10 @@ namespace Dracocephalum.Numerics.Kernels;
 /// next. A plan is a value: it may be kept, and given back for any
 /// product of the sizes it was made for. What it holds beside the bytes
 /// it asks for is the kernel's own, and may change from one version to
-/// the next. <c>docs/design/optimization.md</c> has why.
+/// the next. <c>docs/design/optimization.md</c> has what a plan is kept
+/// for, under "A small product is not charged for what it does not use",
+/// and whose the workspace is, under "A large product is packed and
+/// taken by micro-kernels".
 /// </remarks>
 public readonly record struct MatrixProductPlan
 {

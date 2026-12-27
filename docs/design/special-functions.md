@@ -31,9 +31,9 @@ Sun's routines, the ones most C libraries descend from.
   source, and `NOTICE` at the root names the files, since the terms ask
   that the notice be preserved.
 - **Not taken**: a routine built on a table and a short polynomial, which
-  is faster and made to run over many numbers at once. A program calls
-  these functions a few times, not in a loop over an array; such a
-  routine belongs with the kernels if that changes.
+  is faster and made to run over many numbers at once: [*No function of
+  one number has a form over many
+  numbers*](#no-function-of-one-number-has-a-form-over-many-numbers).
 
 ## A function in single precision is the routine for single precision
 
@@ -117,3 +117,23 @@ is `ElementaryFunctions.Exp`, the port, and not `Math.Exp`.
   in the same run, about twice the platform's a call for the
   exponential. [`TODO.md`](../../TODO.md) has that to be measured
   properly, with the elementary functions not ported yet.
+
+## No function of one number has a form over many numbers
+
+Every function here takes one number and gives one. The function of a
+whole array is a loop over the function of one, the caller's to write,
+and each element then has the bits the function of one gives.
+
+- **Why none is taken**: a program calls these functions a few times,
+  not in a loop over an array. What would change it is a program seen
+  to spend its time there.
+- **Where one would belong**: with the kernels, under the function's
+  own name, taking addresses and lengths as the product of matrices
+  does.
+- **What one would have to hold**: at the first level of accuracy, the
+  bits of the function of one number, element by element; above it, a
+  faster routine made for vectors may be taken, with its error stated.
+- **Only a function the library has ported could keep its bits so.**
+  The exponential and the error function are the library's own; the
+  logarithm and the rest are still the platform's, whose results are
+  the system's and differ from one machine to another.

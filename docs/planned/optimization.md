@@ -9,12 +9,11 @@ reasoning of each part moves when it is built. What chooses how a
 routine is worked out on a machine, and the plans it works to, are in
 [`planner.md`](planner.md).
 
-The kernel was written beside its first caller, the runtime of
-[Fortrania](https://github.com/fortrania/dc-fortrania), a translator of
-Fortran, and what follows was planned there. Where it says a context,
-a translation or a translated program, that caller is meant; a setting
-named for Fortrania is that caller's own, which the kernel does not
-read.
+Where what follows says a context, a translation or a translated
+program, the kernel's first caller is meant: [`PLANNED.md`, *Where a
+plan says a context, a translation or a translated program, the first
+caller is
+meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translated-program-the-first-caller-is-meant).
 
 What compilers do to a translated program, twenty tests at nine
 settings of each of two compilers, is the first caller's:
@@ -64,13 +63,10 @@ turn, five rounds.
   one after another, unless `-ffast-math` lets it do otherwise, and then
   the order follows the width of the vectors.
 - **The platform's compiler gives a routine all 32 registers of
-  AVX-512 only if the routine calls nothing.** In a method that makes
-  any call, values kept through a loop were held in the ten registers a
-  call must keep on Windows, `zmm6` to `zmm15`, and the rest on the
-  stack, loaded and stored at every turn; in one that calls nothing, 28
-  sums stayed in registers and none went to the stack. So the
-  innermost routines call nothing. Linux, where a call keeps no
-  register of vectors, is to be measured.
+  AVX-512 only if the routine calls nothing**, so the innermost
+  routines call nothing: [`docs/design/optimization.md`, *A large
+  product is packed and taken by
+  micro-kernels*](../design/optimization.md#a-large-product-is-packed-and-taken-by-micro-kernels).
 - **One core's fused operations of 512 bits came to about 52 GFLOP/s
   with 24 sums under way or more**, and to about 24 with 8 to 20. Their
   latency and the two units that do them would have eight enough; this
@@ -83,11 +79,11 @@ turn, five rounds.
   near as the library at every length tried, and nearer from 1,000
   products on. A part as long as a larger block for the cache was the
   slowest, so that letting the part follow the cache gained nothing.
-  What came of it is the levels, below.
+  What came of it is the levels.
 
 ## Set against two libraries of linear algebra
 
-Measured for the levels of the next part, on the same machine and one
+Measured for the levels, on the same machine and one
 core: Intel's MKL, set to one thread; BLIS, built from its source for
 this kind of processor without threads, its `skx` configuration; and
 libgfortran, the library of gfortran, the reference compiler, whose
@@ -114,7 +110,8 @@ measured by its results and its time alone, and not read.
 
   Neither splits a block, so neither comes nearer than the length of a
   block allows, and neither chooses by accuracy. Each is a check of the
-  kernel's own orders from outside, bit for bit.
+  kernel's own orders from outside, bit for bit: in the codes of the
+  kernel's orders BLIS is `P256.k256`, and MKL `P384` divided evenly.
 - **What BLIS's source has for this processor**: a tile of 16 rows by 14
   columns in 28 registers, two vectors of rows against fourteen values
   of the second matrix, each spread over a register; the loop over the
@@ -143,11 +140,9 @@ measured by its results and its time alone, and not read.
   product, a sum each, and it shortens a sum by taking it in parts
   instead. Below 32 products the library's advantage was gone: 1.1e-16
   at 24.
-- **What made the prototype faster is built**, a tile of 2 vectors of
-  rows by 14 columns with blocks of 256 of the shared dimension, a
-  block's last part added to the product from the registers, a small
-  first matrix read where it lies, and buffers kept from one call to
-  the next, which was the most of the gain: [`docs/design/fused-arithmetic.md`,
+- **What made the prototype faster is built**, its tile and blocks,
+  a small first matrix read where it lies, and buffers kept from one
+  call to the next, which was the most of the gain: [`docs/design/fused-arithmetic.md`,
   *A fused product takes each sum in the order its level
   names*](../design/fused-arithmetic.md#a-fused-product-takes-each-sum-in-the-order-its-level-names).
   Left of it: **the second matrix packed eight steps of eight columns
@@ -177,129 +172,38 @@ measured by its results and its time alone, and not read.
 ## How near fused arithmetic comes: a level, and an order for each sum
 
 Fused arithmetic promises nearness, and a program may ask for more of
-it. Decided: the levels, their names, and that a level is a floor.
-Built: the level as an option of the kernel, the order as a
-value, and the product of matrices in every order below, with the
-blocks' compensation, [`docs/design/fused-arithmetic.md`, *A fused product takes
-each sum in the order its level
-names*](../design/fused-arithmetic.md#a-fused-product-takes-each-sum-in-the-order-its-level-names).
+it. The levels, the order of a sum as a value with its code, what each
+level runs, the blocks' compensation and the ceiling a level puts on a
+sum's error are built: [`docs/design/fused-arithmetic.md`, *Fused
+arithmetic has a level, and the order of a sum is a
+value*](../design/fused-arithmetic.md#fused-arithmetic-has-a-level-and-the-order-of-a-sum-is-a-value),
+and the sections after it. Open of it:
 
-- **The level is the kernel's option, `KernelOptions.ArithmeticAccuracy`**,
-  which a caller gives as it makes a kernel. The first caller takes it
-  from a setting of its own, `FORTRANIA_KernelArithmeticAccuracy`, or
-  `Fortrania.KernelArithmeticAccuracy` in the application's settings,
-  read once by the process, as PyTorch's
-  `set_float32_matmul_precision` is one setting of a process. Its values
-  are `Basic`, the plain loop's, and above it `Medium`, `High`,
-  `Higher`, which is taken where nobody says, and `Highest`, read by
-  name; their numbers keep the order for a comparison, are never
-  changed once given, and are not a program's to write. It never
-  changes a type or takes an approximate function. A routine of the
-  kernel takes the level of the kernel it was planned by, so that a
-  caller may hold kernels of several levels for parts of its work.
-- **There is no level below `Medium`.** One sum for each block, as the
-  two libraries above take it, costs the same as `Medium` and is
-  further.
-- **A level is a floor.** The planner gives at least the nearness the
-  level names, and more where more costs nothing: shorter parts on a
-  product of few terms, whose time is the writing of the product. Three
-  rules hold it:
-  - **The choice is worked out, never timed**: from the level, the
-    lengths and the plan, so that one input gives one result run after
-    run.
-  - **It comes from a model of cost**, the measurements above turned
-    into rules.
-  - **The tests hold the floor**, by the exact referee, and not which
-    order was taken above it.
-- **The order of a sum is a value, `SummationOrder`**, of five numbers:
-  its kind, the length of a part, the length of a group of parts, the
-  depth of a block, and from how many blocks the adding of blocks is
-  compensated. It is written as a short code, and read back from one,
-  for a test, a log, and later a setting:
-
-| Code | The order |
-|---|---|
-| `P128` | Parts of 128 products, each one sum, added one after another |
-| `T16-64` | Tiers: parts of 16 added one after another into a group of 64, and the groups likewise; a third length would gather the groups |
-| `C8` | A cascade: parts of 8 folded in pairs as a counter in binary carries, so that a block's parts make a tree |
-| `D2` | Every product and every addition with its error kept and added at the end, Ogita, Rump and Oishi's Dot2 |
-| `S8` | Stripes: eight sums under way along the sum, folded by halves, which is libgfortran's order on the machine measured on |
-
-After the kind come the depth of a block and the compensation:
-`T16-64.k256.c8` is tiers of 16 and 64 in blocks of 256, compensated
-from eight blocks; the block is a tier above them, so that a third
-length has room only in deeper blocks. The tiers' sums are kept in
-memory and not in registers, so their number is not the processor's
-to limit; the cascade is where a tier for every doubling leads. BLIS above is `P256.k256`, and MKL `P384` divided
-evenly. What only speed follows is to be written after an `@`:
-`T16-64.k256.c8 @ 2x14`, the tile in vectors of rows by columns. The
-depth is what BLIS calls KC, and the tile its MR by NR.
-
-- **Compensation is of the blocks**: each block's sum is added to the
-  product with the addition's own rounding error worked out, Knuth's
-  TwoSum, and kept in a matrix beside the product, which is added at
-  the end. It makes the error of a long sum level, and costs memory and
-  not arithmetic: a tenth more time with blocks of 256, and four tenths
-  with blocks of 128, which is why the blocks are of 256. It is taken
-  from eight blocks on; below that the blocks' additions are too few to
-  matter.
-- **What each level runs**, as built, with the time and the nearness
-  the prototype measured:
-
-| Level | Order | Time against `Medium` | How near |
-|---|---|---|---|
-| `Medium` | `P128.k256.c8`; `P16` where it costs nothing is not built | 1 | Nearer than both libraries of linear algebra, by up to three times |
-| `High` | `T16-64.k256.c8`, and parts of 8 for sums of up to 64 | 1.1 to 1.15 | About libgfortran, and nearer from 128 products on |
-| `Higher` | `C8.k256.c8` | 1.3 to 1.55 | Nearer than libgfortran, but for a tie at sums of 32 to 48 |
-| `Highest` | `D2` | 8 to 11, which is its arithmetic's cost: eleven operations where `Medium` has one | Every digit, on sums that cancel too |
-| The first three, for a matrix of up to 128 rows by a vector and for a vector by a matrix, sums of 8 to 128 products, of 16 at least with fewer than 4 rows and of 24 on one element | `S8` | 0.45 to 0.7 | As `Higher` |
-
-A level is a floor, so where one order is both nearer than a level asks
-and faster than its own, every level below takes it: `S8` is the first,
-built, `docs/design/fused-arithmetic.md`. More such are looked for where a
-product waits on its arithmetic and not on memory, which is where an
-order can be both.
-
-Each level's ceiling, the longest chain of a sum in its order, is built
-and tabled, and the benchmarks hold the kernel's levels to it,
-`docs/design/fused-arithmetic.md`. One thing follows it:
-
+- **`Medium` in parts of 16 where that costs nothing**, on a product
+  of few terms, whose time is the writing of the product: not built.
+- **More orders that are both nearer than a level asks and faster
+  than its own.** A level is a floor, and the lanes of a matrix by a
+  vector are the first such order. More are looked for where a product
+  waits on its arithmetic and not on memory, which is where an order
+  can be both.
+- **Tiers of 8 and 64 may yet take `Higher`'s place.** They came
+  within a twentieth to a tenth of the cascade's error at 1.2 to 1.3
+  times `Medium`'s time, and nearer with compensation.
 - **A program asks for a ceiling and is given the level.** A caller
   asks the kernel for a level's chain, `Kernel.GetLongestChain`; a
   way to choose a level by the roundings a program can bear waits for
   a caller.
-
-Every level but `Highest` was faster than libgfortran. Tiers of 8 and 64
-came within a twentieth to a tenth of
-the cascade's error at 1.2 to 1.3 times `Medium`'s time, and nearer with
-compensation; it may yet take `Higher`'s place. A cascade of parts of
-4 matched libgfortran at 32 products and cost a
-seventh more than parts of 8 for a twenty-fifth less error: left out.
-
-- **The best part is as long as the square root of what it divides**: a
-  sum's error grows with the length of a part and with how many parts
-  are added one after another, and the two are equal there. In blocks of
-  256 that is 16, at every length of sum, since the blocks are added
-  apart; and 8 for a sum shorter than a block of 64.
-- **The order follows the level and the product's shape, and nothing of
-  the machine.** Tiles, blocks of rows and threads change no bit, and
-  an element's sum is taken in one place of a vector whatever the
-  vector's width. So one rule, a function of the level and the sizes
-  alone, serves a caller as it runs and is to serve one that knows its
-  sizes beforehand, as a translator does, where a size is a constant. It asks two things: that the depth of a block
-  belongs to the level and not to the caches, which a tile's width can
-  make up for; and that threads divide rows and columns, or divide a
-  sum only into blocks gathered in an order fixed beforehand. Held on
-  processors of four makers, under three operating systems and in both
-  byte orders: [`docs/design/optimization.md`, *Made fast on one
-  machine, and one result on every machine
-  tried*](../design/optimization.md#made-fast-on-one-machine-and-one-result-on-every-machine-tried).
-  What is promised of it is in [`planner.md`](planner.md).
-- **What nearness does not settle holds at every level.** A sum that is
-  an infinity or not a number is given as it is, and no error is added
-  to it: without that, `D2` and compensation make a not-a-number of an
-  infinity. Each level is tested on such values, and on sums that
-  cancel.
+- **What only speed follows is to be written after an `@`** in an
+  order's code: `T16-64.k256.c8 @ 2x14`, the tile in vectors of rows
+  by columns, which BLIS calls MR by NR.
+- **The rule of the orders is to serve a caller that knows its sizes
+  beforehand**, as a translator does, where a size is a constant: it
+  is a function of the level and the sizes alone. It asks two things
+  of what is planned: that the depth of a block belongs to the level
+  and not to the caches, which a tile's width can make up for; and
+  that threads divide rows and columns, or divide a sum only into
+  blocks gathered in an order fixed beforehand. What is promised of
+  it is in [`planner.md`](planner.md).
 
 ## Many elements at once: the patterns
 
@@ -320,9 +224,10 @@ changes as each is built.
   arithmetic may take of a pattern, and the routine that takes it, are
   the kernel's.
 - **Not planned:** mathematical functions over many elements at once,
-  which would keep the bits only were the single ones ours too, and
-  they are the system's, as the reference compiler's are; and
-  `RANDOM_NUMBER`, whose generator is one stream, a value after
+  [`docs/design/special-functions.md`, *No function of one number has
+  a form over many
+  numbers*](../design/special-functions.md#no-function-of-one-number-has-a-form-over-many-numbers);
+  and `RANDOM_NUMBER`, whose generator is one stream, a value after
   another. Only turning its integers into reals could be done many at
   once; jumping ahead in the stream, which the generator allows, could
   split it, and is for later.
@@ -337,55 +242,6 @@ changes as each is built.
   elements in another order, so it is fused arithmetic's at most; and
   their largest gives a not-a-number where any element is one. The
   kernel is our own, and draws on them, attributed, where that helps.
-
-## The kernel takes sections whose rows lie apart
-
-Built: every `MATMUL` of numbers is the kernel's, in the arithmetic
-and the order of the kernel's level, wherever the rows and the
-columns of its matrices lie,
-[`docs/design/optimization.md`](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#matmul-of-arrays-and-sections-is-the-kernels).
-What it promises, what it costs and what is left of it:
-
-- **Left to do**: a product of rows that lie apart is packed from the
-  size one of rows together is, though its rows are copied whatever is
-  done, so the size it pays from is to be measured. An expression
-  given as a matrix reaches the kernel worked out whole into a
-  temporary array, which is the translator's to mend and is planned
-  with it: [`docs/planned/optimization.md`, *Sums and their
-  order*](https://github.com/fortrania/dc-fortrania/blob/main/docs/planned/optimization.md#sums-and-their-order).
-- **A section's product is the bits of the same product of a copy**, at
-  every size and in either arithmetic: the bits are the order's, the
-  order is the level's and the shape's, and every routine gives its
-  order's bits. So each row of the product of every other row of a
-  matrix is the same row of the whole matrix's product, bit for bit,
-  wherever the two products take one order; which is everywhere but
-  where one of them is a product of one row or one column that takes
-  lanes and the other is not.
-- **A whole copy is not it.** It serves a product of ordinary size and
-  is what the language does of itself where storage that lies together
-  is asked for; but a matrix can be too large to copy, and a limit past
-  which another way is taken would be one more thing to hold the same
-  everywhere.
-- **Arrays that are not Fortran's want it too**: a view with a step for
-  each dimension, as this library's own arrays are to have, which its
-  first caller's
-  [`ROADMAP.md`](https://github.com/fortrania/dc-fortrania/blob/main/ROADMAP.md)
-  has.
-- **Two compilers were tried on it**, 2026-12-21, 64 rows taken every
-  other of 128, by 64 by 64, in microseconds:
-
-  | Build | Rows apart | Rows together | Copied together, then taken | Rows apart and together give one result |
-  |---|---|---|---|---|
-  | gfortran `-O2`, its library | 440 | 44 | 68 | No |
-  | gfortran `-O2`, written in line | 423 | 248 | 222 | Yes |
-  | gfortran `-O3 -march=native` | 539 | 95 | 71 | No |
-  | ifx `/O2 /fp:precise` | 269 | 183 | 274 | Yes |
-  | ifx `/O3 /QxHost` | 530 | 60 | 87 | Yes |
-
-  Neither brings the rows together of itself, and each takes six to ten
-  times as long as on rows that lie together where it is built for
-  speed. The reference compiler's library gives other last bits for the
-  two, taking each another way.
 
 ## What the benchmarks' ladder found beside the libraries
 
@@ -424,54 +280,33 @@ to be seen, not to be closed. What follows, by what it would gain:
     products. `Medium` takes the loops there, and the levels above the
     tiles. To try: loops that fold tiers and cascades with eight sums
     under way; those there are have four, and took 2.2 to 3 times.
-- **On hosted machines, 2026-12-24, three of these are gone.** The
-  ladder and the families beside OpenBLAS and MKL, on processors of
-  x64 with vectors of 512 bits and on Neoverse-N2: at 129 to 192 a
-  side `Medium` took 0.75 to 0.9 of the faster library's time on x64
-  and its time on Arm; sums of 2 to 8 products a quarter to three
-  fifths on Arm and within a tenth on x64; 5 to 16 a side level on
-  x64 and 0.44 to 0.69 on Arm. What follows of them is of the machine
-  they were first measured on. Left on both: `Higher` about 15
-  hundredths behind on cubes from 32 a side; a product of one or two
-  rows 1.4 to 1.5 times OpenBLAS on x64; and on Arm a product of few
-  columns, 1.25 to 1.4 at 448 to 736 by 8, and `Medium` behind
-  `Higher` at 6 rows by 128 to 224, which a level that is a floor
-  need not be.
-- **What `Higher` costs over `Medium`, and what was tried of it,
-  2026-12-24.** A sum folded in parts of 8 has an addition more for
-  every 8 products, so 1.125 times `Medium`'s time is the least it
-  can take. On cubes, on hosted machines, a commit's kernel beside
-  another's in one run: packed it takes 1.14 to 1.18 on Neoverse-N2,
-  which is that least, 1.19 to 1.25 in vectors of 512 bits and 1.26 to
-  1.35 in 256; read where it lies, 32 to 96 a side, 1.34 to 1.42 on
-  Neoverse-N2, 1.3 to 1.5 on a Xeon of 512 bits and 1.04 to 1.11 on an
-  EPYC of 256. With parts of 32 it takes `Medium`'s time everywhere,
-  so what is over the least is of the folding and not of the tiles.
-  - **Tried, and brought back**: the folding of four parts written
-    out, so that three of four ask no loop which levels to carry to;
-    and a part's eight steps written out with no loop around them.
-    Neither gained on any machine by more than a run's noise. Both
-    lost on Neoverse-N2, to 1.87 times `Medium`: in the longer method
-    the platform's compiler no longer found that two products
-    multiply by the same value, and copied it for the second, an
-    operation more on the pipes the products need. Where it stops finding
-    it was not looked for.
-  - **So what was to be tested was not, on that processor**: whether
-    a processor guesses wrong where the loop of 8 steps is left, once
-    a part. To test it the value has to be made a vector once, by the
-    micro-kernel, and handed to both products, which the kernel's
-    arithmetic has no entry for yet.
-  - **The code the compiler makes is not what is wrong**: on
-    Neoverse-N2 a step is two rows read, four values, and eight
-    products fused into eight sums, and nothing on the stack; read on
-    a hosted runner, by a workflow of a throwaway branch.
+- **On hosted machines three of these are gone**: 129 to 192 a side,
+  sums of 2 to 8 products, and 5 to 16 a side, by the figures of
+  [`docs/design/optimization.md`, *Where the kernel stands beside
+  compilers and
+  libraries*](../design/optimization.md#where-the-kernel-stands-beside-compilers-and-libraries).
+  What follows of them is of the machine they were first measured on.
+  Left on both kinds of processor there: `Higher` behind on cubes from
+  32 a side; a product of one or two rows on x64; and on Arm a product
+  of few columns, and `Medium` behind `Higher` at 6 rows by 128 to
+  224, which a level that is a floor need not be.
+- **What `Higher` costs over `Medium`.** The least it can take, what
+  it takes and what was tried of it are in
+  [`docs/design/fused-arithmetic.md`, *A fused product takes each sum
+  in the order its level
+  names*](../design/fused-arithmetic.md#a-fused-product-takes-each-sum-in-the-order-its-level-names).
+  Left, since what was tried lost on Neoverse-N2 for another reason:
+  whether a processor guesses wrong where the loop of 8 steps is
+  left, once a part. To test it the value has to be made a vector
+  once, by the micro-kernel, and handed to both products, which the
+  kernel's arithmetic has no entry for yet.
 - **129 to 192 a side, where packing begins**: `Medium` 1.43 times the
   faster library, 1.5 to 1.9 at 132 to 168. Packing begins at 176 a
   side in vectors of 512 bits, `docs/design/fused-arithmetic.md`.
   Left:
   - **The volume for narrower vectors**, 128 a side as before. On
     Neoverse-N2 `Medium` took the faster library's time at 129 to 192
-    a side, above; a processor of x64 that has no more than 256 bits
+    a side; a processor of x64 that has no more than 256 bits
     is still to be measured there.
   - **A volume is not the whole of it**: `Higher`'s tiles fall behind
     packing sooner than `Medium`'s loops, and a product of long sums
@@ -494,22 +329,21 @@ to be seen, not to be closed. What follows, by what it would gain:
   be taken with a profiler that counts them, which this machine has
   not; and by the planner, which could hand a short product a routine
   that asks nothing.
-  - **Planning is not it**: a context keeps its last plan, so a
-    product of the shape before is not planned again. Planned for
-    every call, a product of 4 to 8 a side took half as long again.
-  - **One small thing mended**: whether a width has masks was asked
-    by a call in every loop that has leftover rows; it is now known as
-    the loop is compiled. 24 by 24 by 2 and 7 by 7 by 7 read a
-    twentieth less, in three runs of each build in turn.
+  - **Planning is not it**: a caller keeps its plans, so a product of
+    a shape it has taken is not planned again,
+    [`docs/design/optimization.md`, *A small product is not charged
+    for what it does not
+    use*](../design/optimization.md#a-small-product-is-not-charged-for-what-it-does-not-use).
+    Planned for every call, a product of 4 to 8 a side took half as
+    long again.
 
 ## Backends as classes, arithmetic as a type
 
-Each routine of the kernel has one body for each backend, and the
-arithmetic is a type parameter, a structure the platform's compiler
-builds the body for once for each arithmetic, so that one loop serves
-both. Built, with the product of matrices:
-[`docs/design/optimization.md`, *The kernel's routines give the
-textbook's bits at their first level, as fast as that
+Each routine of the kernel has one body for each backend and takes its
+arithmetic as a type, built with the product of matrices, and the
+names are chosen: [`docs/design/optimization.md`, *The kernel's
+routines give the textbook's bits at their first level, as fast as
+that
 allows*](../design/optimization.md#the-kernels-routines-give-the-textbooks-bits-at-their-first-level-as-fast-as-that-allows).
 Left:
 
@@ -517,29 +351,6 @@ Left:
   configuration it can take, a length of part or a number of sums under
   way, is to have a scalar definition of its own order, which the tests
   hold that configuration's bytes to.
-- **The names.** `Simd` is what the processors' makers, the compilers
-  and the platform's documents call work on many elements by one
-  instruction. Not "vectorized", since in Fortran a vector is an array of
-  one dimension, as in "a vector given first"; not "tensor", which in
-  the platform's routines over spans names the data and not the
-  technique, and on a graphics processor names its units for products
-  of matrices; not "accelerated", which elsewhere means a device beside
-  the processor. `Scalar` and not "plain", since scalar against SIMD is
-  the pair the processors' makers use, and a scalar in Fortran is a
-  single value, which is what it works on; and it is a backend, not an
-  arithmetic, since fused arithmetic has a scalar backend too, its
-  definition. The arithmetic that keeps the textbook's bits is strict,
-  as Java's `strictfp` is, every operation rounded as IEEE
-  754 has it in the order written, and as the strict models of Intel's
-  and Microsoft's compilers are, which promise the flags of floating-point
-  exceptions and modes of rounding besides, as this does not. Not
-  "standard": here that is the standard of the language, which lets a
-  compiler take a sum in any order that is the same in mathematics, the
-  very freedom strict arithmetic refuses. Not "tier" for the two kinds of
-  arithmetic, which reads as a rank and is also the name of the
-  platform compiler's levels of compiling; and not "path" for the backends, which in a runtime
-  of files is a file's. The words are in the first caller's
-  [`GLOSSARY.md`](https://github.com/fortrania/dc-fortrania/blob/main/GLOSSARY.md).
 - **A native backend, which calls built libraries of a platform, may
   come after.** It leaves what the first caller is for, code that is
   managed throughout, so it is an extra, kept out of what is published
@@ -623,7 +434,7 @@ designed.
   kernel held to 256 bits stands beside libraries that take 512, which
   says nothing of a processor that has no more than 256. A hosted
   machine is such a processor now and then, one of AMD's, and what was
-  seen there is above; a ladder taken on one is left.
+  seen there is in the design; a ladder taken on one is left.
 - **The small cubes, further.** With eight sums under way `Medium` is
   between OpenBLAS's time and 1.4 times it from 8 to 64 a side,
   `docs/design/optimization.md`. What is seen of the rest:
@@ -642,9 +453,8 @@ designed.
     cascade of many parts have no loop of eight sums, and stay with
     the small tiles at 1.5 to 2 times `Medium`'s time.
   - **Strict arithmetic** has two operations for each product, and is
-    0.25 to 0.57 of the reference compiler's time on these cubes where
-    `Medium` is 0.17 to 0.34. Nothing is known to mend it but fused
-    arithmetic.
+    further behind on these cubes than `Medium`. Nothing is known to
+    mend it but fused arithmetic.
   - **A processor with 16 registers** keeps the loops of four sums;
     what eight would give it in vectors of 256 bits, spilling or with
     fewer columns, is not measured.
@@ -674,28 +484,27 @@ designed.
   processor of each, and more columns taken at once where registers
   allow.
 - **A vector by a matrix under strict arithmetic, further.** Its sums
-  are one after another; eight columns' sums are now under way at
-  once, `docs/design/optimization.md`, and it takes 0.15 of the
-  reference compiler's time at 1 row by 64 columns by 64 products and
-  at 200 columns by 100, where the libraries take 0.039 to 0.067 and
-  the lanes of fused arithmetic 0.044 to 0.053. What is left is vectors
+  are one after another; eight columns' sums are under way at once,
+  and it stays three times behind the libraries,
+  `docs/design/optimization.md`. What is left is vectors
   across the columns, which want a row of the second matrix lying
   together: by a copy, which costs as much as the loops do now unless
   it is made in vectors, or by turning a block of it in registers.
   Working the products out ahead in vectors along the sums was tried
   and gained nothing.
 - **A vector by a matrix of many columns, fused.** At 1 row by 200
-  columns by 100 products the lanes took 0.053 of the reference
-  compiler's time in the second race of 2026-12-21, and the libraries
-  0.039 to 0.044; at 64 columns by 64 they are level. Not looked into.
-- **A short matrix by a vector under strict arithmetic, still.** Four
-  vectors of rows at a time brought 16 rows by one column by 16
-  products from 1.4 times the reference compiler's time to 1.1, where
-  OpenBLAS takes 0.85 and the fused lanes 0.97. A product of two
-  columns keeps two stand-ins of its four sums, and is not measured.
+  columns by 100 products the lanes are a third behind the libraries,
+  and at 64 columns by 64 level, `docs/design/optimization.md`. Not
+  looked into.
+- **A short matrix by a vector under strict arithmetic, still.** With
+  four vectors of rows at a time, 16 rows by one column by 16
+  products is at 1.1 times the reference compiler's time, from 1.4,
+  and behind OpenBLAS and the fused lanes,
+  `docs/design/optimization.md`. A product of two columns keeps two
+  stand-ins of its four sums, and is not measured.
 - **What is left before the loops of the smallest products.** A
-  product of 3 by 3 by 3 takes 1.15 to 1.25 times a plain loop's time
-  through a context and one of 2 by 2 by 2 1.6 times,
+  product of 3 by 3 by 3 and one of 2 by 2 by 2 take more than a
+  plain loop's time through a context,
   `docs/design/optimization.md`: the call through the context, the plan
   looked up among those kept, and the routine found by the plan. What
   the translator could do for a product whose sizes it knows, a call
@@ -708,8 +517,7 @@ designed.
   routine of the library's taken in line and not text of the
   translation: it asks a value that never changes which arithmetic to
   take, which the platform's compiler settles once, and so the bits
-  stay the library's to say. Raced since, a product of 3 by 3 by 3 is at 0.85 to 0.91 of the
-  reference compiler's time and ahead of every library.
+  stay the library's to say.
 - **The shortest sums taken in lanes, on other processors.** 8, 16 and
   24 products by the shape, measured in vectors of 512 bits alone.
 - **Lanes for every product whose sums are short.** Along the rows a
@@ -723,15 +531,17 @@ designed.
   out and not stored: four vectors of rows at a time would use them.
   Where the lanes are not taken, a tall matrix by a vector or sums of
   more than 128 products.
-- **The lanes against the strict tiles, at 128 rows.** Two vectors of
-  rows at a time brought the lanes from 1.25 to 1.5 times the strict
-  tiles' time to 0.52 to 0.92 of it up to 64 rows, and to 1.05 at 128
-  rows by 64 products, where it was 1.33. What is left there is not
-  looked into; taller, the lanes are not taken.
-- **A wide product of short sums, where MKL leads most.** At 1,024 by
-  1,020 by 32 the levels took 0.34 to 0.42 of the reference compiler's
-  time in the same snapshot and oneMKL 0.21; the prototype was a tenth
-  to a fifth behind there, and nothing tried explained it.
+- **The lanes against the strict tiles, at 128 rows.** By two vectors
+  of rows at a time the lanes are ahead of the strict tiles up to 64
+  rows and a twentieth behind at 128 rows by 64 products,
+  [`docs/design/fused-arithmetic.md`, *A matrix by a vector takes its
+  sums in eight
+  lanes*](../design/fused-arithmetic.md#a-matrix-by-a-vector-takes-its-sums-in-eight-lanes).
+  What is left there is not looked into; taller, the lanes are not
+  taken.
+- **A wide product of short sums, where MKL leads most**, 1,024 by
+  1,020 by 32, `docs/design/optimization.md`: the prototype was a
+  tenth to a fifth behind there, and nothing tried explained it.
 - **A matrix of `REAL` by one vector at `Highest`, converted as it is
   read.** `Highest` takes the sums of `REAL` in `DOUBLE PRECISION`,
   built: [`docs/design/fused-arithmetic.md`, *`Highest` takes the sums
@@ -786,9 +596,9 @@ designed.
   precision's doubles at the highest level, and the blocks of a long
   sum that is compensated. Each is to be laid on lines as it is made,
   which costs nothing more.
-- **The copy onto lines where it was not found to pay.** With fewer
-  than 96 columns, a matrix under twice the first cache, or columns
-  under eight lines, the copy lost at some moments what it gained at
+- **The copy onto lines where it was not found to pay.** Below any of
+  the three sizes it is planned by, which the same section has, the
+  copy lost at some moments what it gained at
   others, by what else the machine was doing: the product itself
   gains a fifth to a third there too. A copy that does not go through
   the second cache would gain it, the matrix copied a few columns at a
@@ -824,3 +634,13 @@ designed.
   it sets the widest vector: less where memory is short, more where
   products are large. Not needed yet; with the planner's sizes for
   other processors, which are of the same kind.
+- **Rows that lie apart, and the size packing pays from.** A product
+  of rows that lie apart is packed from the size one of rows together
+  is, though its rows are copied whatever is done, so the size it
+  pays from is to be measured: [`docs/design/optimization.md`, *The
+  kernel takes sections whose rows lie
+  apart*](../design/optimization.md#the-kernel-takes-sections-whose-rows-lie-apart).
+  An expression given as a matrix reaches the kernel worked out whole
+  into a temporary array, which is the translator's to mend and is
+  planned with it: [`docs/planned/optimization.md`, *Sums and their
+  order*](https://github.com/fortrania/dc-fortrania/blob/main/docs/planned/optimization.md#sums-and-their-order).

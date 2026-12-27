@@ -76,6 +76,30 @@ result at once; a product and a sum are two instructions, never one.
   and the copy onto lines of the cache. Without it a copy ran as it was
   first compiled for its first thirty calls and more, and a product of
   100 a side took half as long again through them.
+- **The names.** `Simd` is what the processors' makers, the compilers
+  and the platform's documents call work on many elements by one
+  instruction. Not "vectorized", since in Fortran a vector is an array of
+  one dimension, as in "a vector given first"; not "tensor", which in
+  the platform's routines over spans names the data and not the
+  technique, and on a graphics processor names its units for products
+  of matrices; not "accelerated", which elsewhere means a device beside
+  the processor. `Scalar` and not "plain", since scalar against SIMD is
+  the pair the processors' makers use, and a scalar in Fortran is a
+  single value, which is what it works on; and it is a backend, not an
+  arithmetic, since fused arithmetic has a scalar backend too, its
+  definition. The arithmetic that keeps the textbook's bits is strict,
+  as Java's `strictfp` is, every operation rounded as IEEE 754 has it
+  in the order written, and as the strict models of Intel's and
+  Microsoft's compilers are, which promise the flags of floating-point
+  exceptions and modes of rounding besides, as this does not. Not
+  "standard": here that is the standard of the language, which lets a
+  compiler take a sum in any order that is the same in mathematics, the
+  very freedom strict arithmetic refuses. Not "tier" for the two kinds of
+  arithmetic, which reads as a rank and is also the name of the
+  platform compiler's levels of compiling; and not "path" for the
+  backends, which in a runtime of files is a file's. The words are in
+  the first caller's
+  [`GLOSSARY.md`](https://github.com/fortrania/dc-fortrania/blob/main/GLOSSARY.md).
 
 ## A large product is packed and taken by micro-kernels
 
@@ -208,7 +232,11 @@ further down.
   with vectors of 256 bits does, for reals and for integers of 32 and of
   64 bits. Elsewhere they are taken one element at a time. A
   row's sum is its own, so no bit changes. OpenBLAS's routines for small
-  matrices do the same, and were what showed it.
+  matrices do the same, and were what showed it. Whether a width has
+  masks is known as a loop is compiled, `HasMasks` of the width's
+  type, and no loop asks it by a call: asked so in every loop that
+  has leftover rows, it took a twentieth of the time of 24 by 24 by
+  2 and of 7 by 7 by 7, in three runs of each build in turn.
 - **The vectors are the narrowest that hold every row**, of those the
   plan allows: four rows fill a vector of four, which one of eight
   would take under a mask, a little slower.
@@ -551,6 +579,63 @@ plain loops and the tiles of both kinds of arithmetic.
   already that could be made on lines in the first place:
   [`docs/planned/optimization.md`](../planned/optimization.md).
 
+## The kernel takes sections whose rows lie apart
+
+`Kernel.MultiplyMatrices` with a step for the rows of each matrix,
+the routines of `MatrixProduct.RowsApart.cs`: a product is the
+kernel's, in the arithmetic and the order of the kernel's level,
+wherever the rows and the columns of its matrices lie. What the first
+caller hands it is in its design, [*`MATMUL` of arrays and sections is
+the
+kernel's*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#matmul-of-arrays-and-sections-is-the-kernels).
+
+- **Blocks of the rows are brought together in the workspace**, half
+  a megabyte of a matrix at a time, and the routine the plan names is
+  run on each. A packed product reads with the step as it packs, and
+  one taken an element at a time reads where it lies, so neither
+  brings anything together.
+- **The plan is made from the whole product** and never again for a
+  block, since an order goes by the whole shape. Dividing a product
+  by its rows, or by the columns of the second matrix, changes no
+  bit; a column of the second matrix longer than a block is brought
+  together whole, since a sum is not to be split.
+- **A section's product is the bits of the same product of a copy**, at
+  every size and in either arithmetic: the bits are the order's, the
+  order is the level's and the shape's, and every routine gives its
+  order's bits. So each row of the product of every other row of a
+  matrix is the same row of the whole matrix's product, bit for bit,
+  wherever the two products take one order; which is everywhere but
+  where one of them is a product of one row or one column that takes
+  lanes and the other is not.
+- **A whole copy is not it.** It serves a product of ordinary size and
+  is what the language does of itself where storage that lies together
+  is asked for; but a matrix can be too large to copy, and a limit past
+  which another way is taken would be one more thing to hold the same
+  everywhere.
+- **Arrays that are not Fortran's want it too**: a view with a step for
+  each dimension, as this library's own arrays are to have, which its
+  first caller's
+  [`ROADMAP.md`](https://github.com/fortrania/dc-fortrania/blob/main/ROADMAP.md)
+  has.
+- **Two compilers were tried on it**, 2026-12-21, 64 rows taken every
+  other of 128, by 64 by 64, in microseconds:
+
+  | Build | Rows apart | Rows together | Copied together, then taken | Rows apart and together give one result |
+  |---|---|---|---|---|
+  | The reference compiler at `-O2`, its library | 440 | 44 | 68 | No |
+  | The reference compiler at `-O2`, written in line | 423 | 248 | 222 | Yes |
+  | The reference compiler at `-O3 -march=native` | 539 | 95 | 71 | No |
+  | The second compiler at `/O2 /fp:precise` | 269 | 183 | 274 | Yes |
+  | The second compiler at `/O3 /QxHost` | 530 | 60 | 87 | Yes |
+
+  Neither brings the rows together of itself, and each takes six to ten
+  times as long as on rows that lie together where it is built for
+  speed. The reference compiler's library gives other last bits for the
+  two, taking each another way.
+- **What is left of it** is a measurement, [`docs/planned/optimization.md`,
+  *Measurements still to
+  make*](../planned/optimization.md#measurements-still-to-make).
+
 ## Where the kernel stands beside compilers and libraries
 
 A snapshot: one machine, one day, every contender as it was then and
@@ -680,6 +765,17 @@ gained against the choice not taken, and no more.
     further behind: `Higher`'s sums there are more than its parts in
     turn and stay with the small tiles, and strict arithmetic has two
     operations for each product where fused has one.
+- **On hosted machines**, 2026-12-24, the benchmarks' ladder and
+  families beside OpenBLAS and oneMKL, on processors of x64 with
+  vectors of 512 bits and on Neoverse-N2. At 129 to 192 a side
+  `Medium` took 0.75 to 0.9 of the faster library's time on x64 and
+  its time on Arm; on sums of 2 to 8 products a quarter to three
+  fifths of it on Arm and within a tenth of it on x64; at 5 to 16 a
+  side its time on x64 and 0.44 to 0.69 of it on Arm. Behind on both:
+  `Higher`, by about 15 hundredths on cubes from 32 a side; a product
+  of one or two rows, 1.4 to 1.5 times OpenBLAS on x64; and on Arm a
+  product of few columns, 1.25 to 1.4 at 448 to 736 by 8, and
+  `Medium` behind `Higher` at 6 rows by 128 to 224.
 - **Where the kernel is behind**, each booked in
   [`docs/planned/optimization.md`, *Measurements still to
   make*](../planned/optimization.md#measurements-still-to-make):

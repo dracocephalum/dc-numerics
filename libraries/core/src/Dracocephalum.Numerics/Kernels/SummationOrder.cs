@@ -26,8 +26,9 @@ namespace Dracocephalum.Numerics.Kernels;
 /// block's depth after <c>.k</c> and the compensation after <c>.c</c>, as
 /// <c>T16-64.k256.c8</c>. The depth is what libraries of linear algebra
 /// call KC. A value nobody set is one sum from end to end, <c>P0</c>.
-/// <c>docs/planned/optimization.md</c> has the orders, what each costs and
-/// how near it comes.
+/// <c>docs/design/fused-arithmetic.md</c> has the orders, what each costs
+/// and how near it comes, from "Fused arithmetic has a level, and the
+/// order of a sum is a value" on.
 /// </remarks>
 internal readonly record struct SummationOrder(
     SummationKind Kind,

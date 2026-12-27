@@ -6,12 +6,11 @@ around each contender, and cases kept as data. One of the parts of what
 is planned, which [`PLANNED.md`](../../PLANNED.md) lists. What is built
 of it is [`tools/benchmarking`](../../tools/benchmarking/README.md).
 
-The kernel was written beside its first caller, the runtime of
-[Fortrania](https://github.com/fortrania/dc-fortrania), a translator of
-Fortran, and what follows was planned there. Where it says a context,
-a translation or a translated program, that caller is meant; a setting
-named for Fortrania is that caller's own, which the kernel does not
-read.
+Where what follows says a context, a translation or a translated
+program, the kernel's first caller is meant: [`PLANNED.md`, *Where a
+plan says a context, a translation or a translated program, the first
+caller is
+meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translated-program-the-first-caller-is-meant).
 
 ## Why one of our own
 
@@ -54,32 +53,17 @@ read.
   takes each case once a round. A figure is a ratio of two contenders
   within a round, and what is reported of it is over the rounds: the
   median, the least, and how far the rounds spread.
-- **Every contender on one processor.** They work in turn and never at
-  once, so one serves them all and stays awake and at speed from one to
-  the next. Left to the system, a shim that had waited its turn woke on
-  a processor that had slept: the reference against itself came to
-  between three quarters and twice its own time, and kept to one
-  processor to between 0.9 and 1.05.
-- **The driver off that processor's core, and a disturbed round set
-  aside.** The other thread of a core shares its caches: a neighbour
-  busy there took two to three times as long out of a copy, on the
-  machine measured, and little out of arithmetic alone. So the driver
-  keeps itself off every processor of the core the contenders are on,
-  as the system says which those are; and a round in which a contender
-  took half as long again as its median of the case is set aside
-  before the ratios are taken, with how many were. What a host puts on
-  a virtual machine's core is not the driver's to say, which is why
-  the second is there. Built; a run says where it was timed.
+- **Every contender on one processor, the driver off that processor's
+  core, and a disturbed round set aside**: built, with what each was
+  found by, [`tools/benchmarking`, *A quiet
+  core*](../../tools/benchmarking/README.md#a-quiet-core).
 - **A contender against itself in every run.** If that ratio is not
   near one, the run says so before it says anything else, and what the
   spread of it is sets how small a difference may be called one.
-- **It reads along a scan.** A contender's own time of a case is set
-  against its times of the cases either side, within one round, and
-  what is a quarter more or a fifth less is said; and where its result
-  stops having the reference's bits. Built, and what it was built
-  for: a contender's time against the reference's has the reference's
-  own steps in it, and its fastest times of two cases, taken minutes
-  apart, have the machine's. On its first run it showed the reference
+- **It reads along a scan**: built, [`tools/benchmarking`, *Reading
+  along a
+  scan*](../../tools/benchmarking/README.md#reading-along-a-scan). On
+  its first run it showed the reference
   compiler's dips where its rows fill its vectors; that the compiler
   writes a product in line while the three sizes multiply to no more
   than 30 cubed, where its bits part from strict arithmetic's; and
@@ -146,8 +130,8 @@ read.
   of a product of 512 by 510 by 8,192 are 67 megabytes, and a set of
   such would be gigabytes kept. The generator for sets that Fortran
   takes part in is one every language works out alike without a
-  number wrapping round: 48,271 times the last value, modulo two to
-  the 31st less one.
+  number wrapping round, `lehmer`: [`tools/benchmarking`, *A
+  shim*](../../tools/benchmarking/README.md#a-shim).
 - **The driver makes what only it can, as files**, for small cases:
   data built to a condition number wants an exact sum to build it. For
   Fortran they are unformatted sequential files.
@@ -211,36 +195,22 @@ read.
 
 ## Nearness
 
-- **The referee is a contender**, a shim that gives each value of a
-  case correctly rounded: for `matmul`, each sum kept as one whole
-  number of as many digits as it needs, and rounded once to the case's
-  type. So the driver wants nothing of what a case is here either. It
-  asks each contender for the values of its result, a line each, the
-  bits of a double; and counts how far each is from the referee's in
-  steps of the type from one value to the next. Built.
+- **The referee is a contender, and a contender that promises how
+  near it comes is held to it**: built, for the kernel's levels, with
+  every contender read in roundings beside, [`tools/benchmarking`,
+  *Reading how
+  near*](../../tools/benchmarking/README.md#reading-how-near) and [*A
+  promise held*](../../tools/benchmarking/README.md#a-promise-held).
 - **What it showed first**, of sums of 8 to 5,000 products of values
   over forty powers of two, in both precisions: the highest level of
   fused arithmetic gave the value correctly rounded for every element
   of every case; the levels below it and the reference compiler were
   some steps off in the mean and up to hundreds at the farthest, in
   the order of the levels where the sums are long.
-- **A contender that promises how near it comes is held to it.** A
-  contender's entry says so, `givesBounds`, and its shim then answers,
-  for a case, the most each value of its result may be from the exact
-  one; the driver wants nothing of where that comes from. It counts
-  the values past their bound, allowing the referee's own rounding
-  beside it, says how much of its promise the farthest used, and fails
-  the run where one is past. Built, for the kernel's levels.
-- **Every contender is read in roundings.** The referee says what one
-  rounding may cost each element, and each contender's farthest value
-  is given in so many: the scale a ceiling is counted in, for those
-  that promise none as well. Built.
-- **Data made to lose all a sum can**, the kind `ties`, which a shim
-  makes from the sizes alone: one product of one and products of half
-  a unit of it after, a way of meeting an order of adding to each
-  row. It reaches the ceilings of `Basic` and `Medium`. Built; data
-  that follows a sum which folds part sums, for `High` and `Higher`,
-  is not.
+- **Data made to lose all a sum can**, the kind `ties`, is built for
+  the ceilings of `Basic` and `Medium`, in the same section of the
+  tool's document; data that follows a sum which folds part sums, for
+  `High` and `Higher`, is not.
 - **Still to build**: data that cancels to a condition number asked
   for, which only the driver can make and so is handed to the shims;
   cases whose truth is known by how they were built, so that a fault
@@ -257,18 +227,17 @@ read.
 
 ## Other machines
 
-- **A workflow started by hand**, with the preset and the sets as what
-  it is given, and a limit of time: never on a change, nor by a clock.
+The workflow, started by hand and by nothing else, and a change set
+against what it changes in one run are built: [`tools/benchmarking`,
+*On the host's
+runners*](../../tools/benchmarking/README.md#on-the-hosts-runners). Of
+it:
+
 - **A hosted runner's figures are ratios within a job and no more.** A
   runner has four cores, 16 gigabytes and 14 of disk; its time moves by
   a few parts in a hundred to a fifth from run to run, and one name is
   given machines of several makes. What may be called a difference
   there is what the contender against itself allows.
-- **A change is set against what it changes in one run.** The
-  workflow builds another commit's kernel beside the one it runs, and
-  the contenders `kernel-base-*` are that kernel. Built, after an
-  evening of comparing runs that had drawn other machines, and ways of
-  planning that shared a method and slowed one another.
 - **A run says the widest vector the kernel takes there**, in the line
   of the machine: the processor's 512 bits where it has them, though
   the platform on some processors takes narrower ones of itself.
