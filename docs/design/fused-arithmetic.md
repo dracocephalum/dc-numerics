@@ -74,19 +74,35 @@ whose products are exact, keep to strict arithmetic whatever is chosen.
 
 ## Fused arithmetic has a level, and the order of a sum is a value
 
-The first of what [`docs/planned/optimization.md`, *How near fused
-arithmetic comes: a level, and an order for each
-sum*](../planned/optimization.md#how-near-fused-arithmetic-comes-a-level-and-an-order-for-each-sum)
-plans. Built: the setting and the order's value, which the product of
-matrices takes, [*A fused product takes each sum in the order its level
+The setting and the order's value, which the product of matrices
+takes, [*A fused product takes each sum in the order its level
 names*](#a-fused-product-takes-each-sum-in-the-order-its-level-names).
+What is open of the levels is in [`docs/planned/optimization.md`, *How
+near fused arithmetic comes: a level, and an order for each
+sum*](../planned/optimization.md#how-near-fused-arithmetic-comes-a-level-and-an-order-for-each-sum).
 
 - **The level is `ArithmeticAccuracy`**, five of them: `Basic`, the
   plain loop's, and `Medium`, `High`, `Higher` and `Highest` above it.
   It is the kernel's options', and `Higher` where nobody says. The
   kernel reads no setting and no environment variable: a caller that
   takes its level from one reads it on its own side and hands the
-  kernel the level, as the first caller does.
+  kernel the level, as the first caller does. A level never changes a
+  type nor takes an approximate function. A routine takes the level of
+  the kernel it was planned by, so a caller may hold kernels of
+  several levels for parts of its work.
+- **There is no level below `Medium`.** One sum for each block, as two
+  libraries of linear algebra take it, costs the same as `Medium` and
+  is further.
+- **A level is a floor.** A level's order gives at least the nearness
+  the level names, and more where more costs nothing: `High`'s parts
+  of 8 on a short sum, and the lanes of a matrix by a vector. Three
+  rules hold it:
+  - **The choice is worked out, never timed**: from the level and the
+    sizes, so that one input gives one result run after run.
+  - **It comes from a model of cost**, what was measured turned into
+    rules.
+  - **The tests hold the floor**, by the exact referee, and not which
+    order was taken above it.
 - **A level that is none is refused as a kernel is made.** The levels
   have numbers to keep their order, 0 for `Basic` and 2 to 5 above it
   with one kept free between; they are for programs compiled against
@@ -104,6 +120,25 @@ names*](#a-fused-product-takes-each-sum-in-the-order-its-level-names).
   `T16-64.k256.c8`, and a text that is no code is refused whole: a
   length with a sign or a space, tiers whose group is not a whole
   number of parts, a suffix twice or out of its place.
+
+  | Code | The order |
+  |---|---|
+  | `P128` | Parts of 128 products, each one sum, added one after another |
+  | `T16-64` | Tiers: parts of 16 added one after another into a group of 64, and the groups likewise |
+  | `C8` | A cascade: parts of 8 folded in pairs as a counter in binary carries, so that a block's parts make a tree |
+  | `D2` | Every product and every addition with its error kept and added at the end, Ogita, Rump and Oishi's Dot2 |
+  | `S8` | Stripes: eight sums under way along the sum, folded by halves, which is the order of the reference compiler's library on the machine measured on |
+
+  After the kind come the depth of a block, `.k256`, which libraries
+  of linear algebra call KC, and the compensation, `.c8`.
+- **The best part is as long as the square root of what it divides**:
+  a sum's error grows with the length of a part and with how many
+  parts are added one after another, and the two are equal there. In
+  blocks of 256 that is 16, at every length of sum, since the blocks
+  are added apart; and 8 for a sum shorter than a group of 64. A
+  cascade of parts of 4 matched the reference compiler's library at 32
+  products and cost a seventh more than parts of 8 for a twenty-fifth
+  less error: left out.
 - **`SummationOrder.Choose` gives a level's order for a product's
   shape**: `P128.k256.c8` for `Medium`; for `High`, `P8.k256.c8` up to
   64 products and `T16-64.k256.c8` above; `C8.k256.c8` for `Higher`;
@@ -164,8 +199,29 @@ sum*](#the-adding-of-blocks-is-compensated-in-a-long-sum).
     cascade, read the same in both.
   - **On the tiles a cascade of parts of 8 now takes what tiers of
     parts of 8 take**, 0.95 to 1.00 of their time, from 1.04 to 1.20.
-    What is left of `Higher`'s cost is its parts being short, and the
-    tiles: in the plan.
+  - **What `Higher` costs over `Medium` is of the folding, and not of
+    the tiles.** A sum folded in parts of 8 has an addition more for
+    every 8 products, so 1.125 times `Medium`'s time is the least it
+    can take. On cubes, on hosted machines, 2026-12-24, a commit's
+    kernel beside another's in one run: packed it takes 1.14 to 1.18
+    on Neoverse-N2, which is that least, 1.19 to 1.25 in vectors of
+    512 bits and 1.26 to 1.35 in 256; read where it lies, 32 to 96 a
+    side, 1.34 to 1.42 on Neoverse-N2, 1.3 to 1.5 on a Xeon of 512
+    bits and 1.04 to 1.11 on an EPYC of 256. With parts of 32 it
+    takes `Medium`'s time everywhere.
+  - **Tried, and brought back**: the folding of four parts written
+    out, so that three of four ask no loop which levels to carry to;
+    and a part's eight steps written out with no loop around them.
+    Neither gained on any machine by more than a run's noise. Both
+    lost on Neoverse-N2, to 1.87 times `Medium`: in the longer method
+    the platform's compiler no longer found that two products
+    multiply by the same value, and copied it for the second, an
+    operation more on the pipes the products need. Where it stops
+    finding it was not looked for.
+  - **The code the compiler makes is not what is wrong**: on
+    Neoverse-N2 a step is two rows read, four values, and eight
+    products fused into eight sums, and nothing on the stack; read on
+    a hosted runner. What is left of it is in the plan.
 - **A large product is packed and taken by a tile of 2 vectors of rows
   by 14 columns** in vectors of 512 bits, 3 by 4 in narrower ones, in
   blocks of 256 rows and of the order's depth, 256 for every level. The
@@ -293,7 +349,9 @@ Every level but `Highest` asks it from eight blocks on, 2,048 products:
 
 How much it costs, as a ratio of time to the same order without,
 vectors of 512 bits: 1.11 to 1.16 for `Medium`, 1.05 to 1.3 for `High`,
-1.01 to 1.1 for `Higher`, at 2,048 to 8,192 products summed.
+1.01 to 1.1 for `Higher`, at 2,048 to 8,192 products summed. With
+blocks of 128 it cost four tenths where blocks of 256 cost one, which
+is why a block is of 256.
 
 ## A matrix by a vector takes its sums in eight lanes
 

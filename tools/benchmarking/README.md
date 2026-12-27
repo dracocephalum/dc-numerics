@@ -188,10 +188,10 @@ product and its timing, is one file that each compiles:
 The workflow `Benchmarks`, started by hand and by nothing else, runs a
 preset on each of the host's runners it lists, each another processor:
 
-    gh workflow run Benchmark -f preset=libraries
-    gh workflow run Benchmark -f preset=quick -f sets=ladder -f contenders=openblas,kernel-medium,kernel-higher
+    gh workflow run Benchmarks -f preset=libraries
+    gh workflow run Benchmarks -f preset=quick -f sets=ladder -f contenders=openblas,kernel-medium,kernel-higher
 
-    gh workflow run Benchmark -f preset=libraries -f mkl=true
+    gh workflow run Benchmarks -f preset=libraries -f mkl=true
 
 It runs on Linux of x64 and of Arm64 and on Windows of x64. A runner has
 the reference compiler. On Linux the workflow installs OpenBLAS and
@@ -220,7 +220,7 @@ after. The workflow takes a commit to build beside the one it runs,
 `base`, and the contenders `kernel-base-basic`, `-medium`, `-high` and
 `-higher` are that commit's kernel, in the same run on the same machine:
 
-    gh workflow run Benchmark --ref my-branch -f preset=quick -f sets=cubes -f base=main -f contenders=kernel-base-medium,kernel-medium,kernel-base-higher,kernel-higher
+    gh workflow run Benchmarks --ref my-branch -f preset=quick -f sets=cubes -f base=main -f contenders=kernel-base-medium,kernel-medium,kernel-base-higher,kernel-higher
 
 On a machine of one's own they want the name `base` in
 `suite.local.json`: a checkout of the other commit, its kernel's shim
@@ -283,7 +283,12 @@ contender: a difference no larger than that says nothing.
 Every contender is kept to one logical processor, the third unless
 `--core` says another, and the driver keeps itself off every processor
 of that one's core, as the system says which those are: the other
-thread of a core shares its caches. A run says what it did:
+thread of a core shares its caches. Left to the system, a shim that
+had waited its turn woke on a processor that had slept: the reference
+against itself came to between three quarters and twice its own time,
+and kept to one processor to between 0.9 and 1.05. A neighbour busy on
+the core took two to three times as long out of a copy, on the machine
+measured, and little out of arithmetic alone. A run says what it did:
 
     Every contender on processor 2, whose core has 2 and 3; the driver kept off that core.
 

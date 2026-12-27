@@ -30,13 +30,16 @@ namespace Dracocephalum.Numerics.Kernels;
 /// its sum once, and takes a sum in the order its level names. The level
 /// is the kernel's options', <see cref="KernelOptions"/>, with what else
 /// a routine works by.
-/// <c>docs/planned/optimization.md</c> has both kinds of arithmetic and
+/// <c>docs/design/optimization.md</c>, "The kernel's routines give the
+/// textbook's bits at their first level, as fast as that allows", and
+/// <c>docs/design/fused-arithmetic.md</c>, "Fused arithmetic has a
+/// level, and the order of a sum is a value", have both kinds, and
 /// the rule between them. A routine takes addresses and lengths, holds
 /// nothing, and knows nothing of who calls it.
 /// </remarks>
 internal static unsafe partial class MatrixProduct
 {
-    /// <summary>Plans a product of two matrices from its sizes: the arithmetic the process chose, the backend the platform has, the routine, and the workspace it wants.</summary>
+    /// <summary>Plans a product of two matrices from its sizes: the arithmetic of the kernel's level, the backend the platform has, the routine, and the workspace it wants.</summary>
     /// <typeparam name="T">The type of an element.</typeparam>
     /// <param name="settings">What the kernel works by.</param>
     /// <param name="rows">How many rows the first matrix and the product have.</param>

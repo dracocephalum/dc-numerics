@@ -16,6 +16,10 @@ namespace Dracocephalum.Numerics;
 /// <remarks>
 /// Where its parts come from is not the kernel's to know: whoever makes
 /// a kernel says them, and the kernel reads no setting and no environment
-/// variable. <c>docs/design/optimization.md</c> has what each does.
+/// variable. <c>docs/design/fused-arithmetic.md</c> has the levels, under
+/// "Fused arithmetic has a level, and the order of a sum is a value",
+/// and <c>docs/design/optimization.md</c> the widths of a vector, under
+/// "The kernel's routines give the textbook's bits at their first level,
+/// as fast as that allows".
 /// </remarks>
 public sealed record KernelOptions(ArithmeticAccuracy ArithmeticAccuracy = ArithmeticAccuracy.Higher, int MaxVectorBitWidth = int.MaxValue);

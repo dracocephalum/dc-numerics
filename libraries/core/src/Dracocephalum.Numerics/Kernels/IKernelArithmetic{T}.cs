@@ -18,7 +18,11 @@ namespace Dracocephalum.Numerics.Kernels;
 /// </summary>
 /// <typeparam name="T">The type of an element.</typeparam>
 /// <remarks>
-/// <c>docs/planned/optimization.md</c> has both kinds of arithmetic and
+/// <c>docs/design/optimization.md</c>, "The kernel's routines give the
+/// textbook's bits at their first level, as fast as that allows", and
+/// <c>docs/design/fused-arithmetic.md</c>, "Fused arithmetic rounds a
+/// product and its sum once, and takes a long sum in parts", have both
+/// kinds of arithmetic, and
 /// what each guarantees. Every member gives the same bits for one element
 /// whichever width it is called at, which is what lets a backend change
 /// speed and never a bit.
