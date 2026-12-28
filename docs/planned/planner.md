@@ -485,12 +485,15 @@ meant*](../../PLANNED.md#where-a-plan-says-a-context-a-translation-or-a-translat
   kernel's bit for bit where it is given them. Nothing of either is
   kept in the repository: a library the benchmarks set the kernel
   beside is installed by their workflow, or named by a file the
-  repository ignores, [`benchmarks.md`](benchmarks.md).
+  repository ignores,
+  [`tools/benchmarking`](../../tools/benchmarking/README.md#what-it-needs).
 - **Other processors are measured as they are met**: those of AMD, of
   Intel and of Arm that a hosted machine turns out to be, by the
   benchmarks' workflow, in ratios within one run and never in times,
-  [`benchmarks.md`, *Other
-  machines*](benchmarks.md#other-machines). The bits of a level are
+  [`docs/design/benchmarks.md`, *A hosted runner's figures are ratios
+  within a job and no
+  more*](../design/benchmarks.md#a-hosted-runners-figures-are-ratios-within-a-job-and-no-more).
+  The bits of a level are
   held on them: [`docs/design/optimization.md`, *Made fast on one
   machine, and one result on every machine
   tried*](../design/optimization.md#made-fast-on-one-machine-and-one-result-on-every-machine-tried).

@@ -226,6 +226,12 @@ sum*](#the-adding-of-blocks-is-compensated-in-a-long-sum).
   by 14 columns** in vectors of 512 bits, 3 by 4 in narrower ones, in
   blocks of 256 rows and of the order's depth, 256 for every level. The
   first block's sums are stored and the product is never cleared.
+  - **At 256 bits 3 by 4 fills the registers.** On a processor of 256
+    bits a routine has 16, and 12 sums, the 3 vectors read of the
+    first matrix and one value of the second fill them. Tried against
+    it with the platform held to such a processor's instructions, a
+    fused product of 256 by 252 by 256: 2 by 6 took 1.05 times as
+    long, 4 by 3 from 1.04 to 1.18, and 1 by 12 from 1.15 to 1.22.
 - **A tile the product's edge cuts is taken whole, apart.** The panels
   are packed with zeros past the edge, the micro-kernel that takes every
   other tile fills a tile of its own, and what the product has of it is

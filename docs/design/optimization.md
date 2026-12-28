@@ -58,10 +58,13 @@ result at once; a product and a sum are two instructions, never one.
 - **The vectors are the platform's own types**, which the platform's
   compiler turns into the processor's instructions: of the widest the
   processor has, 512, 256 or 128 bits, or of fewer where a caller says
-  so, `KernelOptions.MaxVectorBitWidth`. What was measured of the
-  widths is in the first caller's design, with its settings for them:
-  [*The kernel takes vectors of 512 bits where the processor has
-  them*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#the-kernel-takes-vectors-of-512-bits-where-the-processor-has-them).
+  so, `KernelOptions.MaxVectorBitWidth`. Which is taken, and what
+  the wider gain, is [*The kernel takes vectors of 512 bits where the
+  processor has
+  them*](#the-kernel-takes-vectors-of-512-bits-where-the-processor-has-them).
+  The first caller's settings for the width are in its design, under
+  [the same
+  heading](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#the-kernel-takes-vectors-of-512-bits-where-the-processor-has-them).
   A narrower or a wider vector changes the speed and not a bit.
 - **No vectors at all gives the same bits**: a kernel held to none by
   that option has the dispatch take `Scalar`, and so has
@@ -101,6 +104,37 @@ result at once; a product and a sum are two instructions, never one.
   the first caller's
   [`GLOSSARY.md`](https://github.com/fortrania/dc-fortrania/blob/main/GLOSSARY.md).
 
+## The kernel takes vectors of 512 bits where the processor has them
+
+`KernelVectors`, which every plan asks with the most bits its kernel's
+options allow.
+
+- **The platform's preference is not the processor's ability.** On
+  processors that slow their clock a little under vectors of 512 bits
+  the platform prefers 256, and `Vector512.IsHardwareAccelerated` says
+  no; `Avx512F.IsSupported` says yes, and code that asks for vectors of
+  512 bits is compiled to them all the same: the fused micro-kernel of
+  28 sums came out as 28 fused operations on registers of 512 bits with
+  no setting made.
+- **The kernel asks the processor**, `KernelVectors.HasWide`: the
+  reference compiler's library and the libraries of linear algebra take
+  512 bits there unasked, and a product of matrices is no scattered use
+  of a vector. Through a context, the same source translated and
+  compiled, a large fused product took 1.7 times the reference
+  compiler's time by the platform's preference and 0.7 by the
+  processor's.
+- **What the wider vectors gain**, no option set, against those the
+  platform prefers: 0.42 to 0.58 of the time for every arithmetic at
+  64 by 56 by 64 and at 256 by 252 by 256.
+- **A caller's cap is compared as one number**,
+  `KernelOptions.MaxVectorBitWidth`: 512 or more is vectors of 512
+  bits where the processor has them; 256 up to 512, those of 256 where
+  it has those; 128 up to 256, those of 128, which every processor of
+  the x64 and Arm64 architectures has, so that the micro-kernels a
+  processor of Arm takes can be tried on any machine; and less than
+  128, zero among them, no vector at all, the scalar backend. A cap
+  below zero is refused as the kernel is made.
+
 ## A large product is packed and taken by micro-kernels
 
 `MatrixProduct.Simd.MultiplyPacked`, taken where a product is large enough
@@ -123,6 +157,10 @@ what is planned of them is in
   gets them is [*The kernel's workspace is the caller's, and a context
   takes it from its
   heap*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optimization.md#the-kernels-workspace-is-the-callers-and-a-context-takes-it-from-its-heap).
+- **The blocks' sizes were measured**, 128 of the shared dimension by
+  512 rows, `BlockDepth` and `BlockHeight`, against 128 by 256, 256 by
+  64, 512 by 32 and 128 by 1,024: each was slower on the largest
+  product, by up to half, and none clearly faster on the smaller ones.
 - **A micro-kernel calls nothing.** The platform's compiler gives a
   routine that calls nothing every register the processor has; in one
   that makes a call, values kept through a loop stay in the registers a
@@ -593,12 +631,60 @@ kernel's*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optim
   a megabyte of a matrix at a time, and the routine the plan names is
   run on each. A packed product reads with the step as it packs, and
   one taken an element at a time reads where it lies, so neither
-  brings anything together.
+  brings anything together: packing copies a block of each matrix
+  whatever is done, and bringing nine elements together cost more
+  than their product.
 - **The plan is made from the whole product** and never again for a
   block, since an order goes by the whole shape. Dividing a product
   by its rows, or by the columns of the second matrix, changes no
   bit; a column of the second matrix longer than a block is brought
   together whole, since a sum is not to be split.
+- **A long sum, whose blocks are added with their errors, is taken a
+  block of its depth at a time**, each packed or brought together as
+  the product it is.
+- **Every other row, and rows taken backwards, are brought together a
+  vector at a time**: steps of 2, -1 and -2, of elements of eight and
+  of four bytes whatever they hold, where the platform has vectors of
+  256 bits. Two vectors that share an element are read, and the
+  elements wanted put in order, so that the last element read is the
+  last one wanted; rows that fill no vector are taken as a vector
+  that ends with the column's last row. Any other step, and a column
+  shorter than a vector, is taken an element at a time, four to a
+  turn.
+  - **One element at a time took about two cycles each**, where a
+    product takes eight elements in less than one; the processor's
+    own instruction for elements that lie apart took eight.
+  - **The vectors stored are as wide as the product reads**, for
+    elements of eight bytes: a vector read from what two narrower
+    ones have just stored waits for both to reach memory, which cost
+    a product of 16 a side a third of its time.
+  - **In vectors of 512 bits it is the processor's instruction that
+    takes any eight elements of two vectors**: by the platform's
+    shuffle of one vector, each vector's elements were checked and
+    the halves joined, and a column waited on the one before.
+  - **Which way is chosen once for a block**, not for each column:
+    chosen for each, it cost a short column more than it saved.
+- **A block of rows has its part of the product worked out beside and
+  copied in**, since a routine stores columns as far apart as it has
+  rows; a first matrix that fits one block has none.
+- **Rows that lie together go the way they went**, and one row, or
+  one product in each sum, has no next row to lie apart from.
+- **Tested**: against the bytes of the same product of copies, in
+  strict arithmetic and at each level, at a shape for every kind of
+  routine, with steps of either sign for each matrix, in blocks small
+  enough that a shape is taken in several; with narrower vectors and
+  none, single precision and integers. A step left out of the
+  bringing together fails 218 cases; a block of the product copied to
+  the first rows, 127; a block of rows read from the wrong rows, 127;
+  the second matrix's block read as it lay before, 23; and the blocks
+  laid over one another in the workspace, 7. The packed routines of
+  each width are held so too, with rows and a column their tiles
+  leave and sums of several blocks: a step left out of one of their
+  six readings fails 7 to 40 cases. Every length of column around the
+  vectors' widths is taken with each of those steps, in both
+  precisions and integers of both sizes: a wrong element in one of
+  the vectors' orders fails 16 to 85 cases, one in the turn of four
+  130, and a step left out of the smallest products' reading 37.
 - **A section's product is the bits of the same product of a copy**, at
   every size and in either arithmetic: the bits are the order's, the
   order is the level's and the shape's, and every routine gives its
@@ -635,6 +721,25 @@ kernel's*](https://github.com/fortrania/dc-fortrania/blob/main/docs/design/optim
 - **What is left of it** is a measurement, [`docs/planned/optimization.md`,
   *Measurements still to
   make*](../planned/optimization.md#measurements-still-to-make).
+
+## Nothing that grows with the matrices is on the stack
+
+- **What a routine keeps there is small whatever the product**: a
+  tile's sums, what a cascade holds, a few rows padded to a vector
+  where the processor reads none under a mask, one row brought
+  together of up to 4,096 elements, and the sums of a block of a
+  product of no more than 1,024 elements: some tens of kilobytes at
+  most. The panels, the blocks brought together and every copy of a
+  matrix are in the workspace, which is the caller's to bring.
+- **A thread's stack is a megabyte on some systems**, and a caller
+  does not always choose it.
+- **The race of the contenders showed what that spares a program**:
+  one compiler's code, built for speed, kept the product of two
+  matrices of 1,024 by 1,020 on the stack before storing it, 8
+  megabytes, and stopped the process on a thread with a stack of one
+  megabyte and of four; it has an option that moves such a value to
+  the heap. The kernel, and every other contender, ran every shape on
+  a stack of one megabyte.
 
 ## Where the kernel stands beside compilers and libraries
 
@@ -796,9 +901,9 @@ gained against the choice not taken, and no more.
 - **BLIS is not made for the smallest products**, which it packs as it
   does the large; its figures there say so and nothing else of it.
 - **One contender needed a larger stack than a thread is given**; the
-  race ran on a thread with one of 512 MB for it. The kernel keeps
-  nothing there but what a routine's own variables take: its panels
-  are in the caller's workspace.
+  race ran on a thread with one of 512 MB for it. What the kernel
+  keeps there is [*Nothing that grows with the matrices is on the
+  stack*](#nothing-that-grows-with-the-matrices-is-on-the-stack).
 
 ## Made fast on one machine, and one result on every machine tried
 
