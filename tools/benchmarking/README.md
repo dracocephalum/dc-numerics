@@ -198,7 +198,7 @@ stand to the system's own and to the original they are ported from.
 | `original` | the CORE-MATH project's, which the library's are ported from, by the C compiler for the processor it runs on, [`shims/original`](suites/functions/shims/original/functions.c); wants `{core-math}`, where a machine has its source |
 
 A set is a function, and a case of it is how many numbers and the whole
-numbers they lie between, as `1024x-10x10`: numbers a turn or two either
+numbers they lie between, as `50000x-10x10`: numbers a turn or two either
 side of nothing, numbers up to a million, and numbers too large to be
 brought into range the quick way. The numbers are the driver's
 generator's, spread evenly, and one repetition works the function out

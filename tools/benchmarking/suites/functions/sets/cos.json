@@ -3,11 +3,16 @@
   // most programs ask; of numbers up to a million, which are brought
   // into range the same way; and of numbers too large for that way.
   // A case is how many numbers, and the whole numbers they lie between.
+  // They are many, since a processor learns the turns a function takes
+  // over a few numbers that come round again, which flatters a
+  // function that takes many: of a thousand numbers the system's own
+  // ran a third faster than of fifty thousand, and the library's the
+  // same.
   "generator": "lehmer",
   "kind": "cos",
   "types": [ "double" ],
   "seed": 1,
   "cases": [
-    [ 1024, -10, 10 ], [ 1024, -1000000, 1000000 ], [ 1024, 4294967296, 1099511627776 ]
+    [ 50000, -10, 10 ], [ 50000, -1000000, 1000000 ], [ 50000, 4294967296, 1099511627776 ]
   ]
 }
