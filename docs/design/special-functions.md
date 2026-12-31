@@ -92,9 +92,9 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   function called outright with every method compiled in full: the sine
   and the cosine in half the time on Linux on x64, 0.6 on macOS on x64,
   and 0.7 to 0.9 on Linux on Arm64, on Windows on x64 and on Arm64 and
-  on macOS on Arm. The two at once in 0.6 of the system's call for both
-  on Linux on x64, 0.8 to 0.9 on Windows and on macOS, and level with it
-  on Linux on Arm64.
+  on macOS on Arm. The two at once in 0.45 to 0.75 of the system's call
+  for both on Linux on x64, by the processor, about 0.75 on Windows,
+  0.85 on macOS and 0.9 on Linux on Arm64.
 - **What made it so was found in the compiled code**, and none of it
   changes a bit of a result:
   - *The sign by a multiplication.* A result is negative for about every
@@ -113,6 +113,11 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     The quick way here writes each of those steps fused, which took a
     fifth of its instructions away. What it gives is still held against
     the original on every one of the hardest numbers.
+  - *Nothing kept across a call.* The two at once ask together whether
+    the quick way has the sine and has the cosine, and the slow way is
+    one call made last. Were each asked and mended in turn, what the
+    quick way holds would have to outlast a call, and the compiler
+    would save registers for it on the way in, on every call.
 
 ### Trade-offs taken with a function rounded correctly
 
