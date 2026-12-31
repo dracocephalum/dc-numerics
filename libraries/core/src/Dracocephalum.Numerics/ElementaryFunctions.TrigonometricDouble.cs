@@ -32,6 +32,7 @@ using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using static Dracocephalum.Numerics.PairArithmetic;
 
 namespace Dracocephalum.Numerics;
 
@@ -1252,32 +1253,5 @@ public static partial class ElementaryFunctions
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static UInt128 Wide(ReadOnlySpan<ulong> table, int index) => new(table[(index * 2) + 1], table[index * 2]);
-
-        // The sum of two doubles of which the first is the larger, and
-        // what the sum leaves out.
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static double AddQuickly(double x, double y, out double error)
-        {
-            var s = x + y;
-            var z = s - x;
-            error = y - z;
-            return s;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static double AddPairs(double xh, double xl, double yh, double yl, out double low)
-        {
-            var high = AddQuickly(xh, yh, out var error);
-            low = (xl + yl) + error;
-            return high;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static double MultiplyPairs(double xh, double xl, double ch, double cl, out double low)
-        {
-            var high = xh * ch;
-            low = Math.FusedMultiplyAdd(xh, cl, xl * ch) + Math.FusedMultiplyAdd(xh, ch, -high);
-            return high;
-        }
     }
 }

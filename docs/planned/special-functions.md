@@ -19,8 +19,7 @@ another C library, are then replaced by those rounded correctly.
 - **In this order:**
   1. The sine, the cosine and the two at once, tuned until what is left
      is what the platform's compiler allows, with what they share drawn
-     out as helpers and the way of porting written down. The three are
-     built and tuned; the helpers and the written way are left.
+     out as helpers and the way of porting written down. Built.
   2. The rest in double precision by family, each ported, held against
      the original on its hardest numbers and timed, and tuned no
      further than that way gives: exponentials and logarithms; the
@@ -35,7 +34,9 @@ another C library, are then replaced by those rounded correctly.
   [`tools/function-porting`](../../tools/function-porting/README.md);
   and the suite `functions` of
   [`tools/benchmarking`](../../tools/benchmarking/README.md), which
-  times a port against the system's own and the original.
+  times a port against the system's own, the original and other
+  libraries'; and the way of porting,
+  [`docs/rules/porting-a-function.md`](../rules/porting-a-function.md).
 - **Slower in the original than the systems' own:** the tangent, by
   1.6 to 5 times, and the power, by 2 to 3. Other sources of functions
   rounded correctly are to be looked at for those two in the last
