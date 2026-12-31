@@ -5,6 +5,8 @@
 //                    how many numbers it takes and how many it gives
 //   check <folder>   holds each function against <folder>/<original's
 //                    name>.bin, which native/values.sh has the original write
+//   tables <file>    writes the tables and the named numbers of a C source
+//                    as members of a C# class, each number to the bit
 using System.Globalization;
 using Dracocephalum.Numerics.FunctionPorting;
 
@@ -44,7 +46,15 @@ switch (args)
         // A run that held nothing has shown nothing.
         return isAllSame && checkedCount > 0 ? 0 : 1;
 
+    case ["tables", var file]:
+        foreach (var table in CSource.ReadTables(await File.ReadAllTextAsync(file).ConfigureAwait(false)))
+        {
+            Console.WriteLine(CSharpTable.Write(table).ReplaceLineEndings());
+        }
+
+        return 0;
+
     default:
-        await Console.Error.WriteLineAsync("Usage: Dracocephalum.Numerics.FunctionPorting list | check <folder>").ConfigureAwait(false);
+        await Console.Error.WriteLineAsync("Usage: Dracocephalum.Numerics.FunctionPorting list | check <folder> | tables <file>").ConfigureAwait(false);
         return 2;
 }

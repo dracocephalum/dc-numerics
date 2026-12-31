@@ -1,8 +1,9 @@
 # function-porting
 
 What a port of a function from an original that rounds correctly needs
-beside the port itself: the check that holds each port against its
-original, to the bit.
+beside the port itself: the tables of the original's source written as
+C#, and the check that holds each port against its original, to the
+bit.
 
 | | |
 |---|---|
@@ -16,8 +17,21 @@ original, to the bit.
 The library's elementary functions that are rounded correctly are ported
 from the [CORE-MATH project](https://core-math.gitlabpages.inria.fr/),
 whose every function comes with a list of the cases hardest to round.
+A port begins with the source's tables, hundreds of numbers that are
+not to be typed:
+
+- **`tables <file>`** reads a C source and writes each table and each
+  named number it declares as a member of a C# class: a span of doubles
+  or of whole numbers, a number of 128 bits as two of 64 with the lower
+  first. A double is read from the hexadecimal the source writes it in,
+  written as the shortest decimal that reads back to it, and read back
+  to see that it does. Each member says the source's name and line.
+  What the tool does not take, a table of a type of several parts or a
+  number the source works out, it says in a remark where the member
+  would be, and that is the porter's to write.
+
 A port is right when it gives, of every case in that list, the bits the
-original gives. This tool holds it to that:
+original gives. The tool holds it to that:
 
 - **`native/values.sh`** fetches the original as it was at one commit,
   builds each function with `native/values.c`, and has it write its
@@ -49,6 +63,11 @@ repository's root, with a folder to work in that is outside the tree:
     $tool list | bash tools/function-porting/native/values.sh <folder>
     $tool check <folder>
 
+To write a source's tables, with a file of the original's on the
+machine:
+
+    $tool tables <the original>/src/binary64/sin/sin.c
+
 A function named after the folder takes that one alone, by the
 original's name: `values.sh <folder> sin`. Where the C compiler is not
 `cc`, name it in `CC`. Where the machine has a clone of the original
@@ -76,6 +95,10 @@ clone of the original to take the commit from.
 - **A function of one number is also asked of each case with the other
   sign**, which doubles the cases and holds the port's handling of the
   sign.
+- **A written table is a draft of the port's.** Its names are the
+  source's, with a first letter made a capital, and the porter gives
+  each the name the port calls it by and the remark that says what it
+  is. The numbers are what is not to be touched.
 - **It is no test of the suite's.** The lists are millions of cases and
   need a C compiler, so the library's own tests keep a fingerprint of
   each function's results instead, and this is run by hand.
