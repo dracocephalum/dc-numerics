@@ -71,7 +71,7 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   which is nearly always, that is the answer; otherwise it is worked out
   again in whole numbers of 128 bits.
 - **Ported to the bit.** The tables are taken from the source by a
-  script, each double as a decimal that reads back to the same bits, and
+  tool, each double as a decimal that reads back to the same bits, and
   every sum and product is in the order the C writes it. Set beside the
   original
   built as it is, on Linux on x64 and on Arm64 and on macOS on Arm, on
