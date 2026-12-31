@@ -11,6 +11,8 @@
 name: Benchmarks
 
 on:
+  push:
+    branches: [41-functions-other-libraries]
   workflow_dispatch:
     inputs:
       suite:
@@ -69,7 +71,7 @@ jobs:
       # One runner's failure says nothing of another's processor.
       fail-fast: false
       matrix:
-        runner: ${{ fromJSON(inputs.runners || '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025"]') }}
+        runner: ${{ fromJSON(inputs.runners || '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "macos-15", "windows-11-arm"]') }}
     defaults:
       run:
         working-directory: tools/benchmarking
@@ -123,7 +125,7 @@ jobs:
       # musl as the system packages it, with the command that builds a
       # program with it: the contender `musl` of the suite functions.
       - name: Install musl
-        if: inputs.suite == 'functions' && runner.os == 'Linux'
+        if: (inputs.suite || 'functions') == 'functions' && runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends musl-tools > /dev/null
@@ -134,10 +136,10 @@ jobs:
       # from where its authors publish it and kept nowhere. The script
       # writes the suite's local file, which says where they are.
       - name: Fetch the sources of the functions
-        if: inputs.suite == 'functions'
+        if: (inputs.suite || 'functions') == 'functions'
         run: bash suites/functions/libraries.sh "$RUNNER_TEMP/libraries"
       - name: The reference compiler
-        if: inputs.suite != 'functions'
+        if: (inputs.suite || 'functions') != 'functions'
         run: gfortran --version | head -n 1
       - name: Build the driver
         run: |
@@ -145,8 +147,8 @@ jobs:
           dotnet build Dracocephalum.Numerics.Benchmarking.slnx -c Release --no-restore --verbosity quiet
       - name: Run
         env:
-          SUITE: ${{ inputs.suite || 'matmul' }}
-          PRESET: ${{ inputs.preset || 'libraries' }}
+          SUITE: ${{ inputs.suite || 'functions' }}
+          PRESET: ${{ inputs.preset || 'quick' }}
           SETS: ${{ inputs.sets }}
           CONTENDERS: ${{ inputs.contenders }}
           TIME_LIMIT: ${{ inputs.time-limit || '900' }}
