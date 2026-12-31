@@ -11,8 +11,6 @@
 name: Function check
 
 on:
-  push:
-    branches: [38-function-porting-check]
   workflow_dispatch:
     inputs:
       functions:
