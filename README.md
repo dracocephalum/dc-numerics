@@ -17,6 +17,12 @@ nothing of who calls it, and is meant to serve other callers in time.
 Until then, what it gains and in what order follows what Fortrania
 needs.
 
+It also has the functions of one number, the sine, the logarithm and
+their like, rounded correctly as the standard for floating-point
+arithmetic recommends, where the systems' own libraries each round
+their own way: the table of them, built and planned, is in
+[`libraries/core/README.md`](libraries/core/README.md#the-functions-of-one-number).
+
 ## What is in here
 
 Each category folder holds independent components, one solution each. The
