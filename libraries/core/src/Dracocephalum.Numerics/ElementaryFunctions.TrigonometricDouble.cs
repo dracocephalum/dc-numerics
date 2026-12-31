@@ -112,14 +112,24 @@ public static partial class ElementaryFunctions
         private const double HardCosine3 = 7.1525573730470275e-07; // 0x1.800000000009p-21
         private const double HardCosine4 = 1.0728836059570827e-06; // 0x1.20000000000f3p-20
 
+        // Where in the tables of the quick way the second begins, in bytes,
+        // and the signs, in doubles. A row is four doubles, 32 bytes, so the
+        // seven bits of an index are moved to where they count rows.
+        private const int SecondTable = 128 * 4 * sizeof(double);
+        private const int Signs = 2 * 128 * 4;
+
         private const double TwoToMinus16 = 1.52587890625e-05;
         private const double TwoToMinus54 = 5.5511151231257827e-17;
         private const double TwoToMinus68 = 3.3881317890172014e-21;
         private const double TwoToMinus1022 = 2.2250738585072014e-308;
 
-        // For each j below 128, the sine of j pi over 2 to the 7th in two
-        // doubles and its cosine in two.
-        private static ReadOnlySpan<double> U1 =>
+        // The tables of the quick way, one after another so that one address
+        // reaches them all. First, for each j below 128, the sine of j pi
+        // over 2 to the 7th in two doubles and its cosine in two; then the
+        // same of j pi over 2 to the 14th; then one, and one below nothing,
+        // which a result is multiplied by for its sign, since a jump would
+        // guess wrong for every other number.
+        private static ReadOnlySpan<double> Quick =>
         [
             0.0, 0.0, 1.0, 0.0,
             0.024541228522912288, -9.1868490125778782e-20, 0.99969881869620425, -2.9851486403799753e-17,
@@ -249,12 +259,6 @@ public static partial class ElementaryFunctions
             0.073564563599667426, -2.7784941506273593e-18, -0.99729045667869021, -9.1647695371101735e-18,
             0.049067674327418015, -6.7961037205182801e-19, -0.99879545620517241, 1.2291693337075465e-17,
             0.024541228522912288, -9.1868490125778782e-20, -0.99969881869620425, 2.9851486403799753e-17,
-        ];
-
-        // For each j below 128, the sine of j pi over 2 to the 14th in two
-        // doubles and its cosine in two.
-        private static ReadOnlySpan<double> U2 =>
-        [
             0.0, 0.0, 1.0, 0.0,
             0.00019174759731070332, -1.119359730219912e-20, 0.99999998161642933, -4.044406916806987e-17,
             0.00038349518757139556, 2.5865284466133177e-20, 0.99999992646571789, -4.0976445165762006e-17,
@@ -383,6 +387,7 @@ public static partial class ElementaryFunctions
             0.023966154951147213, 4.775130940234958e-19, 0.99971277045802387, 3.965310689208705e-17,
             0.024157847032299864, -1.7070630703102177e-18, 0.99970815662710488, -3.3511367028085517e-17,
             0.024349538225237534, -1.2148277290519903e-18, 0.99970350603977465, -2.4490873565944873e-17,
+            1.0, -1.0,
         ];
 
         // One over two pi, downwards, to 1,280 bits: the first entry is
@@ -619,6 +624,7 @@ public static partial class ElementaryFunctions
         /// <param name="x">The number, an angle in radians.</param>
         /// <param name="flags">Is told each flag raised.</param>
         /// <returns>sin(x).</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double Sin<TFlags>(double x, ref TFlags flags)
             where TFlags : struct, IFloatingPointStatusFlagSink
         {
@@ -671,6 +677,7 @@ public static partial class ElementaryFunctions
         /// <param name="x">The number, an angle in radians.</param>
         /// <param name="flags">Is told each flag raised.</param>
         /// <returns>cos(x).</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static double Cos<TFlags>(double x, ref TFlags flags)
             where TFlags : struct, IFloatingPointStatusFlagSink
         {
@@ -717,6 +724,7 @@ public static partial class ElementaryFunctions
         /// <param name="x">The number, an angle in radians.</param>
         /// <param name="flags">Is told each flag raised.</param>
         /// <returns>sin(x) and cos(x).</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static (double Sin, double Cos) SinCos<TFlags>(double x, ref TFlags flags)
             where TFlags : struct, IFloatingPointStatusFlagSink
         {
@@ -771,8 +779,9 @@ public static partial class ElementaryFunctions
             var r2 = r * r;
             var j = double.ConvertToIntegerNative<long>(k);
             var sign = (int)(j >> 14) & 1;
-            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
-            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            ref var quick = ref MemoryMarshal.GetReference(Quick);
+            ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
+            ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
 
             // The cosine of the two indexes together is the product of
             // their cosines less that of their sines.
@@ -785,11 +794,9 @@ public static partial class ElementaryFunctions
             var ch = r2 * (-0.5 + (C4 * r2));
             var fh = cosineHigh;
             var fl = cosineLow + (cosineHigh * ch) - (sine * sh);
-            if (sign != 0)
-            {
-                fh = -fh;
-                fl = -fl;
-            }
+            var signed = Unsafe.Add(ref quick, Signs + sign);
+            fh *= signed;
+            fl *= signed;
 
             var lower = fh + (fl - EpsModerate);
             var upper = fh + (fl + EpsModerate);
@@ -804,8 +811,9 @@ public static partial class ElementaryFunctions
             var j = ReduceLarge(x, out var r);
             var r2 = r * r;
             var sign = (int)(j >> 14);
-            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
-            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            ref var quick = ref MemoryMarshal.GetReference(Quick);
+            ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
+            ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
             var c1h = MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
             var c2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
             var cosineHigh = AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
@@ -815,11 +823,9 @@ public static partial class ElementaryFunctions
             var ch = r2 * (L2 + (L4 * r2));
             var fh = cosineHigh;
             var fl = cosineLow + (cosineHigh * ch) - (sine * sh);
-            if (sign != 0)
-            {
-                fh = -fh;
-                fl = -fl;
-            }
+            var signed = Unsafe.Add(ref quick, Signs + sign);
+            fh *= signed;
+            fl *= signed;
 
             var lower = fh + (fl - EpsLarge);
             var upper = fh + (fl + EpsLarge);
@@ -840,25 +846,21 @@ public static partial class ElementaryFunctions
             var j = double.ConvertToIntegerNative<long>(k);
             var turn = (int)(j >> 14) & 1;
             sign ^= turn;
-            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
-            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            ref var quick = ref MemoryMarshal.GetReference(Quick);
+            ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
+            ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
             Combine(ref u1, ref u2, out var sineHigh, out var sineLow, out var cosineHigh, out var cosineLow);
 
             var sh = r * (1.0 - (S3 * r2));
             var ch = r2 * (0.5 - (C4 * r2));
             sineLow -= (sineHigh * ch) - (cosineHigh * sh);
             cosineLow -= (cosineHigh * ch) + (sineHigh * sh);
-            if (sign != 0)
-            {
-                sineHigh = -sineHigh;
-                sineLow = -sineLow;
-            }
-
-            if (turn != 0)
-            {
-                cosineHigh = -cosineHigh;
-                cosineLow = -cosineLow;
-            }
+            var signed = Unsafe.Add(ref quick, Signs + sign);
+            sineHigh *= signed;
+            sineLow *= signed;
+            signed = Unsafe.Add(ref quick, Signs + turn);
+            cosineHigh *= signed;
+            cosineLow *= signed;
 
             var lower = sineHigh + (sineLow - EpsModerate);
             var upper = sineHigh + (sineLow + EpsModerate);
@@ -876,25 +878,21 @@ public static partial class ElementaryFunctions
             var r2 = r * r;
             var turn = (int)(j >> 14);
             sign ^= turn;
-            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
-            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            ref var quick = ref MemoryMarshal.GetReference(Quick);
+            ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
+            ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
             Combine(ref u1, ref u2, out var sineHigh, out var sineLow, out var cosineHigh, out var cosineLow);
 
             var sh = r * (L1 - (L3 * r2));
             var ch = r2 * (-L2 - (L4 * r2));
             sineLow -= (sineHigh * ch) - (cosineHigh * sh);
             cosineLow -= (cosineHigh * ch) + (sineHigh * sh);
-            if (sign != 0)
-            {
-                sineHigh = -sineHigh;
-                sineLow = -sineLow;
-            }
-
-            if (turn != 0)
-            {
-                cosineHigh = -cosineHigh;
-                cosineLow = -cosineLow;
-            }
+            var signed = Unsafe.Add(ref quick, Signs + sign);
+            sineHigh *= signed;
+            sineLow *= signed;
+            signed = Unsafe.Add(ref quick, Signs + turn);
+            cosineHigh *= signed;
+            cosineLow *= signed;
 
             var lower = sineHigh + (sineLow - EpsLarge);
             var upper = sineHigh + (sineLow + EpsLarge);
@@ -945,8 +943,9 @@ public static partial class ElementaryFunctions
 
             // A multiple of pi that is odd turns the sign.
             sign ^= (int)(j >> 14) & 1;
-            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
-            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            ref var quick = ref MemoryMarshal.GetReference(Quick);
+            ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
+            ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
             var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
             var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
             var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
@@ -956,11 +955,9 @@ public static partial class ElementaryFunctions
             var ch = r2 * (-0.5 + (C4 * r2));
             var fh = sineHigh;
             var fl = sineLow + (sineHigh * ch) + (cosine * sh);
-            if (sign != 0)
-            {
-                fh = -fh;
-                fl = -fl;
-            }
+            var signed = Unsafe.Add(ref quick, Signs + sign);
+            fh *= signed;
+            fl *= signed;
 
             // Where both ends of what the sine may be round to one number,
             // that is it.
@@ -982,8 +979,9 @@ public static partial class ElementaryFunctions
             var sign = x > 0 ? 0 : 1;
             var r2 = r * r;
             sign ^= (int)(j >> 14);
-            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
-            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            ref var quick = ref MemoryMarshal.GetReference(Quick);
+            ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
+            ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
             var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
             var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
             var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
@@ -993,11 +991,9 @@ public static partial class ElementaryFunctions
             var ch = r2 * (L2 + (L4 * r2));
             var fh = sineHigh;
             var fl = sineLow + (sineHigh * ch) + (cosine * sh);
-            if (sign != 0)
-            {
-                fh = -fh;
-                fl = -fl;
-            }
+            var signed = Unsafe.Add(ref quick, Signs + sign);
+            fh *= signed;
+            fl *= signed;
 
             var lower = fh + (fl - EpsLarge);
             var upper = fh + (fl + EpsLarge);
