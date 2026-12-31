@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 AND MIT
 // Part of Dracocephalum.Numerics. Ported from the CORE-MATH project's
-// src/binary64/sin/sin.c (https://core-math.gitlabpages.inria.fr/), whose
-// notice follows and is kept with it:
+// src/binary64/sin/sin.c, cos/cos.c and sincos/sincos.c
+// (https://core-math.gitlabpages.inria.fr/), whose notices follow and are
+// kept with it:
 //
-// Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
+// sin.c: Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
+// cos.c: Copyright (c) 2026 Paul Zimmermann
+// sincos.c: Copyright (c) 2026 Alexei Sibidanov <sibid@uvic.ca> and Paul Zimmermann
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -32,13 +35,14 @@ using System.Runtime.InteropServices;
 
 namespace Dracocephalum.Numerics;
 
-/// <content>The routine of one source file, nested in the class a caller uses.</content>
+/// <content>The routines of three source files that share their tables, nested in the class a caller uses.</content>
 public static partial class ElementaryFunctions
 {
     /// <summary>
-    /// The sine in double precision, rounded correctly: the number a
-    /// <see cref="double"/> can hold that is nearest the true sine, for
-    /// every number, as the routine it is ported from proves of itself.
+    /// The sine and the cosine in double precision, each alone and the two
+    /// at once, rounded correctly: the number a <see cref="double"/> can
+    /// hold that is nearest the true value, for every number, as the
+    /// routines they are ported from prove of themselves.
     /// <see cref="ElementaryFunctions"/> is what a caller uses.
     /// </summary>
     /// <remarks>
@@ -49,25 +53,26 @@ public static partial class ElementaryFunctions
     /// each entry two doubles, and those of what is left are two terms of a
     /// series. The sum comes with a bound on its error, and where the two
     /// ends of that bound round to one number, which is nearly always, that
-    /// number is the sine. Where they do not, the sine is worked out again
-    /// in whole numbers of 128 bits, which settles every number there is:
-    /// the hardest of them are known, and the routine is tried on each.
+    /// number is the answer. Where they do not, it is worked out again in
+    /// whole numbers of 128 bits, which settles every number there is: the
+    /// hardest of them are known, and the routines are tried on each. The
+    /// three share their tables, which the originals each hold a copy of.
     /// </para>
     /// <para>
     /// A number of two to the 31st and over is brought down by a table of
     /// one over two pi to 1,280 bits. One below two to the minus 26th is its
-    /// own sine but for the last place.
+    /// own sine but for the last place, and has the cosine one.
     /// </para>
     /// <para>
     /// The original raises a floating-point flag where a result is not
-    /// exact, is too small to hold in full, or is of a number that has no
-    /// sine. The platform reads no such flag, so the routine tells what it
+    /// exact, is too small to hold in full, or is of a number that has
+    /// neither. The platform reads no such flag, so the routine tells what it
     /// is given each one the original raises. The sums and products are in
     /// the order the original writes them, with a fused multiply-add only
     /// where it writes one.
     /// </para>
     /// </remarks>
-    internal static class SineDouble
+    internal static class TrigonometricDouble
     {
         // Pi over two to the 14th, less in sign, in two parts: the first
         // exact to a double, the second what is left of it.
@@ -98,6 +103,14 @@ public static partial class ElementaryFunctions
         private const double A3h = -0.16666666666666666; // -0x1.5555555555555p-3
         private const double A3l = -9.2518542661806084e-18; // -0x1.55554b00de7e8p-57
         private const double A5 = 0.0083333333332709092; // 0x1.111111110848p-7
+
+        // Four numbers whose cosine has so many bits alike after the one
+        // that decides the rounding that it is given outright, each in the
+        // two parts the original gives it in.
+        private const double HardCosine1 = 1.7881393432617211e-07; // 0x1.8000000000009p-23
+        private const double HardCosine2 = 3.5762786865234566e-07; // 0x1.8000000000024p-22
+        private const double HardCosine3 = 7.1525573730470275e-07; // 0x1.800000000009p-21
+        private const double HardCosine4 = 1.0728836059570827e-06; // 0x1.20000000000f3p-20
 
         private const double TwoToMinus16 = 1.52587890625e-05;
         private const double TwoToMinus54 = 5.5511151231257827e-17;
@@ -653,10 +666,266 @@ public static partial class ElementaryFunctions
             return SinOfLarge(x);
         }
 
-        /// <summary>TEMPORARY, for one measurement: the sine by the quick way as it was first ported.</summary>
-        /// <param name="x">The number, between two to the minus 26th and two to the 31st in size.</param>
-        /// <returns>sin(x).</returns>
-        public static double SinPlain(double x) => SinOfModeratePlain(x, (int)(BitConverter.DoubleToUInt64Bits(x) >> 63));
+        /// <summary>Gives the cosine of a number, rounded correctly, and tells the flags it raises.</summary>
+        /// <typeparam name="TFlags">What is told the flags.</typeparam>
+        /// <param name="x">The number, an angle in radians.</param>
+        /// <param name="flags">Is told each flag raised.</param>
+        /// <returns>cos(x).</returns>
+        public static double Cos<TFlags>(double x, ref TFlags flags)
+            where TFlags : struct, IFloatingPointStatusFlagSink
+        {
+            var z = Math.Abs(x);
+            var bits = BitConverter.DoubleToUInt64Bits(z);
+            var e = (int)(bits >> 52);
+            if (e < 0x3ff - 27)
+            {
+                // Below two to the minus 27th the cosine rounds to one,
+                // and is one outright of nothing.
+                if (z != 0)
+                {
+                    flags.Raise(FloatingPointStatusFlags.Inexact);
+                }
+
+                return Math.FusedMultiplyAdd(x, -x, 1.0);
+            }
+
+            if (e < 0x3ff + 31)
+            {
+                flags.Raise(FloatingPointStatusFlags.Inexact);
+                return CosOfModerate(z);
+            }
+
+            if (e == 0x7ff)
+            {
+                // Infinity has no cosine, and a signaling value says so
+                // too; the answer is the number made quiet, which of
+                // infinity is no number.
+                if (bits < 0x7ff8UL << 48)
+                {
+                    flags.Raise(FloatingPointStatusFlags.Invalid);
+                }
+
+                return BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(x) | (1UL << 51));
+            }
+
+            flags.Raise(FloatingPointStatusFlags.Inexact);
+            return CosOfLarge(z);
+        }
+
+        /// <summary>Gives the sine and the cosine of a number, each rounded correctly, and tells the flags raised.</summary>
+        /// <typeparam name="TFlags">What is told the flags.</typeparam>
+        /// <param name="x">The number, an angle in radians.</param>
+        /// <param name="flags">Is told each flag raised.</param>
+        /// <returns>sin(x) and cos(x).</returns>
+        public static (double Sin, double Cos) SinCos<TFlags>(double x, ref TFlags flags)
+            where TFlags : struct, IFloatingPointStatusFlagSink
+        {
+            var bits = BitConverter.DoubleToUInt64Bits(x);
+            var e = (int)(bits >> 52) & 0x7ff;
+            if (e < 0x3ff - 27)
+            {
+                var cosine = Math.FusedMultiplyAdd(x, -x, 1.0);
+                var magnitude = bits << 1;
+                if (magnitude == 0)
+                {
+                    return (x, cosine);
+                }
+
+                var sine = Math.FusedMultiplyAdd(x, -TwoToMinus54, x);
+                flags.Raise(magnitude < 1UL << 53 || Math.Abs(sine) < TwoToMinus1022
+                    ? FloatingPointStatusFlags.Underflow | FloatingPointStatusFlags.Inexact
+                    : FloatingPointStatusFlags.Inexact);
+                return (sine, cosine);
+            }
+
+            if (e < 0x3ff + 31)
+            {
+                flags.Raise(FloatingPointStatusFlags.Inexact);
+                return SinCosOfModerate(x, (int)(bits >> 63));
+            }
+
+            if (e == 0x7ff)
+            {
+                if (bits << 1 < 0x7ff8UL << 49)
+                {
+                    flags.Raise(FloatingPointStatusFlags.Invalid);
+                }
+
+                var quiet = BitConverter.UInt64BitsToDouble(bits | (1UL << 51));
+                return (quiet, quiet);
+            }
+
+            flags.Raise(FloatingPointStatusFlags.Inexact);
+            return SinCosOfLarge(x, (int)(bits >> 63));
+        }
+
+        // The quick way to the cosine of a number between two to the minus
+        // 27th and two to the 31st, which is not below nothing.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double CosOfModerate(double x)
+        {
+            var k = Math.Round(InvPi * x);
+            var rh = Math.FusedMultiplyAdd(k, Pih, x);
+            var rl = k * Pil;
+            var r = rh + rl;
+            var r2 = r * r;
+            var j = double.ConvertToIntegerNative<long>(k);
+            var sign = (int)(j >> 14) & 1;
+            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
+            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+
+            // The cosine of the two indexes together is the product of
+            // their cosines less that of their sines.
+            var c1h = MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
+            var c2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
+            var cosineHigh = AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
+            var sine = (u1 * Unsafe.Add(ref u2, 2)) + (Unsafe.Add(ref u1, 2) * u2);
+
+            var sh = r * (1.0 - (S3 * r2));
+            var ch = r2 * (-0.5 + (C4 * r2));
+            var fh = cosineHigh;
+            var fl = cosineLow + (cosineHigh * ch) - (sine * sh);
+            if (sign != 0)
+            {
+                fh = -fh;
+                fl = -fl;
+            }
+
+            var lower = fh + (fl - EpsModerate);
+            var upper = fh + (fl + EpsModerate);
+            return upper == lower ? lower : WorkOutAgain(x, isCosine: true);
+        }
+
+        // The quick way to the cosine of a number of two to the 31st and
+        // over, which is not below nothing.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static double CosOfLarge(double x)
+        {
+            var j = ReduceLarge(x, out var r);
+            var r2 = r * r;
+            var sign = (int)(j >> 14);
+            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
+            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            var c1h = MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
+            var c2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
+            var cosineHigh = AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
+            var sine = (u1 * Unsafe.Add(ref u2, 2)) + (Unsafe.Add(ref u1, 2) * u2);
+
+            var sh = r * (L1 - (L3 * r2));
+            var ch = r2 * (L2 + (L4 * r2));
+            var fh = cosineHigh;
+            var fl = cosineLow + (cosineHigh * ch) - (sine * sh);
+            if (sign != 0)
+            {
+                fh = -fh;
+                fl = -fl;
+            }
+
+            var lower = fh + (fl - EpsLarge);
+            var upper = fh + (fl + EpsLarge);
+            return lower == upper ? lower : WorkOutAgain(x, isCosine: true);
+        }
+
+        // The quick way to both of a number between two to the minus 27th
+        // and two to the 31st, whose sign bit is given.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static (double Sin, double Cos) SinCosOfModerate(double x, int sign)
+        {
+            var ax = Math.Abs(x);
+            var k = Math.Round(InvPi * ax);
+            var rh = Math.FusedMultiplyAdd(k, Pih, ax);
+            var rl = k * Pil;
+            var r = rh + rl;
+            var r2 = r * r;
+            var j = double.ConvertToIntegerNative<long>(k);
+            var turn = (int)(j >> 14) & 1;
+            sign ^= turn;
+            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
+            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            Combine(ref u1, ref u2, out var sineHigh, out var sineLow, out var cosineHigh, out var cosineLow);
+
+            var sh = r * (1.0 - (S3 * r2));
+            var ch = r2 * (0.5 - (C4 * r2));
+            sineLow -= (sineHigh * ch) - (cosineHigh * sh);
+            cosineLow -= (cosineHigh * ch) + (sineHigh * sh);
+            if (sign != 0)
+            {
+                sineHigh = -sineHigh;
+                sineLow = -sineLow;
+            }
+
+            if (turn != 0)
+            {
+                cosineHigh = -cosineHigh;
+                cosineLow = -cosineLow;
+            }
+
+            var lower = sineHigh + (sineLow - EpsModerate);
+            var upper = sineHigh + (sineLow + EpsModerate);
+            var sine = upper == lower ? lower : ax < TwoToMinus16 ? SinOfSmallAgain(x) : WorkOutAgain(x, isCosine: false);
+            lower = cosineHigh + (cosineLow - EpsModerate);
+            upper = cosineHigh + (cosineLow + EpsModerate);
+            return (sine, upper == lower ? lower : WorkOutAgain(x, isCosine: true));
+        }
+
+        // The quick way to both of a number of two to the 31st and over.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static (double Sin, double Cos) SinCosOfLarge(double x, int sign)
+        {
+            var j = ReduceLarge(Math.Abs(x), out var r);
+            var r2 = r * r;
+            var turn = (int)(j >> 14);
+            sign ^= turn;
+            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
+            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            Combine(ref u1, ref u2, out var sineHigh, out var sineLow, out var cosineHigh, out var cosineLow);
+
+            var sh = r * (L1 - (L3 * r2));
+            var ch = r2 * (-L2 - (L4 * r2));
+            sineLow -= (sineHigh * ch) - (cosineHigh * sh);
+            cosineLow -= (cosineHigh * ch) + (sineHigh * sh);
+            if (sign != 0)
+            {
+                sineHigh = -sineHigh;
+                sineLow = -sineLow;
+            }
+
+            if (turn != 0)
+            {
+                cosineHigh = -cosineHigh;
+                cosineLow = -cosineLow;
+            }
+
+            var lower = sineHigh + (sineLow - EpsLarge);
+            var upper = sineHigh + (sineLow + EpsLarge);
+            var sine = upper == lower ? lower : WorkOutAgain(x, isCosine: false);
+            lower = cosineHigh + (cosineLow - EpsLarge);
+            upper = cosineHigh + (cosineLow + EpsLarge);
+            return (sine, upper == lower ? lower : WorkOutAgain(x, isCosine: true));
+        }
+
+        // The sine and the cosine of two indexes together, each in two
+        // doubles, from those of each index in two doubles.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static void Combine(ref double u1, ref double u2, out double sineHigh, out double sineLow, out double cosineHigh, out double cosineLow)
+        {
+            var s1h = u1;
+            var s1l = Unsafe.Add(ref u1, 1);
+            var c1h = Unsafe.Add(ref u1, 2);
+            var c1l = Unsafe.Add(ref u1, 3);
+            var s2h = u2;
+            var s2l = Unsafe.Add(ref u2, 1);
+            var c2h = Unsafe.Add(ref u2, 2);
+            var c2l = Unsafe.Add(ref u2, 3);
+
+            sineHigh = MultiplyPairs(s1h, s1l, c2h, c2l, out sineLow);
+            var th = MultiplyPairs(c1h, c1l, s2h, s2l, out var tl);
+            sineHigh = AddPairs(sineHigh, sineLow, th, tl, out sineLow);
+
+            cosineHigh = MultiplyPairs(c1h, c1l, c2h, c2l, out cosineLow);
+            th = MultiplyPairs(s1h, s1l, s2h, s2l, out tl);
+            cosineHigh = AddPairs(cosineHigh, cosineLow, -th, -tl, out cosineLow);
+        }
 
         // The quick way for a number between two to the minus 26th and two
         // to the 31st, whose sign bit is given.
@@ -669,7 +938,8 @@ public static partial class ElementaryFunctions
             // left, of which the first part is exact.
             var k = Math.Round(InvPi * ax);
             var rh = Math.FusedMultiplyAdd(k, Pih, ax);
-            var r = Math.FusedMultiplyAdd(k, Pil, rh);
+            var rl = k * Pil;
+            var r = rh + rl;
             var r2 = r * r;
             var j = double.ConvertToIntegerNative<long>(k);
 
@@ -679,55 +949,6 @@ public static partial class ElementaryFunctions
             ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
             var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
             var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
-            var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
-            var cosine = Math.FusedMultiplyAdd(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u2, 2), -(u1 * u2));
-
-            var sh = r * Math.FusedMultiplyAdd(-S3, r2, 1.0);
-            var ch = r2 * Math.FusedMultiplyAdd(C4, r2, -0.5);
-            var fh = sineHigh;
-            var fl = Math.FusedMultiplyAdd(cosine, sh, Math.FusedMultiplyAdd(sineHigh, ch, sineLow));
-            if (sign != 0)
-            {
-                fh = -fh;
-                fl = -fl;
-            }
-
-            // Where both ends of what the sine may be round to one number,
-            // that is it.
-            var lower = fh + (fl - EpsModerate);
-            var upper = fh + (fl + EpsModerate);
-            if (upper == lower)
-            {
-                return lower;
-            }
-
-            return ax < TwoToMinus16 ? SinOfSmallAgain(x) : SinOfLargeAgain(x);
-        }
-
-        // TEMPORARY, for one measurement: the quick way as it was first
-        // ported, with no multiply-add fused but where the original writes one.
-        // The quick way for a number between two to the minus 26th and two
-        // to the 31st, whose sign bit is given.
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static double SinOfModeratePlain(double x, int sign)
-        {
-            var ax = Math.Abs(x);
-
-            // The nearest multiple of pi over two to the 14th, and what is
-            // left, of which the first part is exact.
-            var k = Math.Round(InvPi * ax);
-            var rh = Math.FusedMultiplyAdd(k, Pih, ax);
-            var rl = k * Pil;
-            var r = rh + rl;
-            var r2 = r * r;
-            var j = (long)k;
-
-            // A multiple of pi that is odd turns the sign.
-            sign ^= (int)(j >> 14) & 1;
-            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
-            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
-            var s1h = MultiplyPairsPlain(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
-            var s2h = MultiplyPairsPlain(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
             var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
             var cosine = (Unsafe.Add(ref u1, 2) * Unsafe.Add(ref u2, 2)) - (u1 * u2);
 
@@ -750,7 +971,7 @@ public static partial class ElementaryFunctions
                 return lower;
             }
 
-            return ax < TwoToMinus16 ? SinOfSmallAgain(x) : SinOfLargeAgain(x);
+            return ax < TwoToMinus16 ? SinOfSmallAgain(x) : WorkOutAgain(x, isCosine: false);
         }
 
         // The quick way for a number of two to the 31st and over.
@@ -780,7 +1001,7 @@ public static partial class ElementaryFunctions
 
             var lower = fh + (fl - EpsLarge);
             var upper = fh + (fl + EpsLarge);
-            return lower == upper ? lower : SinOfLargeAgain(x);
+            return lower == upper ? lower : WorkOutAgain(x, isCosine: false);
         }
 
         // Brings a number of two to the 31st and over, taken as positive,
@@ -821,10 +1042,11 @@ public static partial class ElementaryFunctions
             return high >> 49;
         }
 
-        // The sine of a number of two to the minus 16th and over, worked
-        // out again in whole numbers of 128 bits.
+        // The sine of a number of two to the minus 16th and over, or the
+        // cosine of one of two to the minus 27th and over, worked out
+        // again in whole numbers of 128 bits.
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static double SinOfLargeAgain(double x)
+        private static double WorkOutAgain(double x, bool isCosine)
         {
             var k = ReduceLargeAgain(x, out var r, out var isBelow);
 
@@ -837,8 +1059,7 @@ public static partial class ElementaryFunctions
             // The number is k pi over two to the 12th and what is left. k
             // is two indexes of six bits and a bit above them, which turns
             // the sign.
-            var sign = x > 0 ? 0 : 1;
-            sign ^= (int)(k >> 12);
+            var turn = (int)(k >> 12) & 1;
             var i1 = (int)(k >> 6) & 0x3f;
             var i2 = (int)k & 0x3f;
 
@@ -857,28 +1078,64 @@ public static partial class ElementaryFunctions
 
             var sineOfRest = EvaluateSine(r, u2, u2h, u4);
             var cosineOfRest = EvaluateCosine(u2, u2h, u4);
-            sineOfIndex = MultiplyHigh(sineOfIndex, cosineOfRest);
-            cosineOfIndex = MultiplyHigh(cosineOfIndex, sineOfRest);
+            if (!isCosine)
+            {
+                var sign = (x > 0 ? 0 : 1) ^ turn;
+                sineOfIndex = MultiplyHigh(sineOfIndex, cosineOfRest);
+                cosineOfIndex = MultiplyHigh(cosineOfIndex, sineOfRest);
 
-            // The second product has the sign of the cosine of the index,
-            // which is not below nothing for an index under 32, times that
-            // of what is left.
-            if ((i1 < 32) != isBelow)
-            {
-                sineOfIndex += cosineOfIndex;
+                // The second product has the sign of the cosine of the
+                // index, which is not below nothing for an index under 32,
+                // times that of what is left.
+                if ((i1 < 32) != isBelow)
+                {
+                    sineOfIndex += cosineOfIndex;
+                }
+                else if (sineOfIndex < cosineOfIndex)
+                {
+                    sineOfIndex = cosineOfIndex - sineOfIndex;
+                    sign ^= 1;
+                }
+                else
+                {
+                    sineOfIndex -= cosineOfIndex;
+                }
+
+                return ToDouble(sineOfIndex, sign);
             }
-            else if (sineOfIndex < cosineOfIndex)
+
+            cosineOfIndex = MultiplyHigh(cosineOfIndex, cosineOfRest);
+            sineOfIndex = MultiplyHigh(sineOfIndex, sineOfRest);
+            if ((i1 >= 32) != isBelow)
             {
-                sineOfIndex = cosineOfIndex - sineOfIndex;
-                sign ^= 1;
+                cosineOfIndex += sineOfIndex;
+            }
+            else if (cosineOfIndex <= sineOfIndex)
+            {
+                cosineOfIndex = sineOfIndex - cosineOfIndex;
+                turn ^= 1;
             }
             else
             {
-                sineOfIndex -= cosineOfIndex;
+                cosineOfIndex -= sineOfIndex;
             }
 
-            return ToDouble(sineOfIndex, sign);
+            // The cosine of an index of 32 and over is below nothing.
+            var cosine = ToDouble(cosineOfIndex, turn ^ (i1 >= 32 ? 1 : 0));
+
+            // So near half way between two doubles that 128 bits do not
+            // settle it: the four numbers this is so of are known.
+            return (ulong)cosineOfIndex + 5 <= 3 ? GiveHardCosine(x, cosine) : cosine;
         }
+
+        private static double GiveHardCosine(double x, double cosine) => Math.Abs(x) switch
+        {
+            HardCosine1 => 0.99999999999998401 + 1.5323198707391886e-43, // 0x1.fffffffffff7p-1 + 0x1.b56666666666cp-143
+            HardCosine2 => 0.99999999999993605 + 9.8068471727308299e-42, // 0x1.ffffffffffdcp-1 + 0x1.b56666666667ep-137
+            HardCosine3 => 0.9999999999997442 + 6.2763821905477882e-40, // 0x1.ffffffffff7p-1 + 0x1.b5666666666c4p-131
+            HardCosine4 => 0.99999999999942446 + 7.1491915889209496e-39, // 0x1.fffffffffebcp-1 + 0x1.37642666666fdp-127
+            _ => cosine,
+        };
 
         // Brings a number down for working out again: the part of a turn
         // it is past a whole one is k over two to the 13th and r over two
@@ -1020,14 +1277,6 @@ public static partial class ElementaryFunctions
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static double MultiplyPairs(double xh, double xl, double ch, double cl, out double low)
-        {
-            var high = xh * ch;
-            low = Math.FusedMultiplyAdd(xl, ch, Math.FusedMultiplyAdd(xh, cl, Math.FusedMultiplyAdd(xh, ch, -high)));
-            return high;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static double MultiplyPairsPlain(double xh, double xl, double ch, double cl, out double low)
         {
             var high = xh * ch;
             low = ((xh * cl) + (xl * ch)) + Math.FusedMultiplyAdd(xh, ch, -high);
