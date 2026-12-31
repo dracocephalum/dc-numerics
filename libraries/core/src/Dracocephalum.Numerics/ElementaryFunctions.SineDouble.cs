@@ -653,10 +653,63 @@ public static partial class ElementaryFunctions
             return SinOfLarge(x);
         }
 
+        /// <summary>TEMPORARY, for one measurement: the sine by the quick way as it was first ported.</summary>
+        /// <param name="x">The number, between two to the minus 26th and two to the 31st in size.</param>
+        /// <returns>sin(x).</returns>
+        public static double SinPlain(double x) => SinOfModeratePlain(x, (int)(BitConverter.DoubleToUInt64Bits(x) >> 63));
+
         // The quick way for a number between two to the minus 26th and two
         // to the 31st, whose sign bit is given.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static double SinOfModerate(double x, int sign)
+        {
+            var ax = Math.Abs(x);
+
+            // The nearest multiple of pi over two to the 14th, and what is
+            // left, of which the first part is exact.
+            var k = Math.Round(InvPi * ax);
+            var rh = Math.FusedMultiplyAdd(k, Pih, ax);
+            var r = Math.FusedMultiplyAdd(k, Pil, rh);
+            var r2 = r * r;
+            var j = double.ConvertToIntegerNative<long>(k);
+
+            // A multiple of pi that is odd turns the sign.
+            sign ^= (int)(j >> 14) & 1;
+            ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
+            ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
+            var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
+            var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
+            var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
+            var cosine = Math.FusedMultiplyAdd(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u2, 2), -(u1 * u2));
+
+            var sh = r * Math.FusedMultiplyAdd(-S3, r2, 1.0);
+            var ch = r2 * Math.FusedMultiplyAdd(C4, r2, -0.5);
+            var fh = sineHigh;
+            var fl = Math.FusedMultiplyAdd(cosine, sh, Math.FusedMultiplyAdd(sineHigh, ch, sineLow));
+            if (sign != 0)
+            {
+                fh = -fh;
+                fl = -fl;
+            }
+
+            // Where both ends of what the sine may be round to one number,
+            // that is it.
+            var lower = fh + (fl - EpsModerate);
+            var upper = fh + (fl + EpsModerate);
+            if (upper == lower)
+            {
+                return lower;
+            }
+
+            return ax < TwoToMinus16 ? SinOfSmallAgain(x) : SinOfLargeAgain(x);
+        }
+
+        // TEMPORARY, for one measurement: the quick way as it was first
+        // ported, with no multiply-add fused but where the original writes one.
+        // The quick way for a number between two to the minus 26th and two
+        // to the 31st, whose sign bit is given.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double SinOfModeratePlain(double x, int sign)
         {
             var ax = Math.Abs(x);
 
@@ -673,8 +726,8 @@ public static partial class ElementaryFunctions
             sign ^= (int)(j >> 14) & 1;
             ref var u1 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U1), (nint)((j >> 7) & 0x7f) * 4);
             ref var u2 = ref Unsafe.Add(ref MemoryMarshal.GetReference(U2), (nint)(j & 0x7f) * 4);
-            var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
-            var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
+            var s1h = MultiplyPairsPlain(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
+            var s2h = MultiplyPairsPlain(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
             var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
             var cosine = (Unsafe.Add(ref u1, 2) * Unsafe.Add(ref u2, 2)) - (u1 * u2);
 
@@ -967,6 +1020,14 @@ public static partial class ElementaryFunctions
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static double MultiplyPairs(double xh, double xl, double ch, double cl, out double low)
+        {
+            var high = xh * ch;
+            low = Math.FusedMultiplyAdd(xl, ch, Math.FusedMultiplyAdd(xh, cl, Math.FusedMultiplyAdd(xh, ch, -high)));
+            return high;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double MultiplyPairsPlain(double xh, double xl, double ch, double cl, out double low)
         {
             var high = xh * ch;
             low = ((xh * cl) + (xl * ch)) + Math.FusedMultiplyAdd(xh, ch, -high);

@@ -39,6 +39,11 @@ public static partial class ElementaryFunctions
         return SineDouble.Sin(x, ref none);
     }
 
+    /// <summary>TEMPORARY, for one measurement: the sine as it was first ported, of a number of ordinary size.</summary>
+    /// <param name="x">The number, between two to the minus 26th and two to the 31st in size.</param>
+    /// <returns>sin(x).</returns>
+    public static double SinAsFirstPorted(double x) => SineDouble.SinPlain(x);
+
     /// <summary>Gives e raised to a number.</summary>
     /// <param name="x">The number.</param>
     /// <returns>exp(x), with an error below one unit in the last place; infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
