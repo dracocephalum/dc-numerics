@@ -68,8 +68,10 @@ public static partial class ElementaryFunctions
     /// exact, is too small to hold in full, or is of a number that has
     /// neither. The platform reads no such flag, so the routine tells what it
     /// is given each one the original raises. The sums and products are in
-    /// the order the original writes them, with a fused multiply-add only
-    /// where it writes one.
+    /// the order the original writes them. In the quick way a product and
+    /// the sum it goes into are one fused step wherever a C compiler makes
+    /// them so, which the original is written to allow; elsewhere a step is
+    /// fused only where the original writes it so.
     /// </para>
     /// </remarks>
     internal static class TrigonometricDouble
