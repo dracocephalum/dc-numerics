@@ -72,8 +72,8 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   again in whole numbers of 128 bits.
 - **Ported to the bit.** The tables are taken from the source by a
   script, each double as a decimal that reads back to the same bits, and
-  every sum and product is in the order the C writes it, with a fused
-  multiply-add only where the C writes one. Set beside the original
+  every sum and product is in the order the C writes it. Set beside the
+  original
   built as it is, on Linux on x64 and on Arm64 and on macOS on Arm, on
   every number of the original's own lists of the hardest and each with
   the other sign, 3,951,850 for the sine, 2,215,484 for the cosine and
@@ -90,10 +90,10 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
 - **How fast**, against each system's own on hosted machines, 50,000
   numbers between -10 and 10, the middle of nine rounds in turn, each
   function called outright with every method compiled in full: the sine
-  in about half the time on Linux on x64, 0.8 to 0.9 of it on Linux on
-  Arm64, on Windows on x64 and on Arm64 and on macOS on both. The cosine
-  the like. The two at once in 0.6 of the system's call for both on
-  Linux on x64, 0.7 to 0.85 on Windows, and level with it on macOS and
+  and the cosine in half the time on Linux on x64, 0.6 on macOS on x64,
+  and 0.7 to 0.9 on Linux on Arm64, on Windows on x64 and on Arm64 and
+  on macOS on Arm. The two at once in 0.6 of the system's call for both
+  on Linux on x64, 0.8 to 0.9 on Windows and on macOS, and level with it
   on Linux on Arm64.
 - **What made it so was found in the compiled code**, and none of it
   changes a bit of a result:
@@ -107,6 +107,12 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   - *One table.* The two tables of the quick way and the two signs are
     one after another, so the code holds one address and moves an index
     once to reach a row.
+  - *Fused steps in the quick way.* A C compiler makes one fused step of
+    a product and the sum it goes into, about fifteen times in the quick
+    way, and the original is written to be right with or without that.
+    The quick way here writes each of those steps fused, which took a
+    fifth of its instructions away. What it gives is still held against
+    the original on every one of the hardest numbers.
 
 ### Trade-offs taken with a function rounded correctly
 
@@ -114,11 +120,11 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   platform's stand-in**, which gives the same bits and is many times
   slower. Every Arm64 processor has one, and every x64 processor since
   about 2013.
-- **About 1.4 times the original C on Arm64**, 13.5 ns a sine against
-  9.6 on one kind of hosted machine and 7.1 against 5.2 on another.
-  Fusing every multiply-add the C compiler fuses was tried and gave 2 to
-  6 of 100 on some processors and lost as much on another, so the port
-  keeps the original's own form.
+- **About one and a quarter times the original C**, each on the same
+  hosted machine: a sine in 10.2 ns against 8.3 on x64, 12.4 against 9.6
+  and 6.2 against 5.1 on Arm64. What is left is the compiler's: a copy
+  of a register before each fused step, a constant loaded by a step of
+  its own, and a register saved on the way in.
 - **A value that is no number is what each original gives of it**: one
   fixed quiet value from `Sin`, the number itself made quiet from `Cos`
   and `SinCos`. Each is some value that is no number, and no more is

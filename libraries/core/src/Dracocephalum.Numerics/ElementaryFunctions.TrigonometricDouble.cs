@@ -68,8 +68,10 @@ public static partial class ElementaryFunctions
     /// exact, is too small to hold in full, or is of a number that has
     /// neither. The platform reads no such flag, so the routine tells what it
     /// is given each one the original raises. The sums and products are in
-    /// the order the original writes them, with a fused multiply-add only
-    /// where it writes one.
+    /// the order the original writes them. In the quick way a product and
+    /// the sum it goes into are one fused step wherever a C compiler makes
+    /// them so, which the original is written to allow; elsewhere a step is
+    /// fused only where the original writes it so.
     /// </para>
     /// </remarks>
     internal static class TrigonometricDouble
@@ -774,8 +776,7 @@ public static partial class ElementaryFunctions
         {
             var k = Math.Round(InvPi * x);
             var rh = Math.FusedMultiplyAdd(k, Pih, x);
-            var rl = k * Pil;
-            var r = rh + rl;
+            var r = Math.FusedMultiplyAdd(k, Pil, rh);
             var r2 = r * r;
             var j = double.ConvertToIntegerNative<long>(k);
             var sign = (int)(j >> 14) & 1;
@@ -788,18 +789,15 @@ public static partial class ElementaryFunctions
             var c1h = MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
             var c2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
             var cosineHigh = AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
-            var sine = (u1 * Unsafe.Add(ref u2, 2)) + (Unsafe.Add(ref u1, 2) * u2);
+            var sine = Math.FusedMultiplyAdd(u1, Unsafe.Add(ref u2, 2), Unsafe.Add(ref u1, 2) * u2);
 
-            var sh = r * (1.0 - (S3 * r2));
-            var ch = r2 * (-0.5 + (C4 * r2));
+            var sh = r * Math.FusedMultiplyAdd(-S3, r2, 1.0);
+            var ch = r2 * Math.FusedMultiplyAdd(C4, r2, -0.5);
             var fh = cosineHigh;
-            var fl = cosineLow + (cosineHigh * ch) - (sine * sh);
+            var fl = Math.FusedMultiplyAdd(-sine, sh, Math.FusedMultiplyAdd(cosineHigh, ch, cosineLow));
             var signed = Unsafe.Add(ref quick, Signs + sign);
-            fh *= signed;
-            fl *= signed;
-
-            var lower = fh + (fl - EpsModerate);
-            var upper = fh + (fl + EpsModerate);
+            var lower = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, -EpsModerate));
+            var upper = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, EpsModerate));
             return upper == lower ? lower : WorkOutAgain(x, isCosine: true);
         }
 
@@ -817,18 +815,15 @@ public static partial class ElementaryFunctions
             var c1h = MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
             var c2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
             var cosineHigh = AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
-            var sine = (u1 * Unsafe.Add(ref u2, 2)) + (Unsafe.Add(ref u1, 2) * u2);
+            var sine = Math.FusedMultiplyAdd(u1, Unsafe.Add(ref u2, 2), Unsafe.Add(ref u1, 2) * u2);
 
-            var sh = r * (L1 - (L3 * r2));
-            var ch = r2 * (L2 + (L4 * r2));
+            var sh = r * Math.FusedMultiplyAdd(-L3, r2, L1);
+            var ch = r2 * Math.FusedMultiplyAdd(L4, r2, L2);
             var fh = cosineHigh;
-            var fl = cosineLow + (cosineHigh * ch) - (sine * sh);
+            var fl = Math.FusedMultiplyAdd(-sine, sh, Math.FusedMultiplyAdd(cosineHigh, ch, cosineLow));
             var signed = Unsafe.Add(ref quick, Signs + sign);
-            fh *= signed;
-            fl *= signed;
-
-            var lower = fh + (fl - EpsLarge);
-            var upper = fh + (fl + EpsLarge);
+            var lower = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, -EpsLarge));
+            var upper = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, EpsLarge));
             return lower == upper ? lower : WorkOutAgain(x, isCosine: true);
         }
 
@@ -840,8 +835,7 @@ public static partial class ElementaryFunctions
             var ax = Math.Abs(x);
             var k = Math.Round(InvPi * ax);
             var rh = Math.FusedMultiplyAdd(k, Pih, ax);
-            var rl = k * Pil;
-            var r = rh + rl;
+            var r = Math.FusedMultiplyAdd(k, Pil, rh);
             var r2 = r * r;
             var j = double.ConvertToIntegerNative<long>(k);
             var turn = (int)(j >> 14) & 1;
@@ -851,10 +845,10 @@ public static partial class ElementaryFunctions
             ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
             Combine(ref u1, ref u2, out var sineHigh, out var sineLow, out var cosineHigh, out var cosineLow);
 
-            var sh = r * (1.0 - (S3 * r2));
-            var ch = r2 * (0.5 - (C4 * r2));
-            sineLow -= (sineHigh * ch) - (cosineHigh * sh);
-            cosineLow -= (cosineHigh * ch) + (sineHigh * sh);
+            var sh = r * Math.FusedMultiplyAdd(-S3, r2, 1.0);
+            var ch = r2 * Math.FusedMultiplyAdd(-C4, r2, 0.5);
+            sineLow -= Math.FusedMultiplyAdd(sineHigh, ch, -(cosineHigh * sh));
+            cosineLow -= Math.FusedMultiplyAdd(cosineHigh, ch, sineHigh * sh);
             var signed = Unsafe.Add(ref quick, Signs + sign);
             sineHigh *= signed;
             sineLow *= signed;
@@ -883,10 +877,10 @@ public static partial class ElementaryFunctions
             ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
             Combine(ref u1, ref u2, out var sineHigh, out var sineLow, out var cosineHigh, out var cosineLow);
 
-            var sh = r * (L1 - (L3 * r2));
-            var ch = r2 * (-L2 - (L4 * r2));
-            sineLow -= (sineHigh * ch) - (cosineHigh * sh);
-            cosineLow -= (cosineHigh * ch) + (sineHigh * sh);
+            var sh = r * Math.FusedMultiplyAdd(-L3, r2, L1);
+            var ch = r2 * Math.FusedMultiplyAdd(-L4, r2, -L2);
+            sineLow -= Math.FusedMultiplyAdd(sineHigh, ch, -(cosineHigh * sh));
+            cosineLow -= Math.FusedMultiplyAdd(cosineHigh, ch, sineHigh * sh);
             var signed = Unsafe.Add(ref quick, Signs + sign);
             sineHigh *= signed;
             sineLow *= signed;
@@ -936,8 +930,7 @@ public static partial class ElementaryFunctions
             // left, of which the first part is exact.
             var k = Math.Round(InvPi * ax);
             var rh = Math.FusedMultiplyAdd(k, Pih, ax);
-            var rl = k * Pil;
-            var r = rh + rl;
+            var r = Math.FusedMultiplyAdd(k, Pil, rh);
             var r2 = r * r;
             var j = double.ConvertToIntegerNative<long>(k);
 
@@ -949,20 +942,18 @@ public static partial class ElementaryFunctions
             var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
             var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
             var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
-            var cosine = (Unsafe.Add(ref u1, 2) * Unsafe.Add(ref u2, 2)) - (u1 * u2);
+            var cosine = Math.FusedMultiplyAdd(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u2, 2), -(u1 * u2));
 
-            var sh = r * (1.0 - (S3 * r2));
-            var ch = r2 * (-0.5 + (C4 * r2));
+            var sh = r * Math.FusedMultiplyAdd(-S3, r2, 1.0);
+            var ch = r2 * Math.FusedMultiplyAdd(C4, r2, -0.5);
             var fh = sineHigh;
-            var fl = sineLow + (sineHigh * ch) + (cosine * sh);
+            var fl = Math.FusedMultiplyAdd(cosine, sh, Math.FusedMultiplyAdd(sineHigh, ch, sineLow));
             var signed = Unsafe.Add(ref quick, Signs + sign);
-            fh *= signed;
-            fl *= signed;
 
             // Where both ends of what the sine may be round to one number,
             // that is it.
-            var lower = fh + (fl - EpsModerate);
-            var upper = fh + (fl + EpsModerate);
+            var lower = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, -EpsModerate));
+            var upper = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, EpsModerate));
             if (upper == lower)
             {
                 return lower;
@@ -985,18 +976,15 @@ public static partial class ElementaryFunctions
             var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
             var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
             var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
-            var cosine = (Unsafe.Add(ref u1, 2) * Unsafe.Add(ref u2, 2)) - (u1 * u2);
+            var cosine = Math.FusedMultiplyAdd(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u2, 2), -(u1 * u2));
 
-            var sh = r * (L1 - (L3 * r2));
-            var ch = r2 * (L2 + (L4 * r2));
+            var sh = r * Math.FusedMultiplyAdd(-L3, r2, L1);
+            var ch = r2 * Math.FusedMultiplyAdd(L4, r2, L2);
             var fh = sineHigh;
-            var fl = sineLow + (sineHigh * ch) + (cosine * sh);
+            var fl = Math.FusedMultiplyAdd(cosine, sh, Math.FusedMultiplyAdd(sineHigh, ch, sineLow));
             var signed = Unsafe.Add(ref quick, Signs + sign);
-            fh *= signed;
-            fl *= signed;
-
-            var lower = fh + (fl - EpsLarge);
-            var upper = fh + (fl + EpsLarge);
+            var lower = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, -EpsLarge));
+            var upper = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, EpsLarge));
             return lower == upper ? lower : WorkOutAgain(x, isCosine: false);
         }
 
@@ -1275,7 +1263,7 @@ public static partial class ElementaryFunctions
         private static double MultiplyPairs(double xh, double xl, double ch, double cl, out double low)
         {
             var high = xh * ch;
-            low = ((xh * cl) + (xl * ch)) + Math.FusedMultiplyAdd(xh, ch, -high);
+            low = Math.FusedMultiplyAdd(xh, cl, xl * ch) + Math.FusedMultiplyAdd(xh, ch, -high);
             return high;
         }
     }
