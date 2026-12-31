@@ -120,21 +120,22 @@ jobs:
           dotnet build "$RUNNER_TEMP/base/tools/benchmarking/suites/matmul/shims/kernel" -c Release --verbosity quiet
           # What the suite's file calls {base}.
           echo "base=$(cd "$RUNNER_TEMP/base" && pwd -W 2> /dev/null || pwd)" >> "$GITHUB_ENV"
-      # The original the library's functions are ported from, as it was at
-      # the commit the ports are held against, fetched from where its
-      # authors publish it and kept nowhere: the contender `original` of
-      # the suite functions is built from it. The suite's local file says
-      # where it is, what the suite's file calls {core-math}.
-      - name: Fetch the original of the functions
-        if: inputs.suite == 'functions'
+      # musl as the system packages it, with the command that builds a
+      # program with it: the contender `musl` of the suite functions.
+      - name: Install musl
+        if: inputs.suite == 'functions' && runner.os == 'Linux'
         run: |
-          commit=$(sed -n 's/^commit=//p' ../function-porting/native/values.sh)
-          origin=$(sed -n 's/^origin=//p' ../function-porting/native/values.sh)
-          git init --quiet "$RUNNER_TEMP/core-math"
-          git -C "$RUNNER_TEMP/core-math" fetch --quiet --depth 1 "$origin" "$commit"
-          git -C "$RUNNER_TEMP/core-math" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
-          where=$(cd "$RUNNER_TEMP/core-math" && pwd -W 2> /dev/null || pwd)
-          echo "{ \"variables\": { \"core-math\": \"$where\" } }" > suites/functions/suite.local.json
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends musl-tools > /dev/null
+          dpkg-query --show musl musl-tools
+      # The sources the contenders of the suite functions written in C
+      # are built of: the original the library's functions are ported
+      # from, and other libraries', each as it was at one commit, fetched
+      # from where its authors publish it and kept nowhere. The script
+      # writes the suite's local file, which says where they are.
+      - name: Fetch the sources of the functions
+        if: inputs.suite == 'functions'
+        run: bash suites/functions/libraries.sh "$RUNNER_TEMP/libraries"
       - name: The reference compiler
         if: inputs.suite != 'functions'
         run: gfortran --version | head -n 1

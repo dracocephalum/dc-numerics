@@ -1,7 +1,7 @@
 {
   // The functions of one number, the sine and its like, by whatever
-  // gives them: how the library's stand to the system's own and to the
-  // original they are ported from.
+  // gives them: how the library's stand to the system's own, to the
+  // original they are ported from, and to other libraries'.
   "suite": "functions",
   "reference": "system",
   "results": "../../results",
@@ -35,15 +35,69 @@
     // a value of suite.local.json beside this file, which a repository
     // ignores, or an environment variable, and a contender whose name
     // has no value on a machine is left out there. A function ported
-    // adds its source to the line, and its call to the shim.
+    // adds its source to the line, and its call to the shim. The script
+    // libraries.sh beside this file fetches the sources and writes the
+    // local file.
     "original": {
-      "command": "shims/original/functions-original",
+      "command": "shims/c/functions-original",
       "build": {
         "command": "gcc",
         "arguments": [
           "-O3", "-march=native", "-I", "{core-math}/src/generic/support",
-          "-o", "shims/original/functions-original", "shims/original/functions.c",
+          "-o", "shims/c/functions-original", "shims/c/functions.c",
           "{core-math}/src/binary64/sin/sin.c", "{core-math}/src/binary64/cos/cos.c", "{core-math}/src/binary64/sincos/sincos.c",
+          "-lm"
+        ]
+      }
+    },
+    // OpenLibm's, release 0.8.8: the functions of FreeBSD's library made
+    // to build anywhere, which are within one unit in the last place.
+    // Built of its sources with the options its own build gives them,
+    // which name no processor.
+    "openlibm": {
+      "command": "shims/c/functions-openlibm",
+      "build": {
+        "command": "gcc",
+        "arguments": [
+          "-O3", "-std=gnu99", "-fno-builtin", "-fno-strict-aliasing", "-D__BSD_VISIBLE",
+          "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos",
+          "-I", "{openlibm}/include", "-I", "{openlibm}/src",
+          "-o", "shims/c/functions-openlibm", "shims/c/functions.c",
+          "{openlibm}/src/s_sin.c", "{openlibm}/src/s_cos.c", "{openlibm}/src/s_sincos.c",
+          "{openlibm}/src/k_sin.c", "{openlibm}/src/k_cos.c", "{openlibm}/src/e_rem_pio2.c", "{openlibm}/src/k_rem_pio2.c",
+          "{openlibm}/src/s_scalbn.c", "{openlibm}/src/s_floor.c", "{openlibm}/src/s_copysign.c"
+        ]
+      }
+    },
+    // musl's, as the system's package of musl has them: the whole shim
+    // is built with musl in place of the system's library, by the
+    // command the package gives for that, where a machine has it.
+    "musl": {
+      "command": "shims/c/functions-musl",
+      "build": {
+        "command": "{musl-gcc}",
+        "arguments": [
+          "-O3", "-static", "-fno-builtin", "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos",
+          "-o", "shims/c/functions-musl", "shims/c/functions.c"
+        ]
+      }
+    },
+    // Arm's Optimized Routines', release 26.07: functions of two numbers
+    // at once for a processor of the Arm kind, within some three units
+    // in the last place. It has none of one number in this precision.
+    // Built of its sources with the options its own build gives them.
+    "arm-vector": {
+      "command": "shims/c/functions-arm-vector",
+      "build": {
+        "command": "gcc",
+        "arguments": [
+          "-O3", "-ffp-contract=fast", "-fno-math-errno", "-DVECTOR",
+          "-DSIN=_ZGVnN2v_sin", "-DCOS=_ZGVnN2v_cos", "-DSINCOS=_ZGVnN2vl8l8_sincos",
+          "-I", "{arm-optimized-routines}/math", "-I", "{arm-optimized-routines}/math/include",
+          "-I", "{arm-optimized-routines}/math/aarch64/advsimd",
+          "-o", "shims/c/functions-arm-vector", "shims/c/functions.c",
+          "{arm-optimized-routines}/math/aarch64/advsimd/sin.c", "{arm-optimized-routines}/math/aarch64/advsimd/cos.c",
+          "{arm-optimized-routines}/math/aarch64/advsimd/sincos.c",
           "-lm"
         ]
       }

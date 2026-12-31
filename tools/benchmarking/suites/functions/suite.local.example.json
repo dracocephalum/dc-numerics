@@ -1,11 +1,22 @@
 {
   // Copy to suite.local.json, which a repository ignores, and give each
   // name what this machine has. A name left out leaves out the
-  // contenders that want it, and nothing else.
+  // contenders that want it, and nothing else. The script libraries.sh
+  // beside this file fetches the sources and writes the file.
   "variables": {
     // A clone of the CORE-MATH project, or its source as it was at the
     // commit the ports are held against: the contender `original` is
     // built from it.
-    "core-math": "path/to/core-math"
+    "core-math": "path/to/core-math",
+    // The source of OpenLibm: the contender `openlibm` is built from it.
+    "openlibm": "path/to/openlibm",
+    // The source of Arm's Optimized Routines, where the C compiler
+    // builds for a processor of the Arm kind: the contender
+    // `arm-vector` is built from it.
+    "arm-optimized-routines": "path/to/optimized-routines",
+    // The command that builds a program with musl in place of the
+    // system's library, where a system has a package of musl: the
+    // contender `musl` is built by it.
+    "musl-gcc": "musl-gcc"
   }
 }

@@ -1,7 +1,12 @@
-/* The shim of the suite `functions` for functions written in C: those of
-   the CORE-MATH project, built from its sources beside this file. It
-   speaks the driver's lines: says `ready` and the generator it has, then
-   answers each `case` with a `result`, until `quit`.
+/* The shim of the suite `functions` for functions written in C, built
+   with a library's sources beside this file or linked with the library.
+   It speaks the driver's lines: says `ready` and the generator it has,
+   then answers each `case` with a `result`, until `quit`.
+
+   Whose functions they are is said where it is built: SIN, COS and
+   SINCOS are the names the library gives them, and those of the
+   CORE-MATH project where none is said. With VECTOR they are functions
+   of two numbers at once, as a processor of the Arm kind takes them.
 
    A case is a function, the kind; how many numbers, and the whole
    numbers they lie between. The numbers are the driver's generator's,
@@ -13,9 +18,25 @@
 #include <string.h>
 #include <time.h>
 
-extern double cr_sin (double);
-extern double cr_cos (double);
-extern void cr_sincos (double, double *, double *);
+#ifndef SIN
+#define SIN cr_sin
+#define COS cr_cos
+#define SINCOS cr_sincos
+#endif
+
+#ifdef VECTOR
+#include <arm_neon.h>
+#define AT_ONCE 2
+#define CALLED __attribute__ ((aarch64_vector_pcs))
+extern CALLED float64x2_t SIN (float64x2_t);
+extern CALLED float64x2_t COS (float64x2_t);
+extern CALLED void SINCOS (float64x2_t, double *, double *);
+#else
+#define AT_ONCE 1
+extern double SIN (double);
+extern double COS (double);
+extern void SINCOS (double, double *, double *);
+#endif
 
 #define MODULUS 2147483647LL
 #define BATCHES 5
@@ -40,15 +61,30 @@ static void take (long long *first, long long *second, double value)
 
 /* The function of each number once. Each result is kept, so that the
    compiler leaves no call out. */
+#ifdef VECTOR
+/* Two numbers a call. Where the numbers are odd in count the last call
+   takes one beyond them, which the case has room for. Of a call for
+   both functions the two sines come before the two cosines. */
 static void evaluate (int function, const double *x, double *y, long count)
 {
   if (function == 0)
-    for (long i = 0; i < count; i++) y[i] = cr_sin (x[i]);
+    for (long i = 0; i < count; i += 2) vst1q_f64 (&y[i], SIN (vld1q_f64 (&x[i])));
   else if (function == 1)
-    for (long i = 0; i < count; i++) y[i] = cr_cos (x[i]);
+    for (long i = 0; i < count; i += 2) vst1q_f64 (&y[i], COS (vld1q_f64 (&x[i])));
   else
-    for (long i = 0; i < count; i++) cr_sincos (x[i], &y[2 * i], &y[2 * i + 1]);
+    for (long i = 0; i < count; i += 2) SINCOS (vld1q_f64 (&x[i]), &y[2 * i], &y[2 * i + 2]);
 }
+#else
+static void evaluate (int function, const double *x, double *y, long count)
+{
+  if (function == 0)
+    for (long i = 0; i < count; i++) y[i] = SIN (x[i]);
+  else if (function == 1)
+    for (long i = 0; i < count; i++) y[i] = COS (x[i]);
+  else
+    for (long i = 0; i < count; i++) SINCOS (x[i], &y[2 * i], &y[2 * i + 1]);
+}
+#endif
 
 static long long time_batch (int function, const double *x, double *y, long count, long long repetitions)
 {
@@ -80,7 +116,9 @@ int main (void)
         printf ("error %d a case is some numbers, a million at the most, between a lower and a higher\n", number);
       else
         {
-          double *x = malloc (count * sizeof (double)), *y = malloc (2 * count * sizeof (double));
+          /* Room for one number more, and its results: what a call of
+             two numbers takes beyond an odd count. */
+          double *x = calloc (count + AT_ONCE, sizeof (double)), *y = calloc (2 * (count + AT_ONCE), sizeof (double));
           long long state = llabs (seed) % MODULUS, first = 0, second = 0;
           if (state == 0) state = 1;
           for (long i = 0; i < count; i++)

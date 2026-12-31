@@ -186,8 +186,10 @@ product and its timing, is one file that each compiles:
 ## The contenders of `functions`
 
 The functions of one number, the sine and its like: how the library's
-stand to the system's own and to the original they are ported from.
+stand to the system's own, to the original they are ported from, and to
+other libraries'.
 
+    bash suites/functions/libraries.sh <a folder to keep the sources in>
     dotnet run -c Release --project src/Dracocephalum.Numerics.Benchmarking -- run suites/functions/suite.json
     ... run suites/functions/suite.json --reference original
 
@@ -196,7 +198,26 @@ stand to the system's own and to the original they are ported from.
 | `system` | the platform's own, which are the system's library's, [`shims/managed`](suites/functions/shims/managed/FunctionShim.cs): the reference |
 | `library` | the library's, rounded correctly, as the tree has them: the same shim |
 | `system-vector` | the platform's functions of a vector, two numbers at a time: written in the platform and no system's, the same bits on every machine, and not rounded correctly |
-| `original` | the CORE-MATH project's, which the library's are ported from, by the C compiler for the processor it runs on, [`shims/original`](suites/functions/shims/original/functions.c); wants `{core-math}`, where a machine has its source |
+| `original` | the CORE-MATH project's, which the library's are ported from, by the C compiler for the processor it runs on, [`shims/c`](suites/functions/shims/c/functions.c); wants `{core-math}`, where a machine has its source |
+| `openlibm` | OpenLibm's, release 0.8.8: the functions of FreeBSD's library made to build anywhere, within one unit in the last place; built of its sources with the options its own build gives them, which name no processor; the same shim; wants `{openlibm}`, where a machine has its source |
+| `musl` | musl's, as the system's package of musl has them: the same shim, built whole with musl in place of the system's library; wants `{musl-gcc}`, the command the package gives for that, which Linux has |
+| `arm-vector` | Arm's Optimized Routines', release 26.07: functions of two numbers at once for a processor of the Arm kind, within some three units in the last place; it has none of one number in this precision; built of its sources with the options its own build gives them; the same shim; wants `{arm-optimized-routines}`, where a machine has its source |
+
+**The sources are fetched by
+[`libraries.sh`](suites/functions/libraries.sh)**, each as it was at one
+commit, from where its authors publish it, into the folder it is given,
+and it writes the local file that says where they are.
+
+- **Nothing of them is in this repository.** Each is its authors', under
+  a licence that lets anyone build and run it, which the script names
+  beside its commit.
+- **A machine gets what it can build.** Arm's is fetched where the C
+  compiler builds for a processor of the Arm kind, and `{musl-gcc}` is
+  written where the command is there.
+- **Each is built as its authors build it.** The original's build names
+  the processor it runs on, and OpenLibm's and the package of musl do
+  not: what stands between them is the library as a program gets it, the
+  way of building it included.
 
 A set is a function, and a case of it is how many numbers and the whole
 numbers they lie between, as `50000x-10x10`: numbers a turn or two either
@@ -213,7 +234,8 @@ of each of them once and keeps each result.
   both have one against `system` wherever the system's is not.
 - **A function ported is three lines**: its call in each of the two
   shims, its source on the line that builds the original, and a set of
-  its name.
+  its name. Another library's contender takes its sources of the
+  function on its own line as well.
 - **A case is of many numbers, fifty thousand.** A processor learns
   the turns a function takes over a few numbers that come round again.
   Of a thousand numbers the system's own, which takes a turn for each
@@ -242,10 +264,11 @@ It runs on Linux of x64 and of Arm64 and on Windows of x64, or on the
 runners `runners` lists: the suite `functions` wants no more of one
 than a C compiler, and each system is another library of functions to
 be the reference. For the
-suite `functions` it fetches the original as it was at the commit the
-ports are held against, the one
-[`function-porting`](../function-porting/README.md) names, so that the
-contender `original` is there. A runner has the reference compiler. On Linux the workflow installs OpenBLAS and
+suite `functions` it runs `libraries.sh`, which fetches the original as
+it was at the commit the ports are held against, the one
+[`function-porting`](../function-porting/README.md) names, and the
+other libraries' sources, and on Linux it installs the system's package
+of musl. A runner has the reference compiler. On Linux the workflow installs OpenBLAS and
 links it by name; asked to, `mkl=true`, it installs Intel's library as
 well where the processor is x64, the contender `mkl-gfortran`, which is
 a large download and so is not taken unless asked for. On Windows there
