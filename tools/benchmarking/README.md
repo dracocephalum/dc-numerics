@@ -213,6 +213,13 @@ of each of them once and keeps each result.
 - **A function ported is three lines**: its call in each of the two
   shims, its source on the line that builds the original, and a set of
   its name.
+- **A case is of many numbers, fifty thousand.** A processor learns
+  the turns a function takes over a few numbers that come round again.
+  Of a thousand numbers the system's own, which takes a turn for each
+  stretch a number may lie in, stood to the library's, which takes
+  hardly any, as 1 to 1.1 and to 1.3 on two hosted machines; of fifty
+  thousand, as 1 to 0.8 and to 0.7 on machines of the same kinds. A
+  program's numbers seldom come round.
 - **A contender is a type, never an object, in the shim written in C#**,
   so that the call in the loop that is timed is the call a program
   makes. Called by way of a delegate, each function cost two to three

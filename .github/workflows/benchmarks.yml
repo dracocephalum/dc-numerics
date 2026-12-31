@@ -11,8 +11,6 @@
 name: Benchmarks
 
 on:
-  push:
-    branches: [40-functions-benchmark]
   workflow_dispatch:
     inputs:
       suite:
@@ -124,7 +122,7 @@ jobs:
       # the suite functions is built from it. The suite's local file says
       # where it is, what the suite's file calls {core-math}.
       - name: Fetch the original of the functions
-        if: inputs.suite == 'functions' || github.event_name == 'push'
+        if: inputs.suite == 'functions'
         run: |
           commit=$(sed -n 's/^commit=//p' ../function-porting/native/values.sh)
           origin=$(sed -n 's/^origin=//p' ../function-porting/native/values.sh)
@@ -141,8 +139,8 @@ jobs:
           dotnet build Dracocephalum.Numerics.Benchmarking.slnx -c Release --no-restore --verbosity quiet
       - name: Run
         env:
-          SUITE: ${{ inputs.suite || 'functions' }}
-          PRESET: ${{ inputs.preset || 'quick' }}
+          SUITE: ${{ inputs.suite || 'matmul' }}
+          PRESET: ${{ inputs.preset || 'libraries' }}
           SETS: ${{ inputs.sets }}
           CONTENDERS: ${{ inputs.contenders }}
           TIME_LIMIT: ${{ inputs.time-limit || '900' }}

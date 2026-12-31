@@ -5,9 +5,7 @@
   // A case is how many numbers, and the whole numbers they lie between.
   // They are many, since a processor learns the turns a function takes
   // over a few numbers that come round again, which flatters a
-  // function that takes many: of a thousand numbers the system's own
-  // ran a third faster than of fifty thousand, and the library's the
-  // same.
+  // function that takes many against one that takes few.
   "generator": "lehmer",
   "kind": "sincos",
   "types": [ "double" ],
