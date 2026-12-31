@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Dracocephalum.Numerics.FunctionPorting/Dracocephalum.Numerics.FunctionPorting.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Dracocephalum.Numerics.FunctionPorting.Tests/Dracocephalum.Numerics.FunctionPorting.Tests.csproj" />
+  </Folder>
+  <Project Path="../../libraries/core/src/Dracocephalum.Numerics/Dracocephalum.Numerics.csproj" />
+</Solution>

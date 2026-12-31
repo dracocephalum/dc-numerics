@@ -1,0 +1,63 @@
+# Holds each function ported from an original that rounds correctly
+# against that original, to the bit, on the original's own lists of the
+# cases hardest to round. By hand and never by a change: the lists are
+# millions of cases and the original is built first, so it is run after a
+# port is made or changed, and each runner is another processor and
+# another C compiler.
+#
+# The original is fetched from where its authors publish it, as it was at
+# the commit tools/function-porting/native/values.sh names, and is kept
+# nowhere.
+name: Function check
+
+on:
+  push:
+    branches: [38-function-porting-check]
+  workflow_dispatch:
+    inputs:
+      functions:
+        description: The functions to hold, by the original's names with spaces between; all of them where empty
+        type: string
+        default: ''
+
+# Two runs of one branch would tell the same thing twice.
+concurrency:
+  group: function-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  check:
+    name: ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      # One runner's failure says nothing of another's processor.
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Build the tool
+        run: dotnet build tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --nologo -v:q
+      - name: Have the original write its cases
+        env:
+          # Read as words by the script, never as a part of the command.
+          FUNCTIONS: ${{ inputs.functions }}
+        run: |
+          tool="dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --no-build --"
+          # shellcheck disable=SC2086
+          $tool list | bash tools/function-porting/native/values.sh "$RUNNER_TEMP/values" $FUNCTIONS
+      - name: Hold each port against them
+        run: |
+          dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --no-build -- check "$RUNNER_TEMP/values" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
