@@ -1,0 +1,80 @@
+using Shouldly;
+
+namespace Dracocephalum.Numerics.FunctionPorting.Tests;
+
+/// <summary>
+/// The list of the functions ported against the library: each is the
+/// library's function of its name, and the list is what the library's
+/// README says is rounded correctly.
+/// </summary>
+public class PortedFunctionTests
+{
+    [Fact]
+    public void All_WhenReadBesideTheLibrarysTable_ShouldBeTheFunctionsSaidToBeRoundedCorrectly()
+    {
+        // Arrange
+        var said = ReadRoundedCorrectly();
+
+        // Act
+        var listed = PortedFunction.All.Select(function => function.Name).ToList();
+
+        // Assert
+        said.ShouldNotBeEmpty();
+        listed.Order().ShouldBe(said.Order(), "A function the README says is rounded correctly is held against its original, and no other.");
+    }
+
+    [Fact]
+    public void Evaluate_WhenGivenANumber_ShouldGiveWhatTheLibrarysFunctionOfTheNameGives()
+    {
+        // Arrange
+        const double X = 0.75;
+        var given = new Dictionary<string, double[]>(StringComparer.Ordinal);
+
+        // Act
+        foreach (var function in PortedFunction.All)
+        {
+            var outputs = new double[function.OutputCount];
+            function.Evaluate([X], outputs);
+            given[function.Name] = outputs;
+        }
+
+        // Assert
+        given["Sin"].ShouldBe([ElementaryFunctions.Sin(X)]);
+        given["Cos"].ShouldBe([ElementaryFunctions.Cos(X)]);
+        given["SinCos"].ShouldBe([ElementaryFunctions.Sin(X), ElementaryFunctions.Cos(X)]);
+    }
+
+    [Fact]
+    public void All_WhenListed_ShouldNameEachOriginalOnce()
+    {
+        // Arrange
+        var names = PortedFunction.All.Select(function => function.OriginalName).ToList();
+
+        // Act
+        var distinct = names.Distinct(StringComparer.Ordinal).ToList();
+
+        // Assert
+        distinct.ShouldBe(names);
+    }
+
+    // The names the tables of functions in the library's README give as
+    // rounded correctly in double precision.
+    private static List<string> ReadRoundedCorrectly()
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "libraries", "core", "README.md")))
+        {
+            folder = folder.Parent;
+        }
+
+        folder.ShouldNotBeNull("the repository's root, which has the library's README under it, is above the tests");
+        return
+        [
+            .. File.ReadLines(Path.Combine(folder.FullName, "libraries", "core", "README.md"))
+                .Where(line => line.StartsWith('|'))
+                .Select(line => line.Split('|', StringSplitOptions.TrimEntries))
+                .Where(cells => cells.Length > 4 && cells[3] == "rounded correctly")
+                .Select(cells => cells[2].Trim('`')),
+        ];
+    }
+}

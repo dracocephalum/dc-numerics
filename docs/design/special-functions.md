@@ -77,7 +77,9 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   built as it is, on Linux on x64 and on Arm64 and on macOS on Arm, on
   every number of the original's own lists of the hardest and each with
   the other sign, 3,951,850 for the sine, 2,215,484 for the cosine and
-  163,094 for the two at once, no result differed in any bit.
+  163,094 for the two at once, no result differed in any bit. The check
+  is [`tools/function-porting`](../../tools/function-porting/README.md)'s,
+  started by hand and run again after any change to a port.
 - **One class for three source files.** The original keeps the tables
   in each of `sin.c`, `cos.c` and `sincos.c`; here they are once, in
   `ElementaryFunctions.TrigonometricDouble.cs`, with what the three
