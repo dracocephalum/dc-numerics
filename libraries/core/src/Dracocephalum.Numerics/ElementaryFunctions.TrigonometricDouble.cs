@@ -850,18 +850,18 @@ public static partial class ElementaryFunctions
             sineLow -= Math.FusedMultiplyAdd(sineHigh, ch, -(cosineHigh * sh));
             cosineLow -= Math.FusedMultiplyAdd(cosineHigh, ch, sineHigh * sh);
             var signed = Unsafe.Add(ref quick, Signs + sign);
-            sineHigh *= signed;
-            sineLow *= signed;
+            var sine = Math.FusedMultiplyAdd(sineHigh, signed, Math.FusedMultiplyAdd(sineLow, signed, -EpsModerate));
+            var sineUpper = Math.FusedMultiplyAdd(sineHigh, signed, Math.FusedMultiplyAdd(sineLow, signed, EpsModerate));
             signed = Unsafe.Add(ref quick, Signs + turn);
-            cosineHigh *= signed;
-            cosineLow *= signed;
+            var cosine = Math.FusedMultiplyAdd(cosineHigh, signed, Math.FusedMultiplyAdd(cosineLow, signed, -EpsModerate));
+            var cosineUpper = Math.FusedMultiplyAdd(cosineHigh, signed, Math.FusedMultiplyAdd(cosineLow, signed, EpsModerate));
 
-            var lower = sineHigh + (sineLow - EpsModerate);
-            var upper = sineHigh + (sineLow + EpsModerate);
-            var sine = upper == lower ? lower : ax < TwoToMinus16 ? SinOfSmallAgain(x) : WorkOutAgain(x, isCosine: false);
-            lower = cosineHigh + (cosineLow - EpsModerate);
-            upper = cosineHigh + (cosineLow + EpsModerate);
-            return (sine, upper == lower ? lower : WorkOutAgain(x, isCosine: true));
+            // Where both ends of what each may be round to one number, that
+            // is it. The two are asked at once and the slow way is one call
+            // made last, so that the quick way keeps nothing across a call.
+            var isSineRight = sineUpper == sine;
+            var isCosineRight = cosineUpper == cosine;
+            return isSineRight & isCosineRight ? (sine, cosine) : SinCosAgain(x, sine, isSineRight, cosine, isCosineRight);
         }
 
         // The quick way to both of a number of two to the 31st and over.
@@ -882,18 +882,31 @@ public static partial class ElementaryFunctions
             sineLow -= Math.FusedMultiplyAdd(sineHigh, ch, -(cosineHigh * sh));
             cosineLow -= Math.FusedMultiplyAdd(cosineHigh, ch, sineHigh * sh);
             var signed = Unsafe.Add(ref quick, Signs + sign);
-            sineHigh *= signed;
-            sineLow *= signed;
+            var sine = Math.FusedMultiplyAdd(sineHigh, signed, Math.FusedMultiplyAdd(sineLow, signed, -EpsLarge));
+            var sineUpper = Math.FusedMultiplyAdd(sineHigh, signed, Math.FusedMultiplyAdd(sineLow, signed, EpsLarge));
             signed = Unsafe.Add(ref quick, Signs + turn);
-            cosineHigh *= signed;
-            cosineLow *= signed;
+            var cosine = Math.FusedMultiplyAdd(cosineHigh, signed, Math.FusedMultiplyAdd(cosineLow, signed, -EpsLarge));
+            var cosineUpper = Math.FusedMultiplyAdd(cosineHigh, signed, Math.FusedMultiplyAdd(cosineLow, signed, EpsLarge));
 
-            var lower = sineHigh + (sineLow - EpsLarge);
-            var upper = sineHigh + (sineLow + EpsLarge);
-            var sine = upper == lower ? lower : WorkOutAgain(x, isCosine: false);
-            lower = cosineHigh + (cosineLow - EpsLarge);
-            upper = cosineHigh + (cosineLow + EpsLarge);
-            return (sine, upper == lower ? lower : WorkOutAgain(x, isCosine: true));
+            // Where both ends of what each may be round to one number, that
+            // is it. The two are asked at once and the slow way is one call
+            // made last, so that the quick way keeps nothing across a call.
+            var isSineRight = sineUpper == sine;
+            var isCosineRight = cosineUpper == cosine;
+            return isSineRight & isCosineRight ? (sine, cosine) : SinCosAgain(x, sine, isSineRight, cosine, isCosineRight);
+        }
+
+        // Both of a number, of which the quick way has one at most: each it
+        // has not is worked out the slow way.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static (double Sin, double Cos) SinCosAgain(double x, double sine, bool isSineRight, double cosine, bool isCosineRight)
+        {
+            if (!isSineRight)
+            {
+                sine = Math.Abs(x) < TwoToMinus16 ? SinOfSmallAgain(x) : WorkOutAgain(x, isCosine: false);
+            }
+
+            return (sine, isCosineRight ? cosine : WorkOutAgain(x, isCosine: true));
         }
 
         // The sine and the cosine of two indexes together, each in two
