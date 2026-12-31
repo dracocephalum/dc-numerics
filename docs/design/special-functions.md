@@ -88,29 +88,37 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   the platform's own call for both differs from its two calls on some
   systems. It costs about four fifths of the two.
 - **How fast**, against each system's own on hosted machines, 50,000
-  numbers between -10 and 10, the middle of nine rounds in turn, with
-  every method compiled in full: the sine in 0.70 to 0.87 of the time on
-  Linux on x64 and on Arm64, 0.78 on Windows on Arm64 and 0.92 on macOS
-  on x64; in 1.2 to 1.6 on Windows on x64 and 1.35 on macOS on Arm. The
-  cosine the like. A number of a million takes no longer; one of any
-  size up to the largest takes a third of the system's time on Linux and
-  on Windows on Arm64, and from four fifths of it to a quarter more on
-  the others.
+  numbers between -10 and 10, the middle of nine rounds in turn, each
+  function called outright with every method compiled in full: the sine
+  in about half the time on Linux on x64, 0.8 to 0.9 of it on Linux on
+  Arm64, on Windows on x64 and on Arm64 and on macOS on both. The cosine
+  the like. The two at once in 0.6 of the system's call for both on
+  Linux on x64, 0.7 to 0.85 on Windows, and level with it on macOS and
+  on Linux on Arm64.
+- **What made it so was found in the compiled code**, and none of it
+  changes a bit of a result:
+  - *The sign by a multiplication.* A result is negative for about every
+    other number, so a jump on the sign is guessed wrong half the time,
+    which cost more than all the arithmetic saved elsewhere. The result
+    is multiplied by one or by one below nothing, taken from a table by
+    the sign.
+  - *One call.* The public function holds the quick way itself, where
+    it was a stub that called it.
+  - *One table.* The two tables of the quick way and the two signs are
+    one after another, so the code holds one address and moves an index
+    once to reach a row.
 
 ### Trade-offs taken with a function rounded correctly
 
-- **Slower than the system's own on Windows on x64 and on macOS on
-  Arm**, by a fifth to a half for an ordinary number. Those two have the
-  fastest sines of the systems tried, and theirs are not rounded
-  correctly.
 - **A processor with no fused multiply-add works it out by the
   platform's stand-in**, which gives the same bits and is many times
   slower. Every Arm64 processor has one, and every x64 processor since
   about 2013.
-- **About one and a half times the original C**, 14 ns a sine against
-  under 10 on like machines. Fusing every multiply-add the C compiler
-  fuses was tried and gave 2 to 6 of 100 on some processors and lost as
-  much on another, so the port keeps the original's own form.
+- **About 1.4 times the original C on Arm64**, 13.5 ns a sine against
+  9.6 on one kind of hosted machine and 7.1 against 5.2 on another.
+  Fusing every multiply-add the C compiler fuses was tried and gave 2 to
+  6 of 100 on some processors and lost as much on another, so the port
+  keeps the original's own form.
 - **A value that is no number is what each original gives of it**: one
   fixed quiet value from `Sin`, the number itself made quiet from `Cos`
   and `SinCos`. Each is some value that is no number, and no more is
