@@ -32,6 +32,7 @@ using System;
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using static Dracocephalum.Numerics.PairArithmetic;
 
 namespace Dracocephalum.Numerics;
 
@@ -786,9 +787,9 @@ public static partial class ElementaryFunctions
 
             // The cosine of the two indexes together is the product of
             // their cosines less that of their sines.
-            var c1h = PairArithmetic.MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
-            var c2h = PairArithmetic.MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
-            var cosineHigh = PairArithmetic.AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
+            var c1h = MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
+            var c2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
+            var cosineHigh = AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
             var sine = Math.FusedMultiplyAdd(u1, Unsafe.Add(ref u2, 2), Unsafe.Add(ref u1, 2) * u2);
 
             var sh = r * Math.FusedMultiplyAdd(-S3, r2, 1.0);
@@ -812,9 +813,9 @@ public static partial class ElementaryFunctions
             ref var quick = ref MemoryMarshal.GetReference(Quick);
             ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
             ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
-            var c1h = PairArithmetic.MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
-            var c2h = PairArithmetic.MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
-            var cosineHigh = PairArithmetic.AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
+            var c1h = MultiplyPairs(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var c1l);
+            var c2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), u1, Unsafe.Add(ref u1, 1), out var c2l);
+            var cosineHigh = AddPairs(c1h, c1l, -c2h, -c2l, out var cosineLow);
             var sine = Math.FusedMultiplyAdd(u1, Unsafe.Add(ref u2, 2), Unsafe.Add(ref u1, 2) * u2);
 
             var sh = r * Math.FusedMultiplyAdd(-L3, r2, L1);
@@ -923,13 +924,13 @@ public static partial class ElementaryFunctions
             var c2h = Unsafe.Add(ref u2, 2);
             var c2l = Unsafe.Add(ref u2, 3);
 
-            sineHigh = PairArithmetic.MultiplyPairs(s1h, s1l, c2h, c2l, out sineLow);
-            var th = PairArithmetic.MultiplyPairs(c1h, c1l, s2h, s2l, out var tl);
-            sineHigh = PairArithmetic.AddPairs(sineHigh, sineLow, th, tl, out sineLow);
+            sineHigh = MultiplyPairs(s1h, s1l, c2h, c2l, out sineLow);
+            var th = MultiplyPairs(c1h, c1l, s2h, s2l, out var tl);
+            sineHigh = AddPairs(sineHigh, sineLow, th, tl, out sineLow);
 
-            cosineHigh = PairArithmetic.MultiplyPairs(c1h, c1l, c2h, c2l, out cosineLow);
-            th = PairArithmetic.MultiplyPairs(s1h, s1l, s2h, s2l, out tl);
-            cosineHigh = PairArithmetic.AddPairs(cosineHigh, cosineLow, -th, -tl, out cosineLow);
+            cosineHigh = MultiplyPairs(c1h, c1l, c2h, c2l, out cosineLow);
+            th = MultiplyPairs(s1h, s1l, s2h, s2l, out tl);
+            cosineHigh = AddPairs(cosineHigh, cosineLow, -th, -tl, out cosineLow);
         }
 
         // The quick way for a number between two to the minus 26th and two
@@ -952,9 +953,9 @@ public static partial class ElementaryFunctions
             ref var quick = ref MemoryMarshal.GetReference(Quick);
             ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
             ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
-            var s1h = PairArithmetic.MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
-            var s2h = PairArithmetic.MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
-            var sineHigh = PairArithmetic.AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
+            var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
+            var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
+            var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
             var cosine = Math.FusedMultiplyAdd(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u2, 2), -(u1 * u2));
 
             var sh = r * Math.FusedMultiplyAdd(-S3, r2, 1.0);
@@ -986,9 +987,9 @@ public static partial class ElementaryFunctions
             ref var quick = ref MemoryMarshal.GetReference(Quick);
             ref var u1 = ref Unsafe.AddByteOffset(ref quick, (nint)((j >> 2) & 0xFE0));
             ref var u2 = ref Unsafe.AddByteOffset(ref quick, SecondTable + ((nint)(j & 0x7f) << 5));
-            var s1h = PairArithmetic.MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
-            var s2h = PairArithmetic.MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
-            var sineHigh = PairArithmetic.AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
+            var s1h = MultiplyPairs(u1, Unsafe.Add(ref u1, 1), Unsafe.Add(ref u2, 2), Unsafe.Add(ref u2, 3), out var s1l);
+            var s2h = MultiplyPairs(u2, Unsafe.Add(ref u2, 1), Unsafe.Add(ref u1, 2), Unsafe.Add(ref u1, 3), out var s2l);
+            var sineHigh = AddPairs(s1h, s1l, s2h, s2l, out var sineLow);
             var cosine = Math.FusedMultiplyAdd(Unsafe.Add(ref u1, 2), Unsafe.Add(ref u2, 2), -(u1 * u2));
 
             var sh = r * Math.FusedMultiplyAdd(-L3, r2, L1);
@@ -1184,10 +1185,10 @@ public static partial class ElementaryFunctions
             var x2l = Math.FusedMultiplyAdd(x, x, -x2h);
             var h = A5 * x2h;
             h += A3l;
-            h = PairArithmetic.AddQuickly(A3h, h, out var l);
-            h = PairArithmetic.MultiplyPairs(h, l, x2h, x2l, out l);
-            h = PairArithmetic.MultiplyPairs(h, l, x, 0, out l);
-            h = PairArithmetic.AddQuickly(x, h, out var t);
+            h = AddQuickly(A3h, h, out var l);
+            h = MultiplyPairs(h, l, x2h, x2l, out l);
+            h = MultiplyPairs(h, l, x, 0, out l);
+            h = AddQuickly(x, h, out var t);
             l += t;
             return h + l;
         }

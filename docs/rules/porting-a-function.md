@@ -47,7 +47,10 @@ or for the functions that share a source's tables.
      to be right with or without that. Elsewhere a step is fused only
      where the original writes it so.
    - Arithmetic on a number held as two doubles is
-     [`PairArithmetic`](../../libraries/core/src/Dracocephalum.Numerics/PairArithmetic.cs)'s.
+     [`PairArithmetic`](../../libraries/core/src/Dracocephalum.Numerics/PairArithmetic.cs)'s,
+     which a port names once, `using static`, so that a call reads as
+     the original's does. A port has no method of its own by one of
+     its names, which would be taken in its place and say nothing.
      A helper the original writes out in each source file goes there
      when a second port needs it, under the notice of the file it came
      from.
