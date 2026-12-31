@@ -57,11 +57,11 @@ undecided adds it here rather than mentioning it once in a conversation.
       matches. Close by: those three checked and the decision written in
       `docs/design/special-functions.md`.
 - [ ] **The other elementary functions are still the platform's.** Only
-      the exponential is ported. The logarithm and the trigonometric
-      functions come from the system's library wherever a caller takes
-      them from `Math`, and may differ in the last place between
-      machines. Close by: each ported as a function of the library needs
-      it, or as a caller asks for the bits.
+      the sine, the cosine and the exponential are the library's. The
+      logarithm and the rest come from the system's library wherever a
+      caller takes them from `Math`, and may differ in the last place
+      between machines. Close by: each ported as
+      `docs/planned/special-functions.md` has it.
 - [ ] **The registry keeps a hundred ci versions, for now.** Twenty is
       what the pipeline came with, and while the library changes several
       times a day twenty last a few days: a repository that builds

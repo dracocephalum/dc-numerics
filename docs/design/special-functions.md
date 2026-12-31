@@ -1,8 +1,9 @@
 # Special functions
 
 The functions of one number, in two classes named by what mathematics
-calls them: `ElementaryFunctions`, today the exponential, which the
-platform has but not with the same result on every machine; and
+calls them: `ElementaryFunctions`, today the sine, the cosine and the
+exponential, which the platform has but not with the same result on
+every machine; and
 `SpecialFunctions`, today the error function and its complement, which
 the platform does not have. Each decision is a heading that states it.
 
@@ -34,6 +35,94 @@ Sun's routines, the ones most C libraries descend from.
   is faster and made to run over many numbers at once: [*No function of
   one number has a form over many
   numbers*](#no-function-of-one-number-has-a-form-over-many-numbers).
+
+## The sine and the cosine are rounded correctly, ported from the CORE-MATH project
+
+`Sin`, `Cos` and `SinCos`, in double precision, give the number a
+`double` can hold that is nearest the true value, for every number there
+is. They are ported from the [CORE-MATH
+project](https://core-math.gitlabpages.inria.fr/), whose routines are
+proven to round so, and are the first of the elementary functions to be
+taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
+
+- **Why rounded correctly.** The standard for floating-point arithmetic
+  recommends it of these functions, as it requires it of a sum or a
+  square root: the true value, rounded once. It is then one answer
+  whatever the machine, the method or the instructions used, where the
+  systems' own libraries each give their own. Tried on eleven systems
+  (Ubuntu 22.04 and 24.04 on x64 and 24.04 on Arm64, Alpine in the
+  platform's image for .NET 10, FreeBSD 15.1, Windows Server 2022 and
+  2025 and Windows 11 on Arm64, macOS 15 on Arm and on x64), the sine of
+  50,000 numbers differed from the correctly rounded one in 1 of 1,000
+  on Ubuntu, 3 of 100 on Windows, on Alpine and on FreeBSD, 4 of 100 on
+  macOS on Arm and 16 of 100 on macOS on x64, never by more than three
+  steps, and no two families of system agreed.
+- **Why this source.** It is the one whose every function is proven to
+  round correctly, with the numbers hardest to round found by search and
+  kept beside each function; it is under the MIT licence; and built in
+  its own C it is as fast as the systems' own or faster, where the
+  processor has a fused multiply-add: its sine in 0.45 of the time of
+  Linux's on x64, 0.67 on Arm64, and 0.61 of macOS's.
+- **How it works.** A number is brought to within a small step of a
+  multiple of pi over two to the 14th. The sine and the cosine of the
+  multiple are read from two tables, each entry two doubles, and those
+  of the step are two terms of a series. The sum comes with a bound on
+  its error, and where the two ends of the bound round to one number,
+  which is nearly always, that is the answer; otherwise it is worked out
+  again in whole numbers of 128 bits.
+- **Ported to the bit.** The tables are taken from the source by a
+  script, each double as a decimal that reads back to the same bits, and
+  every sum and product is in the order the C writes it, with a fused
+  multiply-add only where the C writes one. Set beside the original
+  built as it is, on Linux on x64 and on Arm64 and on macOS on Arm, on
+  every number of the original's own lists of the hardest and each with
+  the other sign, 3,951,850 for the sine, 2,215,484 for the cosine and
+  163,094 for the two at once, no result differed in any bit.
+- **One class for three source files.** The original keeps the tables
+  in each of `sin.c`, `cos.c` and `sincos.c`; here they are once, in
+  `ElementaryFunctions.TrigonometricDouble.cs`, with what the three
+  share: the two ways a number is brought down, and the working out
+  again. The file opens with the notices of all three.
+- **`SinCos` gives what `Sin` and `Cos` give.** Each being the one
+  correct answer, the two at once cannot differ from each alone, where
+  the platform's own call for both differs from its two calls on some
+  systems. It costs about four fifths of the two.
+- **How fast**, against each system's own on hosted machines, 50,000
+  numbers between -10 and 10, the middle of nine rounds in turn, with
+  every method compiled in full: the sine in 0.70 to 0.87 of the time on
+  Linux on x64 and on Arm64, 0.78 on Windows on Arm64 and 0.92 on macOS
+  on x64; in 1.2 to 1.6 on Windows on x64 and 1.35 on macOS on Arm. The
+  cosine the like. A number of a million takes no longer; one of any
+  size up to the largest takes a third of the system's time on Linux and
+  on Windows on Arm64, and from four fifths of it to a quarter more on
+  the others.
+
+### Trade-offs taken with a function rounded correctly
+
+- **Slower than the system's own on Windows on x64 and on macOS on
+  Arm**, by a fifth to a half for an ordinary number. Those two have the
+  fastest sines of the systems tried, and theirs are not rounded
+  correctly.
+- **A processor with no fused multiply-add works it out by the
+  platform's stand-in**, which gives the same bits and is many times
+  slower. Every Arm64 processor has one, and every x64 processor since
+  about 2013.
+- **About one and a half times the original C**, 14 ns a sine against
+  under 10 on like machines. Fusing every multiply-add the C compiler
+  fuses was tried and gave 2 to 6 of 100 on some processors and lost as
+  much on another, so the port keeps the original's own form.
+- **A value that is no number is what each original gives of it**: one
+  fixed quiet value from `Sin`, the number itself made quiet from `Cos`
+  and `SinCos`. Each is some value that is no number, and no more is
+  promised.
+- **It no longer gives what a program built with a system's library
+  gives.** A caller that is to match such a program to the bit, a
+  translation checked against the reference compiler's build among them,
+  differs from it in the last place of about one sine in a thousand on
+  Linux, unless that build is linked with the original's C.
+- **The exponential is still the older port**, within one unit in the
+  last place and not rounded correctly, until it is taken from the same
+  source.
 
 ## A function in single precision is the routine for single precision
 
@@ -134,6 +223,6 @@ and each element then has the bits the function of one gives.
   bits of the function of one number, element by element; above it, a
   faster routine made for vectors may be taken, with its error stated.
 - **Only a function the library has ported could keep its bits so.**
-  The exponential and the error function are the library's own; the
-  logarithm and the rest are still the platform's, whose results are
+  The sine, the cosine, the exponential and the error function are the
+  library's own; the logarithm and the rest are still the platform's, whose results are
   the system's and differ from one machine to another.

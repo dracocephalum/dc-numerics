@@ -37,7 +37,9 @@ It also has functions of one number, in both precisions, ported to the
 bit from the routines most C libraries use: in `SpecialFunctions` those
 `Math` lacks, the error function and its complement, `Erf` and `Erfc`;
 and in `ElementaryFunctions` the exponential, `Exp`, with the same bits
-on every machine, where `Math.Exp` is the system's own.
+on every machine, where `Math.Exp` is the system's own. `Sin`, `Cos` and
+`SinCos` there are rounded correctly, the nearest number to the true
+value, ported from the CORE-MATH project.
 
 It is written in managed C# with no native code, and depends on nothing
 but the base class library. Its first caller, and for now the one it is
