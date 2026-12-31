@@ -81,33 +81,20 @@ internal static class FunctionShim
         return (inputs, outputs);
     }
 
-    // The function of each number, each result kept. The kind is asked
-    // once and not for each number.
+    // The function of each number, each result kept.
     private static void Evaluate<TFunctions>(string kind, double[] inputs, double[] outputs)
         where TFunctions : struct, IFunctions
     {
         switch (kind)
         {
             case "sin":
-                for (var index = 0; index < inputs.Length; index++)
-                {
-                    outputs[index] = TFunctions.Sin(inputs[index]);
-                }
-
+                TFunctions.Sin(inputs, outputs);
                 break;
             case "cos":
-                for (var index = 0; index < inputs.Length; index++)
-                {
-                    outputs[index] = TFunctions.Cos(inputs[index]);
-                }
-
+                TFunctions.Cos(inputs, outputs);
                 break;
             default:
-                for (var index = 0; index < inputs.Length; index++)
-                {
-                    (outputs[2 * index], outputs[(2 * index) + 1]) = TFunctions.SinCos(inputs[index]);
-                }
-
+                TFunctions.SinCos(inputs, outputs);
                 break;
         }
     }

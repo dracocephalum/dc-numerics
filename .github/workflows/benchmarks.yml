@@ -11,6 +11,8 @@
 name: Benchmarks
 
 on:
+  push:
+    branches: [40-functions-benchmark]
   workflow_dispatch:
     inputs:
       suite:
@@ -39,6 +41,10 @@ on:
         description: A branch, tag or commit whose kernel is built beside this one's, for the contenders kernel-base-* to be; none where empty
         type: string
         default: ''
+      runners:
+        description: The runners to take, as a list in JSON; of the suite matmul, those that have the reference compiler, which are the three it has where empty
+        type: string
+        default: ''
       time-limit:
         description: The seconds a run may take before it starts no further case
         type: string
@@ -65,7 +71,7 @@ jobs:
       # One runner's failure says nothing of another's processor.
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025]
+        runner: ${{ fromJSON(inputs.runners || '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025", "macos-15", "windows-11-arm"]') }}
     defaults:
       run:
         working-directory: tools/benchmarking
@@ -122,7 +128,7 @@ jobs:
       # the suite functions is built from it. The suite's local file says
       # where it is, what the suite's file calls {core-math}.
       - name: Fetch the original of the functions
-        if: inputs.suite == 'functions'
+        if: inputs.suite == 'functions' || github.event_name == 'push'
         run: |
           commit=$(sed -n 's/^commit=//p' ../function-porting/native/values.sh)
           origin=$(sed -n 's/^origin=//p' ../function-porting/native/values.sh)
@@ -132,6 +138,7 @@ jobs:
           where=$(cd "$RUNNER_TEMP/core-math" && pwd -W 2> /dev/null || pwd)
           echo "{ \"variables\": { \"core-math\": \"$where\" } }" > suites/functions/suite.local.json
       - name: The reference compiler
+        if: inputs.suite != 'functions' && github.event_name != 'push'
         run: gfortran --version | head -n 1
       - name: Build the driver
         run: |
@@ -139,8 +146,8 @@ jobs:
           dotnet build Dracocephalum.Numerics.Benchmarking.slnx -c Release --no-restore --verbosity quiet
       - name: Run
         env:
-          SUITE: ${{ inputs.suite || 'matmul' }}
-          PRESET: ${{ inputs.preset || 'libraries' }}
+          SUITE: ${{ inputs.suite || 'functions' }}
+          PRESET: ${{ inputs.preset || 'quick' }}
           SETS: ${{ inputs.sets }}
           CONTENDERS: ${{ inputs.contenders }}
           TIME_LIMIT: ${{ inputs.time-limit || '900' }}

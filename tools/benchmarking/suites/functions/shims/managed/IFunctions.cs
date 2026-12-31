@@ -1,24 +1,26 @@
 namespace Dracocephalum.Numerics.Benchmarking.Shims.Functions;
 
 /// <summary>
-/// The functions of one number as one contender gives them. A contender
-/// is a type and never an object, so that a call in the loop that is
-/// timed is the call a program makes, with nothing between.
+/// The functions of one number as one contender gives them, each of many
+/// numbers: the loop over the numbers is the contender's, so that one
+/// that takes several numbers at a time takes them so. A contender is a
+/// type and never an object, so that a call in the loop that is timed is
+/// the call a program makes, with nothing between.
 /// </summary>
 internal interface IFunctions
 {
-    /// <summary>Gives the sine of a number.</summary>
-    /// <param name="x">The number, an angle in radians.</param>
-    /// <returns>The sine.</returns>
-    static abstract double Sin(double x);
+    /// <summary>Gives the sine of each number.</summary>
+    /// <param name="x">The numbers, angles in radians.</param>
+    /// <param name="sines">Is given the sine of each, in order.</param>
+    static abstract void Sin(ReadOnlySpan<double> x, Span<double> sines);
 
-    /// <summary>Gives the cosine of a number.</summary>
-    /// <param name="x">The number, an angle in radians.</param>
-    /// <returns>The cosine.</returns>
-    static abstract double Cos(double x);
+    /// <summary>Gives the cosine of each number.</summary>
+    /// <param name="x">The numbers, angles in radians.</param>
+    /// <param name="cosines">Is given the cosine of each, in order.</param>
+    static abstract void Cos(ReadOnlySpan<double> x, Span<double> cosines);
 
-    /// <summary>Gives the sine and the cosine of a number at once.</summary>
-    /// <param name="x">The number, an angle in radians.</param>
-    /// <returns>The sine and the cosine.</returns>
-    static abstract (double Sin, double Cos) SinCos(double x);
+    /// <summary>Gives the sine and the cosine of each number, worked out at once.</summary>
+    /// <param name="x">The numbers, angles in radians.</param>
+    /// <param name="both">Is given the sine of each and then its cosine, in order: twice as many as the numbers.</param>
+    static abstract void SinCos(ReadOnlySpan<double> x, Span<double> both);
 }

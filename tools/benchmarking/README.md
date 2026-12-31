@@ -195,6 +195,7 @@ stand to the system's own and to the original they are ported from.
 |---|---|
 | `system` | the platform's own, which are the system's library's, [`shims/managed`](suites/functions/shims/managed/FunctionShim.cs): the reference |
 | `library` | the library's, rounded correctly, as the tree has them: the same shim |
+| `system-vector` | the platform's functions of a vector, two numbers at a time: written in the platform and no system's, the same bits on every machine, and not rounded correctly |
 | `original` | the CORE-MATH project's, which the library's are ported from, by the C compiler for the processor it runs on, [`shims/original`](suites/functions/shims/original/functions.c); wants `{core-math}`, where a machine has its source |
 
 A set is a function, and a case of it is how many numbers and the whole
@@ -235,9 +236,12 @@ preset on each of the host's runners it lists, each another processor:
     gh workflow run Benchmarks -f preset=quick -f sets=ladder -f contenders=openblas,kernel-medium,kernel-higher
 
     gh workflow run Benchmarks -f preset=libraries -f mkl=true
-    gh workflow run Benchmarks -f suite=functions -f preset=quick
+    gh workflow run Benchmarks -f suite=functions -f preset=quick -f runners='["macos-15", "windows-11-arm"]'
 
-It runs on Linux of x64 and of Arm64 and on Windows of x64. For the
+It runs on Linux of x64 and of Arm64 and on Windows of x64, or on the
+runners `runners` lists: the suite `functions` wants no more of one
+than a C compiler, and each system is another library of functions to
+be the reference. For the
 suite `functions` it fetches the original as it was at the commit the
 ports are held against, the one
 [`function-porting`](../function-porting/README.md) names, so that the

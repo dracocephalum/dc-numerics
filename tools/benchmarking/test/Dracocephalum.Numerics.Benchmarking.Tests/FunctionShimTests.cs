@@ -40,6 +40,32 @@ public class FunctionShimTests
         outcome.InputChecksum.ShouldBe(checksumOfNumbers);
     }
 
+    [Theory]
+    [InlineData("sin", 3)]
+    [InlineData("cos", 3)]
+    [InlineData("sincos", 6)]
+    public void Run_OfThePlatformsVectorsAndNumbersThatFillNoVector_ShouldGiveEveryResult(string function, int expected)
+    {
+        // Arrange: three numbers, where a vector is two.
+        using var input = new StringReader($"values 1 double {function} lehmer 1 0 3 3 -10 10" + Environment.NewLine);
+        using var output = new StringWriter();
+
+        // Act
+        FunctionShim.Run<SystemVectorFunctions>(input, output);
+
+        // Assert: each is near what the library gives, the last as the first.
+        var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        ShimProtocol.ParseValuesHeader(lines[1], 1, out _).ShouldBe(expected);
+        var generator = new LehmerGenerator(1);
+        double[] numbers = [.. Enumerable.Range(0, 3).Select(_ => -10 + ((generator.Draw(isWide: false) + 0.5) * 20))];
+        for (var index = 0; index < expected; index++)
+        {
+            var number = numbers[function == "sincos" ? index / 2 : index];
+            var isSine = function == "sin" || (function == "sincos" && index % 2 == 0);
+            ShimProtocol.ParseValue(lines[2 + index]).ShouldBe(isSine ? ElementaryFunctions.Sin(number) : ElementaryFunctions.Cos(number), 1e-15);
+        }
+    }
+
     [Fact]
     public void Run_WhenAskedForValues_ShouldGiveTheFunctionOfEachNumber()
     {
