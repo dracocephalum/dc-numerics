@@ -24,8 +24,9 @@ takes Fortran's `MATMUL` by it.
 
 It also has functions of one number, in both precisions: in
 `SpecialFunctions` those the platform's `Math` lacks, the error function
-and its complement; and in `ElementaryFunctions` the exponential, with
-the same bits on every machine.
+and its complement; and in `ElementaryFunctions` the sine and the
+cosine, rounded correctly, and the exponential, each with the same bits
+on every machine.
 
 ## Use it
 

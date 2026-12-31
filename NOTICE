@@ -37,6 +37,15 @@ terms, which the file that holds it states in its first lines:
     software is freely granted, provided that this notice
     is preserved.
 
+  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctions.TrigonometricDouble.cs
+    From the CORE-MATH project's src/binary64/sin/sin.c, cos/cos.c and
+    sincos/sincos.c (https://core-math.gitlabpages.inria.fr/), under the
+    MIT licence, whose text the file holds in full.
+
+    sin.c: Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
+    cos.c: Copyright (c) 2026 Paul Zimmermann
+    sincos.c: Copyright (c) 2026 Alexei Sibidanov <sibid@uvic.ca> and Paul Zimmermann
+
 The files under agentics/ and .claude/skills/ were initialized from
 dc-agentics (https://github.com/dracocephalum/dc-agentics), whose payload is
 offered under the Zero-Clause BSD licence (0BSD).

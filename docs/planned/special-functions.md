@@ -1,0 +1,47 @@
+# Special functions: what is left
+
+Which functions of one number are still to be the library's own, and in
+what order. One of the parts of what is planned, which
+[`PLANNED.md`](../../PLANNED.md) lists; what is built of the same is in
+[`docs/design`](../design/special-functions.md).
+
+## Every elementary and special function is to be rounded correctly, from one source
+
+Decided: the functions of one number are taken from the CORE-MATH
+project, as the sine and the cosine are, in double and in single
+precision: the exponentials and the logarithms, the inverse
+trigonometric and the hyperbolic functions and their inverses, the
+tangent, the power, the cube root and the hypotenuse, and of the special
+functions the error function, its complement, the gamma function and its
+logarithm. The exponential and the error function, ported earlier from
+another C library, are then replaced by those rounded correctly.
+
+- **In this order:**
+  1. The sine, the cosine and the two at once, tuned until what is left
+     is what the platform's compiler allows, with what they share drawn
+     out as helpers and the way of porting written down. The first
+     three are built; the tuning is left.
+  2. The rest in double precision by family, each ported, held against
+     the original on its hardest numbers and timed, and tuned no
+     further than that way gives: exponentials and logarithms; the
+     inverse trigonometric and the hyperbolic functions; the tangent,
+     the power, the cube root and the hypotenuse; the special
+     functions.
+  3. Single precision, all of it.
+  4. A round of tuning, the functions ranked by how far each is from
+     the original and from the systems' own.
+- **Still to build for it:** the script that takes a source's tables,
+  made for any function; a check on demand that builds the original on
+  a hosted machine and holds a port against its hardest numbers; and a
+  paired benchmark of a port against the system's own.
+- **Slower in the original than the systems' own:** the tangent, by
+  1.6 to 5 times, and the power, by 2 to 3. Other sources of functions
+  rounded correctly are to be looked at for those two in the last
+  round. A power with a whole exponent, or of one half, need not reach
+  the function.
+- **A form over many numbers** of a function rounded correctly gives the
+  same bits as the function of one, so it can be added later with no
+  result changed.
+- **For a processor with no fused multiply-add**, the exact error of a
+  product by multiplications and additions alone, which gives the same
+  bits: when a caller on such a machine is met.

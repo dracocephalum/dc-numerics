@@ -172,6 +172,45 @@ public class ElementaryFunctionsTrigonometricTests
         (BitConverter.DoubleToUInt64Bits(sine), BitConverter.DoubleToUInt64Bits(cosine)).ShouldBe((expectedSine, expectedCosine));
     }
 
+    [Theory]
+    [InlineData(0, 0x0000000000000000UL, (int)FloatingPointStatusFlags.None)] // the sine of nothing is exact
+    [InlineData(0, 0x3FF0000000000000UL, (int)FloatingPointStatusFlags.Inexact)] // of one
+    [InlineData(0, 0x3E10000000000000UL, (int)FloatingPointStatusFlags.Inexact)] // of a number below two to the minus 26th
+    [InlineData(0, 0x0000000000000001UL, (int)(FloatingPointStatusFlags.Underflow | FloatingPointStatusFlags.Inexact))] // of the least number there is
+    [InlineData(0, 0x4200000000000000UL, (int)FloatingPointStatusFlags.Inexact)] // of two to the 33rd
+    [InlineData(0, 0x7FF0000000000000UL, (int)FloatingPointStatusFlags.Invalid)] // of infinity
+    [InlineData(0, 0x7FF0000000000001UL, (int)FloatingPointStatusFlags.Invalid)] // of a signaling value
+    [InlineData(0, 0x7FF8000000000000UL, (int)FloatingPointStatusFlags.None)] // of a quiet one
+    [InlineData(1, 0x0000000000000000UL, (int)FloatingPointStatusFlags.None)] // the cosine of nothing is exact
+    [InlineData(1, 0x0000000000000001UL, (int)FloatingPointStatusFlags.Inexact)]
+    [InlineData(1, 0x3FF0000000000000UL, (int)FloatingPointStatusFlags.Inexact)]
+    [InlineData(1, 0x4200000000000000UL, (int)FloatingPointStatusFlags.Inexact)]
+    [InlineData(1, 0xFFF0000000000000UL, (int)FloatingPointStatusFlags.Invalid)]
+    [InlineData(1, 0x7FF8000000000000UL, (int)FloatingPointStatusFlags.None)]
+    [InlineData(2, 0x0000000000000000UL, (int)FloatingPointStatusFlags.None)] // the two at once
+    [InlineData(2, 0x0000000000000001UL, (int)(FloatingPointStatusFlags.Underflow | FloatingPointStatusFlags.Inexact))]
+    [InlineData(2, 0x3FF0000000000000UL, (int)FloatingPointStatusFlags.Inexact)]
+    [InlineData(2, 0x4200000000000000UL, (int)FloatingPointStatusFlags.Inexact)]
+    [InlineData(2, 0x7FF0000000000000UL, (int)FloatingPointStatusFlags.Invalid)]
+    [InlineData(2, 0x7FF8000000000000UL, (int)FloatingPointStatusFlags.None)]
+    public void Functions_WhenToldWhereToTellFlags_ShouldRaiseThoseTheOriginalsRaise(int function, ulong number, int expected)
+    {
+        // Arrange
+        var flags = default(StickyFloatingPointStatusFlagSink);
+        var x = BitConverter.UInt64BitsToDouble(number);
+
+        // Act
+        _ = function switch
+        {
+            0 => ElementaryFunctions.Sin(x, ref flags),
+            1 => ElementaryFunctions.Cos(x, ref flags),
+            _ => ElementaryFunctions.SinCos(x, ref flags).Sin,
+        };
+
+        // Assert
+        ((int)flags.Value).ShouldBe(expected);
+    }
+
     // Numbers made the same way on every machine, and the way the original
     // was given them: a generator of whole numbers, and nothing of the
     // system's.
