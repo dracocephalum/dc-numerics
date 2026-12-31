@@ -51,18 +51,25 @@ repository's root, with a folder to work in that is outside the tree:
 
 A function named after the folder takes that one alone, by the
 original's name: `values.sh <folder> sin`. Where the C compiler is not
-`cc`, name it in `CC`.
+`cc`, name it in `CC`. Where the machine has a clone of the original
+already, name it in `CORE_MATH`: the commit's files are taken from the
+clone and nothing is downloaded but a commit the clone has not got.
 
 ## Configuration
 
-None. The commit of the original is a line of `native/values.sh`.
+None is needed. The commit of the original is a line of
+`native/values.sh`. Two variables of the environment are read by the
+script where they are set: `CC`, the C compiler, and `CORE_MATH`, a
+clone of the original to take the commit from.
 
 ## Notes
 
 - **The original is fetched, never kept.** It is its authors', under the
   MIT licence, and is taken from where they publish it into the folder
   worked in. Nothing of it is in this repository but what a port holds,
-  each under the notice of the file it came from.
+  each under the notice of the file it came from. A clone named in
+  `CORE_MATH` is read for the commit's files, and what it has checked
+  out is left as it is.
 - **One commit, named.** A port is held against the original as it was
   when the port was made. A newer commit is taken on purpose, by
   changing the line, and every port is then held against it again.

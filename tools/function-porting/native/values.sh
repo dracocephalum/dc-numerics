@@ -14,6 +14,11 @@
 # under the MIT licence, and nothing of it is copied into this repository
 # by this. A newer commit is taken by changing the line below, after which
 # every port is held against it again.
+#
+# Where CORE_MATH names a clone of the original that the machine has
+# already, the commit's files are taken from it and nothing is fetched
+# but a commit the clone has not got. What the clone has checked out is
+# neither read nor changed.
 set -euo pipefail
 
 commit=441f0ee772d5643ff21b223ebdaf320505302694
@@ -25,7 +30,12 @@ shift
 mkdir -p "$work"
 source=$work/core-math
 
-if [ ! -d "$source/.git" ]; then
+if [ -n "${CORE_MATH:-}" ]; then
+  git -C "$CORE_MATH" cat-file -e "$commit^{commit}" 2> /dev/null || git -C "$CORE_MATH" fetch --quiet "$origin"
+  rm -rf "$source"
+  mkdir -p "$source"
+  git -C "$CORE_MATH" archive "$commit" src/generic/support src/binary64 | tar -x -C "$source"
+elif [ ! -d "$source/.git" ]; then
   git init --quiet "$source"
   # The one commit where the host gives it alone, the whole history where
   # it does not.
