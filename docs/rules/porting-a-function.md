@@ -1,0 +1,139 @@
+# Porting a function
+
+Applies when porting a function of one number from the source that
+rounds correctly, changing such a port, or making one faster.
+
+## The rule
+
+**A port gives the bits its original gives, of every number, and is held
+to that on the original's own hardest cases before it is merged.** The
+original is the [CORE-MATH
+project](https://core-math.gitlabpages.inria.fr/), as it was at the
+commit [`tools/function-porting`](../../tools/function-porting/README.md)
+names. Why that source, and what is decided of a port, is in
+[`docs/design/special-functions.md`](../design/special-functions.md);
+which functions are left, and in what order, in
+[`docs/planned/special-functions.md`](../planned/special-functions.md).
+
+- **A function from another source is the user's to decide**, before
+  any of it is read into a port.
+- **A change that is to change no bit is held to it the same way**: the
+  check is run again after any change to a port.
+
+## The steps
+
+A port is done when every step is, in one pull request for a function
+or for the functions that share a source's tables.
+
+1. **Take the tables with the tool.** `tables <the source file>` writes
+   each table and each named number as C#. A number is never typed. Give
+   each member the name the port calls it by and a remark that says what
+   it is. What the tool says it did not take is written by hand, and is
+   then what to check first where a result differs.
+2. **Write the routine as a nested class** of `ElementaryFunctions` or
+   of `SpecialFunctions`, in a file named for both and for the
+   precision, `ElementaryFunctions.TrigonometricDouble.cs`. Functions
+   whose sources hold the same tables are one class.
+   - The file opens with the notice of each source file it is ported
+     from, word for word, and `NOTICE` at the root names the file.
+   - The function a caller uses is a method of the outer class that
+     calls the routine with flags that tell nobody.
+3. **Keep every sum and product in the order the original writes it.**
+   What a low part holds is exact only in that order.
+   - A step the original writes as a fused multiply-add is
+     `Math.FusedMultiplyAdd`.
+   - In the quick way, a product and the sum it goes into are written
+     fused wherever a C compiler makes them so. The original is written
+     to be right with or without that. Elsewhere a step is fused only
+     where the original writes it so.
+   - Arithmetic on a number held as two doubles is
+     [`PairArithmetic`](../../libraries/core/src/Dracocephalum.Numerics/PairArithmetic.cs)'s.
+     A helper the original writes out in each source file goes there
+     when a second port needs it, under the notice of the file it came
+     from.
+   - The original's whole numbers of 128 bits are `UInt128`, and a
+     product of two of 64 bits is `Math.BigMul`.
+   - The original also rounds towards nothing and towards either
+     infinity. The platform rounds to nearest alone, so what the
+     original does for the other ways is left out.
+4. **Tell each flag where the original raises it**, `flags.Raise(...)`,
+   and nowhere else.
+5. **Give the function its row and its line.** Its row in the table of
+   the library's `README.md` says rounded correctly in that precision,
+   and `PortedFunction.All` of the tool has a line for it. Tests hold
+   the two to each other and to the library.
+6. **Write the tests of the function**, each to the bit:
+   - a fingerprint of its results over 50,000 numbers, for each stretch
+     of numbers the routine has a way of its own for;
+   - what it gives of each number that is no ordinary case: nothing
+     with either sign, the smallest and the largest numbers, the
+     infinities, and a value that is no number, quiet and signaling;
+   - the flags it raises, a row for each case that raises one;
+   - where one call gives what two others give, that it gives the same.
+
+   A fingerprint is taken from the port once the next two steps have
+   found it the original's to the bit, and is what keeps it so in the
+   library's own tests.
+7. **Hold it against the original.** Start the workflow `Function
+   check`, or run the tool's `check` on a machine with a C compiler. No
+   case is to differ, on any of the machines.
+8. **Add it to the suite `functions`** of
+   [`tools/benchmarking`](../../tools/benchmarking/README.md): its call
+   in each shim, its source on the line that builds each contender that
+   has it, a set of its name, and the set in each preset. Run the suite
+   on the hosted machines. `library` is to have no `~` against
+   `original`.
+9. **Make it as fast as the next section gives**, and stop there. What
+   is still between the port and the original is written down, and is
+   the round of tuning's.
+10. **Write it into the design**: what the routine does, how it was
+    held to the original and on how many cases, how fast it is against
+    the system's own and the original, and each trade-off taken, under
+    the trade-offs of its section.
+
+## What makes a port fast
+
+Each was found in the compiled code of the sine and the cosine, and none
+changes a bit of a result.
+
+- **No jump on what a number decides.** A result is negative for every
+  other number, and a jump on its sign is guessed wrong half the time,
+  which cost more than everything else here saved. The result is
+  multiplied by one or by one below nothing, read from a table by the
+  sign. The same holds of any choice between two values that the number
+  makes evenly.
+- **Fused steps in the quick way**, as step 3 says. It took a fifth of
+  the quick way's instructions away.
+- **Nothing kept across a call in the quick way.** The rare work, the
+  slow way and the numbers that are no ordinary case, is one method
+  marked never to be written in line, called last, with what it needs
+  given to it. Whatever the quick way still held after a call would be
+  saved on the way in, on every call.
+- **The public function holds the quick way itself**, marked to be
+  written in line, so that a caller makes one call and not two.
+- **The tables of the quick way are one table**, one after another, so
+  that the code holds one address and moves an index once to reach a
+  row.
+- **Time follows the count of instructions.** One call's work overlaps
+  the next's in a processor, so a shorter chain of steps that depend on
+  each other gives little where the count stays the same. Read the
+  compiled code, the platform's beside the C compiler's of the original,
+  and look for what the platform's has more of.
+
+## Measuring a port
+
+The rule of measuring is
+[`agentics/rules/coding/measuring-speed.md`](../../agentics/rules/coding/measuring-speed.md).
+What a function of one number adds to it:
+
+- **Many numbers, none of which comes round again**: 50,000 a case. A
+  processor learns the jumps a function takes over a thousand numbers
+  that repeat, which makes a function with many jumps look as fast as
+  one with few.
+- **The function called outright**, never by way of a delegate, which
+  adds the same few nanoseconds to every contender and so brings a quick
+  function nearer a slow one than it is.
+- **The port and the original in one run on one machine.** Two runs on
+  hosted machines are two processors.
+- **On the hosted machines**, each another processor and another
+  system's library, by the suite `functions`.

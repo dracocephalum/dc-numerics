@@ -85,6 +85,15 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   `ElementaryFunctions.TrigonometricDouble.cs`, with what the three
   share: the two ways a number is brought down, and the working out
   again. The file opens with the notices of all three.
+- **The arithmetic of a number held as two doubles is a class of its
+  own**, `PairArithmetic`: a sum that keeps what it leaves out, the sum
+  of two such numbers and their product. The original writes them out
+  in each source file; every port takes them from the one class, each
+  written into its caller.
+- **How a function is ported is written down**, as a rule of the
+  repository: [`docs/rules/porting-a-function.md`](../rules/porting-a-function.md)
+  has the steps, what holds a port to its original, and what was found
+  to make one fast.
 - **`SinCos` gives what `Sin` and `Cos` give.** Each being the one
   correct answer, the two at once cannot differ from each alone, where
   the platform's own call for both differs from its two calls on some
