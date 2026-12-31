@@ -1,0 +1,11 @@
+{
+  // Copy to suite.local.json, which a repository ignores, and give each
+  // name what this machine has. A name left out leaves out the
+  // contenders that want it, and nothing else.
+  "variables": {
+    // A clone of the CORE-MATH project, or its source as it was at the
+    // commit the ports are held against: the contender `original` is
+    // built from it.
+    "core-math": "path/to/core-math"
+  }
+}

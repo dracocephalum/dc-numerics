@@ -30,10 +30,12 @@ another C library, are then replaced by those rounded correctly.
   3. Single precision, all of it.
   4. A round of tuning, the functions ranked by how far each is from
      the original and from the systems' own.
-- **Still to build for it:** a paired benchmark of a port against the
-  system's own and the original. The tables of a source and the check
-  of a port against its original are
-  [`tools/function-porting`](../../tools/function-porting/README.md)'s.
+- **Built for it:** the tables of a source and the check of a port
+  against its original,
+  [`tools/function-porting`](../../tools/function-porting/README.md);
+  and the suite `functions` of
+  [`tools/benchmarking`](../../tools/benchmarking/README.md), which
+  times a port against the system's own and the original.
 - **Slower in the original than the systems' own:** the tangent, by
   1.6 to 5 times, and the power, by 2 to 3. Other sources of functions
   rounded correctly are to be looked at for those two in the last

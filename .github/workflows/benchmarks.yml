@@ -13,8 +13,13 @@ name: Benchmarks
 on:
   workflow_dispatch:
     inputs:
+      suite:
+        description: The suite to run
+        type: choice
+        options: [matmul, functions]
+        default: matmul
       preset:
-        description: The preset of the suite to run
+        description: The preset of the suite to run; of the suite functions, quick or full
         type: choice
         options: [libraries, libraries-sections, quick, sections, accuracy, full]
         default: libraries
@@ -32,6 +37,10 @@ on:
         default: false
       base:
         description: A branch, tag or commit whose kernel is built beside this one's, for the contenders kernel-base-* to be; none where empty
+        type: string
+        default: ''
+      runners:
+        description: The runners to take, as a list in JSON; of the suite matmul, those that have the reference compiler, which are the three it has where empty
         type: string
         default: ''
       time-limit:
@@ -60,7 +69,7 @@ jobs:
       # One runner's failure says nothing of another's processor.
       fail-fast: false
       matrix:
-        runner: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025]
+        runner: ${{ fromJSON(inputs.runners || '["ubuntu-24.04", "ubuntu-24.04-arm", "windows-2025"]') }}
     defaults:
       run:
         working-directory: tools/benchmarking
@@ -111,7 +120,23 @@ jobs:
           dotnet build "$RUNNER_TEMP/base/tools/benchmarking/suites/matmul/shims/kernel" -c Release --verbosity quiet
           # What the suite's file calls {base}.
           echo "base=$(cd "$RUNNER_TEMP/base" && pwd -W 2> /dev/null || pwd)" >> "$GITHUB_ENV"
+      # The original the library's functions are ported from, as it was at
+      # the commit the ports are held against, fetched from where its
+      # authors publish it and kept nowhere: the contender `original` of
+      # the suite functions is built from it. The suite's local file says
+      # where it is, what the suite's file calls {core-math}.
+      - name: Fetch the original of the functions
+        if: inputs.suite == 'functions'
+        run: |
+          commit=$(sed -n 's/^commit=//p' ../function-porting/native/values.sh)
+          origin=$(sed -n 's/^origin=//p' ../function-porting/native/values.sh)
+          git init --quiet "$RUNNER_TEMP/core-math"
+          git -C "$RUNNER_TEMP/core-math" fetch --quiet --depth 1 "$origin" "$commit"
+          git -C "$RUNNER_TEMP/core-math" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
+          where=$(cd "$RUNNER_TEMP/core-math" && pwd -W 2> /dev/null || pwd)
+          echo "{ \"variables\": { \"core-math\": \"$where\" } }" > suites/functions/suite.local.json
       - name: The reference compiler
+        if: inputs.suite != 'functions'
         run: gfortran --version | head -n 1
       - name: Build the driver
         run: |
@@ -119,13 +144,14 @@ jobs:
           dotnet build Dracocephalum.Numerics.Benchmarking.slnx -c Release --no-restore --verbosity quiet
       - name: Run
         env:
+          SUITE: ${{ inputs.suite || 'matmul' }}
           PRESET: ${{ inputs.preset || 'libraries' }}
           SETS: ${{ inputs.sets }}
           CONTENDERS: ${{ inputs.contenders }}
           TIME_LIMIT: ${{ inputs.time-limit || '900' }}
         run: |
           set -o pipefail
-          set -- run suites/matmul/suite.json --preset "$PRESET" --time-limit "$TIME_LIMIT" --results results
+          set -- run "suites/$SUITE/suite.json" --preset "$PRESET" --time-limit "$TIME_LIMIT" --results results
           [ -z "$SETS" ] || set -- "$@" --sets "$SETS"
           [ -z "$CONTENDERS" ] || set -- "$@" --contenders "$CONTENDERS"
           # The driver is run from a copy of itself: a shim it builds refers

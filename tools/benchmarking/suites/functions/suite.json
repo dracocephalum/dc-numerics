@@ -1,0 +1,57 @@
+{
+  // The functions of one number, the sine and its like, by whatever
+  // gives them: how the library's stand to the system's own and to the
+  // original they are ported from.
+  "suite": "functions",
+  "reference": "system",
+  "results": "../../results",
+  "preset": "quick",
+  "contenders": {
+    // The platform's own, which are the system's library's: what a
+    // program gets that calls neither of the others. The reference.
+    "system": {
+      "command": "dotnet",
+      "arguments": [ "shims/managed/bin/Release/net10.0/functions-managed.dll", "system" ],
+      "build": {
+        "command": "dotnet",
+        "arguments": [ "build", "shims/managed", "--configuration", "Release", "--nologo", "--verbosity", "quiet" ]
+      }
+    },
+    // The library's, rounded correctly, as the tree has them.
+    "library": {
+      "command": "dotnet",
+      "arguments": [ "shims/managed/bin/Release/net10.0/functions-managed.dll", "library" ]
+    },
+    // The platform's functions of a vector, two numbers at a time. They
+    // are written in the platform and are no system's, so their bits are
+    // the same on every machine; they are not rounded correctly.
+    "system-vector": {
+      "command": "dotnet",
+      "arguments": [ "shims/managed/bin/Release/net10.0/functions-managed.dll", "system-vector" ]
+    },
+    // The original the library's are ported from, built by the system's
+    // C compiler for the processor it runs on, as its authors build it.
+    // {core-math} is where a machine has its source: a name in braces is
+    // a value of suite.local.json beside this file, which a repository
+    // ignores, or an environment variable, and a contender whose name
+    // has no value on a machine is left out there. A function ported
+    // adds its source to the line, and its call to the shim.
+    "original": {
+      "command": "shims/original/functions-original",
+      "build": {
+        "command": "gcc",
+        "arguments": [
+          "-O3", "-march=native", "-I", "{core-math}/src/generic/support",
+          "-o", "shims/original/functions-original", "shims/original/functions.c",
+          "{core-math}/src/binary64/sin/sin.c", "{core-math}/src/binary64/cos/cos.c", "{core-math}/src/binary64/sincos/sincos.c",
+          "-lm"
+        ]
+      }
+    }
+  },
+  "presets": {
+    // After a change: a few seconds.
+    "quick": { "sets": [ "sin", "cos", "sincos" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
+    "full": { "sets": [ "sin", "cos", "sincos" ], "rounds": 9, "minimumRounds": 5, "minimumMilliseconds": 50, "settleWithin": 0.02 }
+  }
+}

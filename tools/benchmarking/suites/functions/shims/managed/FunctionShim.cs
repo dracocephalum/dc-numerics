@@ -1,0 +1,101 @@
+namespace Dracocephalum.Numerics.Benchmarking.Shims.Functions;
+
+/// <summary>
+/// The shim of the suite <c>functions</c> for what is written in C#: it
+/// makes a case's numbers, times a contender's function over them, and
+/// gives the checksums of the numbers and of what the function gave.
+/// </summary>
+/// <remarks>
+/// A case is a function, its kind; how many numbers; and the whole
+/// numbers they lie between. The numbers are the driver's generator's,
+/// spread evenly between the two, and one repetition works the function
+/// out of each of them once, as the shim written in C does.
+/// </remarks>
+internal static class FunctionShim
+{
+    // The most numbers a case may be of: what is timed is a function, and
+    // no more numbers than a processor's nearest cache holds say more.
+    private const long MostNumbers = 1_000_000;
+
+    /// <summary>Takes cases until it is told to quit or its input ends.</summary>
+    /// <typeparam name="TFunctions">The contender.</typeparam>
+    /// <param name="input">Where the driver's lines come from.</param>
+    /// <param name="output">Where the answers go.</param>
+    /// <returns>Zero.</returns>
+    public static int Run<TFunctions>(TextReader input, TextWriter output)
+        where TFunctions : struct, IFunctions =>
+        Shim.Run(input, output, ["lehmer"], Take<TFunctions>, asked => Evaluate<TFunctions>(asked).Outputs);
+
+    private static ShimResult Take<TFunctions>(ShimCase asked)
+        where TFunctions : struct, IFunctions
+    {
+        var (inputs, outputs) = Evaluate<TFunctions>(asked);
+        var (nanoseconds, repetitions) = Shim.TimeFastestBatch(asked.MinimumNanoseconds, turns =>
+        {
+            for (long turn = 0; turn < turns; turn++)
+            {
+                Evaluate<TFunctions>(asked.Kind, inputs, outputs);
+            }
+        });
+
+        var (ofInputs, ofOutputs) = (default(BitChecksum), default(BitChecksum));
+        foreach (var input in inputs)
+        {
+            ofInputs.Take(input);
+        }
+
+        foreach (var output in outputs)
+        {
+            ofOutputs.Take(output);
+        }
+
+        return new(nanoseconds, repetitions, ofInputs.ToString(), ofOutputs.ToString());
+    }
+
+    // A case's numbers, and the function of each worked out once.
+    private static (double[] Inputs, double[] Outputs) Evaluate<TFunctions>(ShimCase asked)
+        where TFunctions : struct, IFunctions
+    {
+        if (asked.Type != "double" || asked.Kind is not ("sin" or "cos" or "sincos"))
+        {
+            throw new ShimException("the function is not one this shim has");
+        }
+
+        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high] || high <= low)
+        {
+            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher");
+        }
+
+        var generator = new LehmerGenerator(asked.Seed);
+        var inputs = new double[count];
+        for (var index = 0; index < inputs.Length; index++)
+        {
+            // Each step rounded as it is written, which the shim in C is
+            // held to as well, so that the numbers are the same bits.
+            var scaled = (generator.Draw(isWide: false) + 0.5) * (high - low);
+            inputs[index] = low + scaled;
+        }
+
+        var outputs = new double[asked.Kind == "sincos" ? 2 * count : count];
+        Evaluate<TFunctions>(asked.Kind, inputs, outputs);
+        return (inputs, outputs);
+    }
+
+    // The function of each number, each result kept.
+    private static void Evaluate<TFunctions>(string kind, double[] inputs, double[] outputs)
+        where TFunctions : struct, IFunctions
+    {
+        switch (kind)
+        {
+            case "sin":
+                TFunctions.Sin(inputs, outputs);
+                break;
+            case "cos":
+                TFunctions.Cos(inputs, outputs);
+                break;
+            default:
+                TFunctions.SinCos(inputs, outputs);
+                break;
+        }
+    }
+}

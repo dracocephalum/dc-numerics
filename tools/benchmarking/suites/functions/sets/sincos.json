@@ -1,0 +1,16 @@
+{
+  // The sine and the cosine at once: of numbers a turn or two either side of nothing, as
+  // most programs ask; of numbers up to a million, which are brought
+  // into range the same way; and of numbers too large for that way.
+  // A case is how many numbers, and the whole numbers they lie between.
+  // They are many, since a processor learns the turns a function takes
+  // over a few numbers that come round again, which flatters a
+  // function that takes many against one that takes few.
+  "generator": "lehmer",
+  "kind": "sincos",
+  "types": [ "double" ],
+  "seed": 1,
+  "cases": [
+    [ 50000, -10, 10 ], [ 50000, -1000000, 1000000 ], [ 50000, 4294967296, 1099511627776 ]
+  ]
+}
