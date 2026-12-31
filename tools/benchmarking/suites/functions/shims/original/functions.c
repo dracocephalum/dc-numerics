@@ -1,0 +1,118 @@
+/* The shim of the suite `functions` for functions written in C: those of
+   the CORE-MATH project, built from its sources beside this file. It
+   speaks the driver's lines: says `ready` and the generator it has, then
+   answers each `case` with a `result`, until `quit`.
+
+   A case is a function, the kind; how many numbers, and the whole
+   numbers they lie between. The numbers are the driver's generator's,
+   spread evenly between the two, and one repetition works the function
+   out of each of them once. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+extern double cr_sin (double);
+extern double cr_cos (double);
+extern void cr_sincos (double, double *, double *);
+
+#define MODULUS 2147483647LL
+#define BATCHES 5
+
+static long long now (void)
+{
+  struct timespec t;
+  clock_gettime (CLOCK_MONOTONIC, &t);
+  return t.tv_sec * 1000000000LL + t.tv_nsec;
+}
+
+/* The checksum of the driver: two sums of the halves of each value's
+   bits, the upper first. */
+static void take (long long *first, long long *second, double value)
+{
+  uint64_t bits;
+  memcpy (&bits, &value, 8);
+  long long upper = (long long) (bits >> 32), lower = (long long) (bits & 0xFFFFFFFF);
+  *first = ((((*first * 31) + upper) % MODULUS) * 31 + lower) % MODULUS;
+  *second = ((((*second * 127) + upper) % MODULUS) * 127 + lower) % MODULUS;
+}
+
+/* The function of each number once. Each result is kept, so that the
+   compiler leaves no call out. */
+static void evaluate (int function, const double *x, double *y, long count)
+{
+  if (function == 0)
+    for (long i = 0; i < count; i++) y[i] = cr_sin (x[i]);
+  else if (function == 1)
+    for (long i = 0; i < count; i++) y[i] = cr_cos (x[i]);
+  else
+    for (long i = 0; i < count; i++) cr_sincos (x[i], &y[2 * i], &y[2 * i + 1]);
+}
+
+static long long time_batch (int function, const double *x, double *y, long count, long long repetitions)
+{
+  long long started = now ();
+  for (long long turn = 0; turn < repetitions; turn++) evaluate (function, x, y, count);
+  return now () - started;
+}
+
+int main (void)
+{
+  char line[1024];
+  printf ("ready lehmer\n");
+  fflush (stdout);
+  while (fgets (line, sizeof line, stdin) && strncmp (line, "quit", 4) != 0)
+    {
+      char word[16], type[32], kind[32], generator[32];
+      int number = 0, parameters = 0;
+      long long seed, minimum, count, low, high;
+      int read = sscanf (line, "%15s %d %31s %31s %31s %lld %lld %d %lld %lld %lld",
+                         word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high);
+      int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2 : -1;
+      if (read != 11 || parameters != 3 || strcmp (word, "case") != 0)
+        printf ("error %d the line is no case of three numbers that this shim times\n", number);
+      else if (strcmp (generator, "lehmer") != 0)
+        printf ("error %d the generator is not one this shim has\n", number);
+      else if (strcmp (type, "double") != 0 || function < 0)
+        printf ("error %d the function is not one this shim has\n", number);
+      else if (count < 1 || count > 1000000 || high <= low)
+        printf ("error %d a case is some numbers, a million at the most, between a lower and a higher\n", number);
+      else
+        {
+          double *x = malloc (count * sizeof (double)), *y = malloc (2 * count * sizeof (double));
+          long long state = llabs (seed) % MODULUS, first = 0, second = 0;
+          if (state == 0) state = 1;
+          for (long i = 0; i < count; i++)
+            {
+              state = (48271 * state) % MODULUS;
+              /* Each step kept in a variable the compiler may not fuse
+                 with the next, so that the numbers are the driver's to
+                 the bit. */
+              volatile double draw = (state / 2147483647.0) - 0.5;
+              volatile double scaled = (draw + 0.5) * (double) (high - low);
+              x[i] = (double) low + scaled;
+              take (&first, &second, x[i]);
+            }
+
+          long long repetitions = 1, best;
+          while ((best = time_batch (function, x, y, count, repetitions)) * BATCHES < minimum) repetitions *= 2;
+          for (int batch = 1; batch < BATCHES; batch++)
+            {
+              long long taken = time_batch (function, x, y, count, repetitions);
+              if (taken < best) best = taken;
+            }
+
+          long long of_first = 0, of_second = 0;
+          long given = function == 2 ? 2 * count : count;
+          for (long i = 0; i < given; i++) take (&of_first, &of_second, y[i]);
+          printf ("result %d %lld %lld %lld.%lld %lld.%lld\n", number, best < 1 ? 1 : best, repetitions, first, second, of_first, of_second);
+          free (x);
+          free (y);
+        }
+
+      fflush (stdout);
+    }
+
+  return 0;
+}

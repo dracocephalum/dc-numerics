@@ -1,0 +1,96 @@
+using Dracocephalum.Numerics.Benchmarking.Shims.Functions;
+using Shouldly;
+
+namespace Dracocephalum.Numerics.Benchmarking.Tests;
+
+/// <summary>
+/// The shim of the suite <c>functions</c> written in C# answers as the
+/// driver reads, and works on the numbers the shim written in C works
+/// on: the checksums here are what that one printed, built by the
+/// reference compiler's C compiler with the original's functions, of the
+/// same lines.
+/// </summary>
+public class FunctionShimTests
+{
+    [Theory]
+    [InlineData("case 1 double sin lehmer 1 1 3 64 -10 10", "1111669783.1230645303", "899603086.146460960")]
+    [InlineData("case 1 double cos lehmer 7 1 3 64 -1000000 1000000", "540390219.591806384", "1917770430.1075525790")]
+    [InlineData("case 1 double sincos lehmer 3 1 3 64 4294967296 1099511627776", "1973447710.1655238902", "1724411711.942850675")]
+    public void Run_OfTheLibrarysFunctions_ShouldWorkOnTheOriginalsNumbersAndGiveItsBits(string line, string checksumOfNumbers, string checksumOfResults)
+    {
+        // Act
+        var outcome = Ask<LibraryFunctions>(line);
+
+        // Assert: the library's are rounded correctly as the original's
+        // are, so the two give one result of the same numbers.
+        outcome.InputChecksum.ShouldBe(checksumOfNumbers);
+        outcome.ResultChecksum.ShouldBe(checksumOfResults);
+        outcome.Repetitions.ShouldBeGreaterThan(0);
+    }
+
+    [Theory]
+    [InlineData("case 1 double sin lehmer 1 1 3 64 -10 10", "1111669783.1230645303")]
+    [InlineData("case 1 double sincos lehmer 3 1 3 64 4294967296 1099511627776", "1973447710.1655238902")]
+    public void Run_OfTheSystemsFunctions_ShouldWorkOnTheSameNumbers(string line, string checksumOfNumbers)
+    {
+        // Act
+        var outcome = Ask<SystemFunctions>(line);
+
+        // Assert
+        outcome.InputChecksum.ShouldBe(checksumOfNumbers);
+    }
+
+    [Fact]
+    public void Run_WhenAskedForValues_ShouldGiveTheFunctionOfEachNumber()
+    {
+        // Arrange: the first number of the case, made as the shim makes it.
+        var first = -10 + ((new LehmerGenerator(1).Draw(isWide: false) + 0.5) * 20);
+        using var input = new StringReader("values 1 double sincos lehmer 1 0 3 4 -10 10" + Environment.NewLine);
+        using var output = new StringWriter();
+
+        // Act
+        FunctionShim.Run<LibraryFunctions>(input, output);
+
+        // Assert: the sine and the cosine of each number, in turn.
+        var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        ShimProtocol.ParseValuesHeader(lines[1], 1, out _).ShouldBe(8);
+        ShimProtocol.ParseValue(lines[2]).ShouldBe(ElementaryFunctions.Sin(first));
+        ShimProtocol.ParseValue(lines[3]).ShouldBe(ElementaryFunctions.Cos(first));
+    }
+
+    [Theory]
+    [InlineData("case 1 double tan lehmer 1 1 3 64 -10 10", "the function is not one this shim has")]
+    [InlineData("case 1 single sin lehmer 1 1 3 64 -10 10", "the function is not one this shim has")]
+    [InlineData("case 1 double sin lehmer 1 1 3 64 10 10", "a case is some numbers")]
+    [InlineData("case 1 double sin lehmer 1 1 3 0 -10 10", "a case is some numbers")]
+    [InlineData("case 1 double sin lehmer 1 1 2 64 10", "a case is some numbers")]
+    public void Run_OfACaseItCannotTake_ShouldSayWhy(string line, string reason)
+    {
+        // Arrange
+        using var input = new StringReader(line + Environment.NewLine);
+        using var output = new StringWriter();
+
+        // Act
+        FunctionShim.Run<LibraryFunctions>(input, output);
+
+        // Assert
+        var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        ShimProtocol.ParseAnswer(lines[1], 1, out var failure).ShouldBeNull();
+        failure.ShouldNotBeNull().ShouldContain(reason);
+    }
+
+    // A contender's answer to one case.
+    private static CaseOutcome Ask<TFunctions>(string line)
+        where TFunctions : struct, IFunctions
+    {
+        using var input = new StringReader(line + Environment.NewLine + "quit" + Environment.NewLine);
+        using var output = new StringWriter();
+        FunctionShim.Run<TFunctions>(input, output);
+        var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        lines.Length.ShouldBe(2);
+        ShimProtocol.ParseReady(lines[0]).ShouldBe(["lehmer"]);
+        var outcome = ShimProtocol.ParseAnswer(lines[1], 1, out var failure).ShouldNotBeNull();
+        failure.ShouldBeNull();
+        return outcome;
+    }
+}

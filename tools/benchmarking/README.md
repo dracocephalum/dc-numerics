@@ -8,7 +8,7 @@ one of them: whatever they are written in.
 | Category | `tools/` |
 | Kind | tool |
 | Solution | `Dracocephalum.Numerics.Benchmarking.slnx` |
-| Projects | `src/Dracocephalum.Numerics.Benchmarking`, `test/Dracocephalum.Numerics.Benchmarking.Tests`, `suites/matmul/shims/kernel`, `suites/matmul/shims/referee`; and `suites/matmul/shims/fortrania`, which is in no solution |
+| Projects | `src/Dracocephalum.Numerics.Benchmarking`, `test/Dracocephalum.Numerics.Benchmarking.Tests`, `suites/matmul/shims/kernel`, `suites/matmul/shims/referee`, `suites/functions/shims/managed`; and `suites/matmul/shims/fortrania`, which is in no solution |
 
 ## What it does
 
@@ -183,6 +183,42 @@ file, `nuget.local.config`. What the two shims share, the data of a
 product and its timing, is one file that each compiles:
 [`ProductShim`](suites/matmul/shims/shared/ProductShim.cs).
 
+## The contenders of `functions`
+
+The functions of one number, the sine and its like: how the library's
+stand to the system's own and to the original they are ported from.
+
+    dotnet run -c Release --project src/Dracocephalum.Numerics.Benchmarking -- run suites/functions/suite.json
+    ... run suites/functions/suite.json --reference original
+
+| Contender | What it is |
+|---|---|
+| `system` | the platform's own, which are the system's library's, [`shims/managed`](suites/functions/shims/managed/FunctionShim.cs): the reference |
+| `library` | the library's, rounded correctly, as the tree has them: the same shim |
+| `original` | the CORE-MATH project's, which the library's are ported from, by the C compiler for the processor it runs on, [`shims/original`](suites/functions/shims/original/functions.c); wants `{core-math}`, where a machine has its source |
+
+A set is a function, and a case of it is how many numbers and the whole
+numbers they lie between, as `1024x-10x10`: numbers a turn or two either
+side of nothing, numbers up to a million, and numbers too large to be
+brought into range the quick way. The numbers are the driver's
+generator's, spread evenly, and one repetition works the function out
+of each of them once and keeps each result.
+
+- **The library's against the original's is the port's cost.** With
+  `--reference original` each time is over the original's, and what is
+  above one is what the platform's compiler leaves of a port.
+- **Their bits are one.** The library's and the original's are both
+  rounded correctly, so `library` has no `~` against `original`, and
+  both have one against `system` wherever the system's is not.
+- **A function ported is three lines**: its call in each of the two
+  shims, its source on the line that builds the original, and a set of
+  its name.
+- **A contender is a type, never an object, in the shim written in C#**,
+  so that the call in the loop that is timed is the call a program
+  makes. Called by way of a delegate, each function cost two to three
+  nanoseconds more, the same for every contender, which made a quick
+  function look nearer a slow one than it is.
+
 ## On the host's runners
 
 The workflow `Benchmarks`, started by hand and by nothing else, runs a
@@ -192,9 +228,13 @@ preset on each of the host's runners it lists, each another processor:
     gh workflow run Benchmarks -f preset=quick -f sets=ladder -f contenders=openblas,kernel-medium,kernel-higher
 
     gh workflow run Benchmarks -f preset=libraries -f mkl=true
+    gh workflow run Benchmarks -f suite=functions -f preset=quick
 
-It runs on Linux of x64 and of Arm64 and on Windows of x64. A runner has
-the reference compiler. On Linux the workflow installs OpenBLAS and
+It runs on Linux of x64 and of Arm64 and on Windows of x64. For the
+suite `functions` it fetches the original as it was at the commit the
+ports are held against, the one
+[`function-porting`](../function-porting/README.md) names, so that the
+contender `original` is there. A runner has the reference compiler. On Linux the workflow installs OpenBLAS and
 links it by name; asked to, `mkl=true`, it installs Intel's library as
 well where the processor is x64, the contender `mkl-gfortran`, which is
 a large download and so is not taken unless asked for. On Windows there

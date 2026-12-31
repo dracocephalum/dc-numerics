@@ -540,6 +540,13 @@
       "dracocephalum.numerics": {
         "type": "Project"
       },
+      "functions-managed": {
+        "type": "Project",
+        "dependencies": {
+          "Dracocephalum.Numerics": "[0.1.0-dev, )",
+          "benchmark": "[0.1.0-dev, )"
+        }
+      },
       "matmul-kernel": {
         "type": "Project",
         "dependencies": {
