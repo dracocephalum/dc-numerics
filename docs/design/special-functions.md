@@ -190,8 +190,8 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     every other library of the suite; on Linux on Arm64 one of them
     takes 0.73 for the sine where this takes 0.92.
 - **So has one of the two next to a multiple of a quarter turn**, of a
-  number below two to the 31st: the sine next to a multiple of pi, the
-  cosine next to an odd multiple of pi over two.
+  number of any size: the sine next to a multiple of pi, the cosine
+  next to an odd multiple of pi over two.
   - *Why, and where.* It is the same fault as a small number's. A
     bound that is a fixed share of one cannot settle a result below
     two to the minus 10th, whatever the number: the slow set of such a
@@ -215,6 +215,12 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     the low part, with a bound that is a share of each and of what the
     reduction leaves unknown. The cosine of what is left, which the two
     at once want, is the small number's over again.
+  - *Of a number of two to the 31st and over*, what is left comes from
+    the original's exact way of bringing a number into range, which
+    gives it within two to the minus 128th of a turn: its first 53
+    bits and its next 53 are two doubles, and those times two pi in
+    two doubles are what is left. The sine of that is worked out as for
+    a smaller number.
   - *A number next to a multiple is not tried the first quick way.* One
     test of its index sends it to the call made last, which is the one
     call the quick way makes, so a number next to no multiple pays the
@@ -224,11 +230,12 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     to a multiple took half as long again, to twice as long.
   - *What holds it.* The hardest cases, none differ. A test holds the
     sine and the cosine next to multiples of every size up to two to
-    the 30th, at every distance down to the multiple itself, against
-    exact arithmetic: the multiple taken from the number with pi to 700
+    the 30th, at every distance down to the multiple itself, and of
+    numbers from two to the 31st to two to the 1,000th, against exact
+    arithmetic: the multiple taken from the number with pi to 1,700
     bits and the series summed in whole numbers, rounded once. With the
-    bound taken away, or the third double of pi, or a sign turned, it
-    fails. The largest error seen over 96,000 such numbers was 0.44 of
+    bound taken away, or the third double of pi, or a sign turned, or
+    half of what is left of a large number, it fails. The largest error seen over 96,000 such numbers was 0.44 of
     the bound for the sine and 0.50 for the cosine.
   - *What it gives*, on three hosted machines, over a system's own: of
     whole multiples of a quarter turn the sine takes 0.73 to 1.23,
@@ -264,13 +271,19 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
 ### Trade-offs taken with a function rounded correctly
 
 - **A result next to nothing of a number of two to the 31st and over
-  takes the exact way, every time.** The way such a number is brought
-  into range keeps what is left in one double, and the multiple would
-  be too large for the second quick way's first step to be exact. The
-  suite has the case, quarter turns of two billion and over: the sine
-  takes 0.89 to 2.69 of a system's own there, the original 0.59 to
-  1.83, and LLVM's C library, which keeps two doubles there too, 0.29
-  to 0.72. An angle that size is rare in a program, and it is left.
+  takes half as long again as another library rounded correctly takes
+  over it.** The multiple of such a number is too large to be taken
+  away in doubles, so what is left is taken from the original's exact
+  way of bringing a number into range, a whole number of 128 bits made
+  two doubles, after the quick way has found the number to be next to
+  a multiple. The suite has the case, quarter turns of two billion and
+  over: the sine takes 0.42 to 1.23 of a system's own there, where it
+  took 0.89 to 2.69 worked out the exact way and the original takes
+  0.56 to 1.96; LLVM's C library, which brings every large number into
+  range in two doubles, takes 0.28 to 0.74. Of large numbers spread
+  evenly the library is the quicker of the two, 0.22 to 0.56 against
+  0.25 to 0.66. An angle that size is rare in a program, and the
+  original's way of bringing it into range is kept.
 - **A part of the routine is the library's to keep right**, the quick
   ways for a small number and for one next to a multiple. A new
   version of the original is taken as it comes everywhere else; there
