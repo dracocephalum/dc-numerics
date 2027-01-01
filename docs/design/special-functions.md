@@ -479,15 +479,16 @@ one a program had the system's C library's or none.
   | between twelve and 171 | 54, 1.00 | 41, 1.24 | 43, 1.22 |
   | between minus 170 and minus three | 71, 1.14 | 59, 1.24 | 57, 1.23 |
   | small, of sizes spread evenly | 27, 1.25 | 25, 1.38 | 20, 1.32 |
-  | whole, from one to 171 | 117, 1.02 | 173, 1.61 | 105, 1.07 |
+  | whole, from one to 171 | 5, 0.05 | 4, 0.03 | 5, 0.04 |
 
   - *The bits are the original's* in every case on every machine: the
     suite's sums of the two's results are one.
-  - *Against each system's own*: on Linux it takes 0.35 to 0.86 of the
-    time on x64, and on Arm64 0.50 to 1.22 of it but for whole numbers,
-    2.21. On Windows the system's is quicker for a number up to twelve,
-    where the library takes 1.27 to 1.56 of its time, and is seven to
-    thirty times slower past that.
+  - *Against each system's own*: on Linux it takes 0.35 to 0.74 of the
+    time on x64, and on Arm64 0.50 to 1.22 of it. On Windows the
+    system's is quicker for a number up to twelve, where the library
+    takes 1.27 to 1.56 of its time, and is some thirty times slower
+    past that. Of a whole number the library takes a twentieth of any
+    system's time and under.
 
 ### Trade-offs taken with the gamma function
 
