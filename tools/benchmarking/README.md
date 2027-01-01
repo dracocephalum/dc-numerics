@@ -228,7 +228,11 @@ of each of them once and keeps each result. A one after the three, as
 `50000x-100000x100000x1`, has the two count quarter turns: each number
 is then the double nearest a whole multiple of pi over two, of which
 the sine or the cosine is next to nothing, and which a function
-rounded correctly works out its slow, exact way.
+rounded correctly works out its slow, exact way. A two, as
+`50000x-26x-5x2`, has them count powers of two: each number is of the
+size its draw falls on, of either sign in turn, so that sizes are
+spread evenly where numbers spread evenly are nearly all of the
+largest.
 
 - **The library's against the original's is the port's cost.** With
   `--reference original` each time is over the original's, and what is
