@@ -29,6 +29,12 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Decisions pending
 
+- [ ] **The suite `functions` times no function of single precision.**
+      Its two shims take `double` alone, so the gamma function of
+      single precision is held to its original on every number and
+      timed against nothing. Close by: the type `single` in both
+      shims, with the contenders that have such a function, and a set
+      for it.
 - [ ] **A package for release is not yet built unchecked.** Every build
       is a checked one, the pipeline's among them, and the pipeline packs
       what it built and tested. A release is to be built with

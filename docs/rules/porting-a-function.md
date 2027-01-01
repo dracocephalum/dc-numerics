@@ -106,6 +106,18 @@ or for the functions that share a source's tables.
    kinds of number its own noughts and poles ask for to `SpreadNumbers`
    and to `native/spread.c`. A function LLVM's library has none of is
    held against the original alone.
+   - **A function of single precision is held on every number of
+     single precision there is**, four thousand million: the tool's
+     `every`, which the same workflow runs. Its line is in
+     `PortedSingleFunction.All`. No list and no kind of number is then
+     wanted, and none is run for it.
+   - **A routine of single precision that works in double and rounds
+     once has no exact way behind it**, so its double is to be the
+     original's to the bit: no step is fused that the original does
+     not write so. What its table of exceptions holds is tried entry
+     by entry with the table taken out: an entry that changes nothing
+     when rounding to nearest is there for the other ways of rounding,
+     and is left out.
 8. **Add it to the suite `functions`** of
    [`tools/benchmarking`](../../tools/benchmarking/README.md): its call
    in each shim, its source on the line that builds each contender that

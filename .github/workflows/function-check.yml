@@ -63,6 +63,25 @@ jobs:
         run: |
           dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --no-build -- check "$RUNNER_TEMP/values" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"
+      # A port of single precision is held on every number of single
+      # precision there is, four thousand million of them: the original
+      # writes a fingerprint of each block of what it gives, and the port
+      # is to give the same of every block.
+      - name: Have the original write its fingerprints of every number of single precision
+        env:
+          FUNCTIONS: ${{ inputs.functions }}
+        run: |
+          tool="dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --no-build --"
+          # shellcheck disable=SC2086
+          $tool list single | bash tools/function-porting/native/every.sh "$RUNNER_TEMP/values" $FUNCTIONS
+      - name: Hold each port of single precision against them
+        run: |
+          # Where the functions asked for have none of single precision,
+          # there is nothing to hold.
+          if ls "$RUNNER_TEMP/values"/*.every.bin > /dev/null 2>&1; then
+            dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --no-build -- every "$RUNNER_TEMP/values" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit "${PIPESTATUS[0]}"
+          fi
       # Over numbers of every kind, many more than the lists hold: two
       # libraries written in C write a fingerprint of each block of what
       # they give, and the port is to give the same of every block.

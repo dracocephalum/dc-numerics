@@ -9,6 +9,12 @@
 //                    <folder>/<original's name>.spread-original.bin and
 //                    .spread-llvm.bin, the fingerprints native/spread.sh
 //                    has two libraries write of numbers of every kind
+//   list single      the functions of single precision ported, one a
+//                    line, by the original's name
+//   every <folder>   holds each function of single precision against
+//                    <folder>/<original's name>.every.bin, the
+//                    fingerprints native/every.sh has the original write
+//                    of every number of single precision there is
 //   map              draws how often the sine and the cosine take their
 //                    exact way, by the size of a number and how far it is
 //                    from the nearest multiple of pi over two
@@ -84,6 +90,42 @@ switch (args)
         // A run that held nothing has shown nothing.
         return isEverySame && heldCount > 0 ? 0 : 1;
 
+    case ["list", "single"]:
+        foreach (var function in PortedSingleFunction.All)
+        {
+            Console.WriteLine(function.OriginalName);
+        }
+
+        return 0;
+
+    case ["every", var folder]:
+        var everyCount = 0;
+        var isEveryNumberSame = true;
+        foreach (var function in PortedSingleFunction.All)
+        {
+            var file = Path.Combine(folder, function.OriginalName + ".every.bin");
+            if (!File.Exists(file))
+            {
+                Console.WriteLine($"{function.Name} in single precision: not held, the original wrote no fingerprints of it");
+                continue;
+            }
+
+            var result = EveryNumberCheck.Compare(function, await File.ReadAllBytesAsync(file).ConfigureAwait(false));
+            Console.WriteLine(string.Create(
+                CultureInfo.InvariantCulture,
+                $"{function.Name} in single precision: {(long)result.BlockCount * 65536:N0} numbers, every one there is; {result.DifferingCount} of {result.BlockCount:N0} blocks differ"));
+            foreach (var differing in result.FirstDiffering)
+            {
+                Console.WriteLine($"  differs among the numbers whose bits begin {differing}");
+            }
+
+            everyCount++;
+            isEveryNumberSame &= result.DifferingCount == 0;
+        }
+
+        // A run that held nothing has shown nothing.
+        return isEveryNumberSame && everyCount > 0 ? 0 : 1;
+
     case ["map"]:
 #if CHECKED
         foreach (var line in ExactWayMap.Draw(count: 20000))
@@ -106,6 +148,6 @@ switch (args)
         return 0;
 
     default:
-        await Console.Error.WriteLineAsync("Usage: Dracocephalum.Numerics.FunctionPorting list | check <folder> | spread <folder> | map | tables <file>").ConfigureAwait(false);
+        await Console.Error.WriteLineAsync("Usage: Dracocephalum.Numerics.FunctionPorting list [single] | check <folder> | spread <folder> | every <folder> | map | tables <file>").ConfigureAwait(false);
         return 2;
 }

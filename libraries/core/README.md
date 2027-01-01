@@ -125,7 +125,7 @@ The functions are in `ElementaryFunctions`, and the special ones in
 |---|---|---|---|---|
 | Error function | `Erf` | within one unit | within one unit | not listed |
 | Complement of the error function | `Erfc` | within one unit | within one unit | not listed |
-| Gamma function | `Gamma` | rounded correctly | planned | not listed |
+| Gamma function | `Gamma` | rounded correctly | rounded correctly | not listed |
 | Logarithm of the gamma function | `LogGamma` | planned | planned | not listed |
 
 Three functions of the standard's list are not planned: a number to a

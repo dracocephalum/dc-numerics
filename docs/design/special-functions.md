@@ -490,7 +490,47 @@ one a program had the system's C library's or none.
     past that. Of a whole number the library takes a twentieth of any
     system's time and under.
 
+### The gamma function in single precision is worked out in double and rounded once
+
+`Gamma` of a number of single precision is the routine of the
+project's `tgammaf.c`.
+
+- **What the routine does.** Below two to the minus 18th it is one
+  over the number and two terms of a series; elsewhere a series about
+  two and seven eighths, of the number brought there by whole steps,
+  times or over the product of the numbers it stepped across. All of
+  it is in double precision, which has 29 bits more than the result,
+  and the result is that double rounded once. It is past the largest
+  number from a little over 35, and nothing below minus 42.
+- **It has no exact way, and needs none**: there are few enough
+  numbers of single precision for each to be tried. Three are so near
+  half way between two numbers that the double cannot tell which way
+  they round, and a table keeps what each gives.
+  - *So every step is the original's, none fused.* With nothing to
+    work a doubtful result out again, the double is to be the
+    original's to the bit, on every machine.
+  - *The original's table holds ten numbers, and the library's
+    three.* Each was tried with the table taken out: seven give the
+    same without it. They are there for the ways of rounding that are
+    not to nearest, and one of them holds what would be wrong here.
+- **Held on every number of single precision there is**,
+  4,294,967,296 of them, against the original: none differs. The
+  porting tool's `every` does that, and the workflow `Function check`
+  runs it.
+- **Gamma of a whole number is read from a table** of the 35 products
+  of whole numbers below the largest number, each worked out exactly
+  and rounded once, as in double precision; the original multiplies
+  its way up in doubles, which gives the same for each.
+- **A whole number given as such goes to single precision.** The
+  language takes `Gamma(5)` as the function of single precision, as it
+  does for every function that has both: a caller that wants the
+  double says `5.0`.
+
 ### Trade-offs taken with the gamma function
+
+- **The function in single precision is not yet timed.** The suite
+  `functions` takes numbers of double precision alone; `TODO.md` has
+  what would close it.
 
 - **The table of whole numbers is the library's to keep**, 171 doubles
   that the original has not: taken since it is of mathematics alone,

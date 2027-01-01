@@ -34,7 +34,7 @@ if [ -n "${CORE_MATH:-}" ]; then
   git -C "$CORE_MATH" cat-file -e "$commit^{commit}" 2> /dev/null || git -C "$CORE_MATH" fetch --quiet "$origin"
   rm -rf "$source"
   mkdir -p "$source"
-  git -C "$CORE_MATH" archive "$commit" src/generic/support src/binary64 | tar -x -C "$source"
+  git -C "$CORE_MATH" archive "$commit" src/generic/support src/binary64 src/binary32 | tar -x -C "$source"
 elif [ ! -d "$source/.git" ]; then
   git init --quiet "$source"
   # The one commit where the host gives it alone, the whole history where

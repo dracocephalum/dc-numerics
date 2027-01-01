@@ -13,7 +13,7 @@ public class PortedFunctionTests
     public void All_WhenReadBesideTheLibrarysTable_ShouldBeTheFunctionsSaidToBeRoundedCorrectly()
     {
         // Arrange
-        var said = ReadRoundedCorrectly();
+        var said = ReadRoundedCorrectly(column: 3);
 
         // Act
         var listed = PortedFunction.All.Select(function => function.Name).ToList();
@@ -21,6 +21,30 @@ public class PortedFunctionTests
         // Assert
         said.ShouldNotBeEmpty();
         listed.Order().ShouldBe(said.Order(), "A function the README says is rounded correctly is held against its original, and no other.");
+    }
+
+    [Fact]
+    public void All_OfSinglePrecisionWhenReadBesideTheLibrarysTable_ShouldBeTheFunctionsSaidToBeRoundedCorrectly()
+    {
+        // Arrange
+        var said = ReadRoundedCorrectly(column: 4);
+
+        // Act
+        var listed = PortedSingleFunction.All.Select(function => function.Name).ToList();
+
+        // Assert
+        said.ShouldNotBeEmpty();
+        listed.Order().ShouldBe(said.Order(), "A function the README says is rounded correctly in single precision is held on every number of it, and no other.");
+    }
+
+    [Fact]
+    public void Evaluate_OfSinglePrecisionWhenGivenANumber_ShouldGiveWhatTheLibrarysFunctionOfTheNameGives()
+    {
+        // Act
+        var given = PortedSingleFunction.All.ToDictionary(function => function.Name, function => function.Evaluate(0.75f), StringComparer.Ordinal);
+
+        // Assert
+        given["Gamma"].ShouldBe(SpecialFunctions.Gamma(0.75f));
     }
 
     [Fact]
@@ -42,6 +66,7 @@ public class PortedFunctionTests
         given["Sin"].ShouldBe([ElementaryFunctions.Sin(X)]);
         given["Cos"].ShouldBe([ElementaryFunctions.Cos(X)]);
         given["SinCos"].ShouldBe([ElementaryFunctions.Sin(X), ElementaryFunctions.Cos(X)]);
+        given["Gamma"].ShouldBe([SpecialFunctions.Gamma(X)]);
     }
 
     [Fact]
@@ -58,8 +83,9 @@ public class PortedFunctionTests
     }
 
     // The names the tables of functions in the library's README give as
-    // rounded correctly in double precision.
-    private static List<string> ReadRoundedCorrectly()
+    // rounded correctly in one precision: the third column is double
+    // precision and the fourth single.
+    private static List<string> ReadRoundedCorrectly(int column)
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "libraries", "core", "README.md")))
@@ -73,7 +99,7 @@ public class PortedFunctionTests
             .. File.ReadLines(Path.Combine(folder.FullName, "libraries", "core", "README.md"))
                 .Where(line => line.StartsWith('|'))
                 .Select(line => line.Split('|', StringSplitOptions.TrimEntries))
-                .Where(cells => cells.Length > 4 && cells[3] == "rounded correctly")
+                .Where(cells => cells.Length > 4 && cells[column] == "rounded correctly")
                 .Select(cells => cells[2].Trim('`')),
         ];
     }
