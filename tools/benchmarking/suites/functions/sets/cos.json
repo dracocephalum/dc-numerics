@@ -1,8 +1,12 @@
 {
   // The cosine: of numbers a turn or two either side of nothing, as
   // most programs ask; of numbers up to a million, which are brought
-  // into range the same way; and of numbers too large for that way.
-  // A case is how many numbers, and the whole numbers they lie between.
+  // into range the same way; and of numbers too large for that way;
+  // and of whole multiples of a quarter turn, of which the sine or the
+  // cosine is next to nothing, as a program that turns things by right
+  // angles asks.
+  // A case is how many numbers, and the whole numbers they lie between;
+  // a one after them has the two count quarter turns.
   // They are many, since a processor learns the turns a function takes
   // over a few numbers that come round again, which flatters a
   // function that takes many against one that takes few.
@@ -11,6 +15,7 @@
   "types": [ "double" ],
   "seed": 1,
   "cases": [
-    [ 50000, -10, 10 ], [ 50000, -1000000, 1000000 ], [ 50000, 4294967296, 1099511627776 ]
+    [ 50000, -10, 10 ], [ 50000, -1000000, 1000000 ], [ 50000, 4294967296, 1099511627776 ],
+    [ 50000, -100000, 100000, 1 ]
   ]
 }

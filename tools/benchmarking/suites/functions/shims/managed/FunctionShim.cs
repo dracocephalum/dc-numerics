@@ -16,6 +16,7 @@ internal static class FunctionShim
     // The most numbers a case may be of: what is timed is a function, and
     // no more numbers than a processor's nearest cache holds say more.
     private const long MostNumbers = 1_000_000;
+    private const double QuarterTurn = 1.5707963267948966;
 
     /// <summary>Takes cases until it is told to quit or its input ends.</summary>
     /// <typeparam name="TFunctions">The contender.</typeparam>
@@ -61,9 +62,10 @@ internal static class FunctionShim
             throw new ShimException("the function is not one this shim has");
         }
 
-        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high] || high <= low)
+        var isInQuarterTurns = asked.Parameters is [_, _, _, 1];
+        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns ? 4 : 3) || high <= low)
         {
-            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher");
+            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and a one after them where they count quarter turns");
         }
 
         var generator = new LehmerGenerator(asked.Seed);
@@ -73,7 +75,11 @@ internal static class FunctionShim
             // Each step rounded as it is written, which the shim in C is
             // held to as well, so that the numbers are the same bits.
             var scaled = (generator.Draw(isWide: false) + 0.5) * (high - low);
-            inputs[index] = low + scaled;
+
+            // In quarter turns, the whole number of them the draw falls
+            // on: the double nearest that multiple of pi over two, of
+            // which the sine or the cosine is next to nothing.
+            inputs[index] = isInQuarterTurns ? (low + (long)scaled) * QuarterTurn : low + scaled;
         }
 
         var outputs = new double[asked.Kind == "sincos" ? 2 * count : count];
