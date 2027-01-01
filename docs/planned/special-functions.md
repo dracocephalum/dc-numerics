@@ -20,14 +20,19 @@ another C library, are then replaced by those rounded correctly.
   1. The sine, the cosine and the two at once, tuned until what is left
      is what the platform's compiler allows, with what they share drawn
      out as helpers and the way of porting written down. Built.
-  2. The rest in double precision by family, each ported, held against
+  2. The gamma function and its logarithm, which the platform has none
+     of and programs wait for, and then the error function and its
+     complement, which are the library's from an older source and, with the
+     exponential, what is not yet rounded correctly: each in double
+     and in single precision. The gamma function in double precision
+     is built.
+  3. The rest in double precision by family, each ported, held against
      the original on its hardest numbers and timed, and tuned no
      further than that way gives: exponentials and logarithms; the
      inverse trigonometric and the hyperbolic functions; the tangent,
-     the power, the cube root and the hypotenuse; the special
-     functions.
-  3. Single precision, all of it.
-  4. A round of tuning, the functions ranked by how far each is from
+     the power, the cube root and the hypotenuse.
+  4. Single precision, all of it.
+  5. A round of tuning, the functions ranked by how far each is from
      the original and from the systems' own.
 - **Built for it:** the tables of a source and the check of a port
   against its original,

@@ -35,8 +35,9 @@ processor has, of 128, 256 or 512 bits:
 
 It also has functions of one number, in both precisions, ported to the
 bit from the routines most C libraries use: in `SpecialFunctions` those
-`Math` lacks, the error function and its complement, `Erf` and `Erfc`;
-and in `ElementaryFunctions` the exponential, `Exp`, with the same bits
+`Math` lacks, the error function and its complement, `Erf` and `Erfc`,
+and the gamma function of a double, `Gamma`, rounded correctly; and in
+`ElementaryFunctions` the exponential, `Exp`, with the same bits
 on every machine, where `Math.Exp` is the system's own. `Sin`, `Cos` and
 `SinCos` there are rounded correctly, the nearest number to the true
 value, ported from the CORE-MATH project.

@@ -10,14 +10,19 @@ namespace Dracocephalum.Numerics;
 /// <summary>
 /// The special functions of mathematics that the platform's own
 /// <see cref="System.Math"/> does not have, of one number each: the error
-/// function and its complement.
+/// function, its complement and the gamma function.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each is the routine of a C library in long and wide use, ported as it
-/// stands, so that a result is what a program built with that library
-/// gets. A function of a number in single precision is the library's own
-/// routine for single precision, every step taken in it. A caller that
+/// The gamma function is rounded correctly: the number its type can hold
+/// that is nearest the true value, for every number.
+/// </para>
+/// <para>
+/// The error function and its complement are each the routine of a C
+/// library in long and wide use, ported as it stands, so that a result is
+/// what a program built with that library gets. Of a number in single
+/// precision each is that library's own routine for single precision,
+/// every step taken in it. A caller that
 /// wants the nearest single-precision value takes the function in double
 /// precision and converts its result, which is nearer than the routine
 /// for single precision is.

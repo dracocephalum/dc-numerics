@@ -30,6 +30,11 @@ or for the functions that share a source's tables.
    each member the name the port calls it by and a remark that says what
    it is. What the tool says it did not take is written by hand, and is
    then what to check first where a result differs.
+   - A number the source writes in the middle of a statement the tool
+     does not see. Such numbers are listed as named numbers in a file
+     of C kept outside the tree, and that file is given to the tool.
+   - The same for a table the tool leaves out: its numbers are lifted
+     from the source by a script into tables the tool takes.
 2. **Write the routine as a nested class** of `ElementaryFunctions` or
    of `SpecialFunctions`, in a file named for both and for the
    precision, `ElementaryFunctions.TrigonometricDouble.cs`. Functions
@@ -74,7 +79,20 @@ or for the functions that share a source's tables.
      with either sign, the smallest and the largest numbers, the
      infinities, and a value that is no number, quiet and signaling;
    - the flags it raises, a row for each case that raises one;
-   - where one call gives what two others give, that it gives the same.
+   - where one call gives what two others give, that it gives the same;
+   - what it gives of numbers each quick way cannot settle, some of each
+     stretch, taken from the original's list of hardest cases with what
+     the original gives of them; and of every number in a table the
+     original keeps of those its exact way cannot settle. A quick way
+     worked in two doubles settles all but one number in some tens of
+     thousands, so a fingerprint of 50,000 numbers holds none: taken
+     out, the test that the quick way gives up passes without these.
+   - where mathematics gives the result outright, that: the gamma of a
+     whole number is a product of whole numbers, worked out exactly and
+     rounded once.
+
+   Break each place a quick way gives up, and each table, in turn, and
+   see a test fail.
 
    A fingerprint is taken from the port once the next two steps have
    found it the original's to the bit, and is what keeps it so in the
@@ -85,8 +103,9 @@ or for the functions that share a source's tables.
    of every kind, against the original and against LLVM's C library:
    the same workflow given `spread-blocks`, or the tool's `spread`. No
    block is to differ. A function of another family first adds the
-   kinds of number its own noughts ask for to `SpreadNumbers` and to
-   `native/spread.c`.
+   kinds of number its own noughts and poles ask for to `SpreadNumbers`
+   and to `native/spread.c`. A function LLVM's library has none of is
+   held against the original alone.
 8. **Add it to the suite `functions`** of
    [`tools/benchmarking`](../../tools/benchmarking/README.md): its call
    in each shim, its source on the line that builds each contender that

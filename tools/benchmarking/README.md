@@ -195,7 +195,7 @@ other libraries'.
 
 | Contender | What it is |
 |---|---|
-| `system` | the platform's own, which are the system's library's, [`shims/managed`](suites/functions/shims/managed/FunctionShim.cs): the reference |
+| `system` | the platform's own, which are the system's library's, [`shims/managed`](suites/functions/shims/managed/FunctionShim.cs): the reference. The platform has no gamma function, so that one is the system's C library's, called from the platform by its address, as a program there has to |
 | `library` | the library's, rounded correctly, as the tree has them: the same shim |
 | `system-vector` | the platform's functions of a vector, two numbers at a time: written in the platform and no system's, the same bits on every machine, and not rounded correctly |
 | `original` | the CORE-MATH project's, which the library's are ported from, by the C compiler for the processor it runs on, [`shims/c`](suites/functions/shims/c/functions.c); wants `{core-math}`, where a machine has its source |
@@ -238,7 +238,13 @@ quarter turn: away from it by a size that goes from two to the minus
 10th down to two to the minus 40th and round again, either side in
 turn, as a search closing on one is. And quarter turns of two billion
 and over, `50000x2000000000x100000000000x1`, are too large to be
-brought into range the quick way.
+brought into range the quick way. A four, as `50000x1x171x4`, has each
+number the whole number its draw falls on, as a program asks the gamma
+function for the product of the whole numbers below one.
+
+A contender that has no such function says so and is left out of the
+set: the gamma function is the library's, the original's, the system's
+and musl's.
 
 - **The library's against the original's is the port's cost.** With
   `--reference original` each time is over the original's, and what is
