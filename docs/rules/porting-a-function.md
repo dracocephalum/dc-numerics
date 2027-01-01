@@ -36,9 +36,15 @@ or for the functions that share a source's tables.
    - The same for a table the tool leaves out: its numbers are lifted
      from the source by a script into tables the tool takes.
 2. **Write the routine as a nested class** of `ElementaryFunctions` or
-   of `SpecialFunctions`, in a file named for both and for the
-   precision, `ElementaryFunctions.TrigonometricDouble.cs`. Functions
-   whose sources hold the same tables are one class.
+   of `SpecialFunctions`, in a file named for both,
+   `ElementaryFunctions.Trigonometric.cs`. Functions whose sources hold
+   the same tables are one class.
+   - A routine of single precision is nested in `ElementaryFunctionsF`
+     or `SpecialFunctionsF` and has an F after its name too,
+     `SpecialFunctionsF.GammaFunctionF.cs`: a class is of one
+     precision, and an F says single. A routine that would have the
+     name of its function is named for what the function is,
+     `GammaFunction`.
    - The file opens with the notice of each source file it is ported
      from, word for word, and `NOTICE` at the root names the file.
    - The function a caller uses is a method of the outer class that

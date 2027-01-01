@@ -286,9 +286,9 @@ public class FunctionFlagsTests
                 // Act
                 var result = function switch
                 {
-                    0 => ElementaryFunctions.Exp(x, ref flags),
-                    1 => SpecialFunctions.Erf(x, ref flags),
-                    _ => SpecialFunctions.Erfc(x, ref flags),
+                    0 => ElementaryFunctionsF.Exp(x, ref flags),
+                    1 => SpecialFunctionsF.Erf(x, ref flags),
+                    _ => SpecialFunctionsF.Erfc(x, ref flags),
                 };
 
                 // Assert

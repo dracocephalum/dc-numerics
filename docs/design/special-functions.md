@@ -1,11 +1,34 @@
 # Special functions
 
-The functions of one number, in two classes named by what mathematics
+The functions of one number, in classes named by what mathematics
 calls them: `ElementaryFunctions`, today the sine, the cosine and the
 exponential, which the platform has but not with the same result on
-every machine; and
-`SpecialFunctions`, today the error function, its complement and the
-gamma function, which the platform does not have. Each decision is a heading that states it.
+every machine; and `SpecialFunctions`, today the error function, its
+complement and the gamma function, which the platform does not have.
+Those two are of a number in double precision, and
+`ElementaryFunctionsF` and `SpecialFunctionsF` of one in single
+precision. Each decision is a heading that states it.
+
+## A class is of one precision, and an F says single
+
+`ElementaryFunctions` and `SpecialFunctions` take a `double` and give
+one; `ElementaryFunctionsF` and `SpecialFunctionsF` take a `float` and
+give one. It is the platform's own way, `Math` beside `MathF`.
+
+- **Why not one class with a function of each**, as the library first
+  had: the language picks the function by the kind of number given,
+  and takes a whole number given as such to be of single precision. So
+  `Gamma(170)` was the function of single precision, and infinity,
+  where the caller meant a number of 305 digits; `Exp(1)` had seven
+  digits of e. Nothing said so. With a class for each, `Gamma(170)` is
+  the double there is to take.
+- **A routine follows the same rule**: `GammaFunction` is of double
+  precision and `GammaFunctionF` of single, `Exponential` and
+  `ExponentialF`, `ErrorFunction` and `ErrorFunctionF`.
+- **A test holds it**: each of the four classes has functions of its
+  own precision alone.
+- **A translator knows the kind of every number** and names the class
+  that is of it.
 
 ## A function is the routine of a C library in long use, ported as it stands
 
@@ -82,7 +105,7 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   started by hand and run again after any change to a port.
 - **One class for three source files.** The original keeps the tables
   in each of `sin.c`, `cos.c` and `sincos.c`; here they are once, in
-  `ElementaryFunctions.TrigonometricDouble.cs`, with what the three
+  `ElementaryFunctions.Trigonometric.cs`, with what the three
   share: the two ways a number is brought down, and the working out
   again. The file opens with the notices of all three.
 - **The arithmetic of a number held as two doubles is a class of its
@@ -522,10 +545,6 @@ project's `tgammaf.c`.
   of whole numbers below the largest number, each worked out exactly
   and rounded once, as in double precision; the original multiplies
   its way up in doubles, which gives the same for each.
-- **A whole number given as such goes to single precision.** The
-  language takes `Gamma(5)` as the function of single precision, as it
-  does for every function that has both: a caller that wants the
-  double says `5.0`.
 
 ### Trade-offs taken with the gamma function
 
@@ -572,7 +591,7 @@ polynomials fitted for it.
 ## A routine is a private class nested in the class a caller uses
 
 Each ported source file is one nested class, in a file of its own named
-for both: `ElementaryFunctions.ExponentialDouble.cs`. The files of one
+for both: `ElementaryFunctions.Exponential.cs`. The files of one
 family lie together, a routine is reached through its public class and
 no other way, and each file still opens with the notice of the one
 source it is ported from. The exponential's two are internal and not

@@ -14,6 +14,6 @@ internal sealed record PortedSingleFunction(string Name, string OriginalName, Fu
     /// <summary>Gets every function of single precision ported, in the order they were.</summary>
     internal static IReadOnlyList<PortedSingleFunction> All { get; } =
     [
-        new("Gamma", "tgamma", x => SpecialFunctions.Gamma(x)),
+        new("Gamma", "tgamma", x => SpecialFunctionsF.Gamma(x)),
     ];
 }

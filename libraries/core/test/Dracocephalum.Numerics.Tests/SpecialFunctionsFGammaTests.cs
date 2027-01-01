@@ -13,7 +13,7 @@ namespace Dracocephalum.Numerics.Tests;
 /// original keeps in a table, the flags, and whole numbers against the
 /// product of the whole numbers below each.
 /// </summary>
-public class SpecialFunctionsGammaSingleTests
+public class SpecialFunctionsFGammaTests
 {
     [Theory]
     [InlineData(1UL, -42.0, 35.0, 0x8758f3e33159dd27UL)] // wherever gamma is neither past the largest number nor nothing
@@ -28,7 +28,7 @@ public class SpecialFunctionsGammaSingleTests
         // Act
         for (var index = 0; index < 50_000; index++)
         {
-            var sut = SpecialFunctions.Gamma((float)(low + ((high - low) * DrawUnit(ref state))));
+            var sut = SpecialFunctionsF.Gamma((float)(low + ((high - low) * DrawUnit(ref state))));
             fingerprint = (fingerprint ^ BitConverter.SingleToUInt32Bits(sut)) * 1099511628211UL;
         }
 
@@ -50,7 +50,7 @@ public class SpecialFunctionsGammaSingleTests
         {
             var exponent = -140 + (int)(DrawUnit(ref state) * 122);
             var size = MathF.ScaleB((float)(1 + DrawUnit(ref state)), exponent);
-            var sut = SpecialFunctions.Gamma((Draw(ref state) & 1) == 0 ? size : -size);
+            var sut = SpecialFunctionsF.Gamma((Draw(ref state) & 1) == 0 ? size : -size);
             fingerprint = (fingerprint ^ BitConverter.SingleToUInt32Bits(sut)) * 1099511628211UL;
         }
 
@@ -81,7 +81,7 @@ public class SpecialFunctionsGammaSingleTests
     public void Gamma_WhenTheNumberIsNoOrdinaryOne_ShouldGiveWhatTheOriginalGives(uint number, uint expected)
     {
         // Act
-        var sut = SpecialFunctions.Gamma(BitConverter.UInt32BitsToSingle(number));
+        var sut = SpecialFunctionsF.Gamma(BitConverter.UInt32BitsToSingle(number));
 
         // Assert
         BitConverter.SingleToUInt32Bits(sut).ShouldBe(expected);
@@ -102,7 +102,7 @@ public class SpecialFunctionsGammaSingleTests
         for (var index = 0; index < numbers.Length; index++)
         {
             // Act
-            var sut = SpecialFunctions.Gamma(BitConverter.UInt32BitsToSingle(numbers[index]));
+            var sut = SpecialFunctionsF.Gamma(BitConverter.UInt32BitsToSingle(numbers[index]));
 
             // Assert
             BitConverter.SingleToUInt32Bits(sut).ShouldBe(expected[index], $"gamma of the number of bits {numbers[index]:X8}");
@@ -120,7 +120,7 @@ public class SpecialFunctionsGammaSingleTests
         for (var whole = 1; whole <= 35; whole++)
         {
             // Act
-            var sut = SpecialFunctions.Gamma((float)whole);
+            var sut = SpecialFunctionsF.Gamma((float)whole);
 
             // Assert
             sut.ShouldBe(RoundOnce(product), $"gamma of {whole}");
@@ -132,7 +132,7 @@ public class SpecialFunctionsGammaSingleTests
     public void Gamma_WhenFirstCalled_ShouldBeMarkedToBeCompiledInFull()
     {
         // Arrange
-        var function = typeof(SpecialFunctions).GetMethod(nameof(SpecialFunctions.Gamma), [typeof(float)]);
+        var function = typeof(SpecialFunctionsF).GetMethod(nameof(SpecialFunctionsF.Gamma), [typeof(float)]);
 
         // Act
         var marks = function.ShouldNotBeNull().MethodImplementationFlags;
@@ -163,7 +163,7 @@ public class SpecialFunctionsGammaSingleTests
         var flags = default(StickyFloatingPointStatusFlagSink);
 
         // Act
-        _ = SpecialFunctions.Gamma(BitConverter.UInt32BitsToSingle(number), ref flags);
+        _ = SpecialFunctionsF.Gamma(BitConverter.UInt32BitsToSingle(number), ref flags);
 
         // Assert
         ((int)flags.Value).ShouldBe(expected);

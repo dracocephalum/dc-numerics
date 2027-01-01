@@ -38,7 +38,7 @@ public static partial class ElementaryFunctions
     /// routine tells what it is given each one the original raises.
     /// </para>
     /// </remarks>
-    internal static class ExponentialDouble
+    internal static class Exponential
     {
         private const double OverflowThreshold = 7.09782712893383973096e+02; // 0x40862E42, 0xFEFA39EF
         private const double UnderflowThreshold = -7.45133219101941108420e+02; // 0xc0874910, 0xD52D3051

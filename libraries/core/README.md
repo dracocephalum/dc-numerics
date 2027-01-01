@@ -53,8 +53,12 @@ numbers hardest to round.
 - **Planned:** not built. Its name here may change.
 - **None:** the source has none in that precision.
 
-The functions are in `ElementaryFunctions`, and the special ones in
-`SpecialFunctions`.
+The functions of a number in double precision are in
+`ElementaryFunctions`, and the special ones in `SpecialFunctions`.
+Those of a number in single precision are in `ElementaryFunctionsF` and
+`SpecialFunctionsF`, under the same names: a class is of one precision,
+as the platform's `Math` and `MathF` are, so that a whole number given
+as such is never taken for a number of single precision.
 
 ### Trigonometric
 

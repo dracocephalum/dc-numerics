@@ -19,11 +19,11 @@ using System;
 namespace Dracocephalum.Numerics;
 
 /// <content>The routine of one source file, nested in the class a caller uses.</content>
-public static partial class ElementaryFunctions
+public static partial class ElementaryFunctionsF
 {
     /// <summary>
     /// The exponential in single precision, as the C library it is ported
-    /// from works it out: the routine of <see cref="ExponentialDouble"/> with
+    /// from works it out: the routine of <see cref="ElementaryFunctions.Exponential"/> with
     /// every step taken in single precision and a polynomial fitted for it.
     /// <see cref="ElementaryFunctions"/> is what a caller uses.
     /// </summary>
@@ -32,7 +32,7 @@ public static partial class ElementaryFunctions
     /// too large or too small to hold. The platform reads no such flag, so the
     /// routine tells what it is given each one the original raises.
     /// </remarks>
-    internal static class ExponentialSingle
+    internal static class ExponentialF
     {
         private const float OverflowThreshold = 8.8721679688e+01F; // 0x42b17180
         private const float UnderflowThreshold = -1.0397208405e+02F; // 0xc2cff1b5

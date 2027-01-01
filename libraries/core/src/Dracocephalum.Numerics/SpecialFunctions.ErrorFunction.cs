@@ -40,10 +40,10 @@ public static partial class SpecialFunctions
     /// The original raises a floating-point flag where a result is not exact
     /// or is too small to hold. The platform reads no such flag, so the
     /// routine tells what it is given each one the original raises. The tails call the library's own
-    /// exponential, <see cref="ElementaryFunctions.ExponentialDouble"/>.
+    /// exponential, <see cref="ElementaryFunctions.Exponential"/>.
     /// </para>
     /// </remarks>
-    private static class ErrorFunctionDouble
+    private static class ErrorFunction
     {
         private const double Erx = 8.45062911510467529297e-01; // 0x3FEB0AC1, 0x60000000
         private const double Efx = 1.28379167095512586316e-01; // 0x3FC06EBA, 0x8214DB69
@@ -302,7 +302,7 @@ public static partial class SpecialFunctions
             }
 
             var z = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(x) & unchecked((long)0xFFFFFFFF00000000UL));
-            return ElementaryFunctions.ExponentialDouble.Exp((-z * z) - 0.5625, ref flags) * ElementaryFunctions.ExponentialDouble.Exp(((z - x) * (z + x)) + (r / d), ref flags) / x;
+            return ElementaryFunctions.Exponential.Exp((-z * z) - 0.5625, ref flags) * ElementaryFunctions.Exponential.Exp(((z - x) * (z + x)) + (r / d), ref flags) / x;
         }
 
         // Whether a product too small to hold in full lost bits, which is what

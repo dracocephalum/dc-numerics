@@ -174,7 +174,7 @@ public class ElementaryFunctionsExponentialTests
             var x = BitConverter.Int32BitsToSingle(bits[0]);
 
             // Act
-            var result = BitConverter.SingleToInt32Bits(ElementaryFunctions.Exp(x));
+            var result = BitConverter.SingleToInt32Bits(ElementaryFunctionsF.Exp(x));
 
             // Assert
             result.ShouldBe(bits[1], $"exp of {x:R}");
@@ -188,9 +188,9 @@ public class ElementaryFunctionsExponentialTests
         double.IsNaN(ElementaryFunctions.Exp(double.NaN)).ShouldBeTrue();
         ElementaryFunctions.Exp(double.PositiveInfinity).ShouldBe(double.PositiveInfinity);
         ElementaryFunctions.Exp(double.NegativeInfinity).ShouldBe(0.0);
-        float.IsNaN(ElementaryFunctions.Exp(float.NaN)).ShouldBeTrue();
-        ElementaryFunctions.Exp(float.PositiveInfinity).ShouldBe(float.PositiveInfinity);
-        ElementaryFunctions.Exp(float.NegativeInfinity).ShouldBe(0.0F);
+        float.IsNaN(ElementaryFunctionsF.Exp(float.NaN)).ShouldBeTrue();
+        ElementaryFunctionsF.Exp(float.PositiveInfinity).ShouldBe(float.PositiveInfinity);
+        ElementaryFunctionsF.Exp(float.NegativeInfinity).ShouldBe(0.0F);
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public class ElementaryFunctionsExponentialTests
         // Act & Assert
         ElementaryFunctions.Exp(710.0).ShouldBe(double.PositiveInfinity);
         ElementaryFunctions.Exp(-746.0).ShouldBe(0.0);
-        ElementaryFunctions.Exp(89.0F).ShouldBe(float.PositiveInfinity);
-        ElementaryFunctions.Exp(-104.0F).ShouldBe(0.0F);
+        ElementaryFunctionsF.Exp(89.0F).ShouldBe(float.PositiveInfinity);
+        ElementaryFunctionsF.Exp(-104.0F).ShouldBe(0.0F);
     }
 }

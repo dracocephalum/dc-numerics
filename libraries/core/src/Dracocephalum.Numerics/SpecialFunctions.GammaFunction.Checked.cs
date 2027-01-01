@@ -13,7 +13,7 @@ namespace Dracocephalum.Numerics;
 public static partial class SpecialFunctions
 {
     /// <content>The part of a checked build.</content>
-    internal static partial class GammaDouble
+    internal static partial class GammaFunction
     {
         static partial void CountExactWay() => ExactWayCount.Add();
     }

@@ -8,8 +8,11 @@ using System.Runtime.CompilerServices;
 namespace Dracocephalum.Numerics;
 
 /// <summary>
-/// The elementary functions of mathematics with the same result on every
-/// machine: today the sine, the cosine and the exponential. The platform's own
+/// The elementary functions of mathematics of a number in double
+/// precision, with the same result on every machine: today the sine, the
+/// cosine and the exponential.
+/// <see cref="ElementaryFunctionsF"/> has those of a number in single
+/// precision. The platform's own
 /// <see cref="System.Math"/> takes them from the system's library, so its
 /// results may differ in the last place from one system to another.
 /// </summary>
@@ -25,9 +28,8 @@ namespace Dracocephalum.Numerics;
 /// The exponential is the routine of a C library in long and wide use,
 /// ported as it stands, so that a result is what a program built with
 /// that library gets, to the bit, with an error below one unit in the
-/// last place. In single precision it is the library's own routine for
-/// single precision. The functions of <see cref="SpecialFunctions"/> are
-/// built on these and not on the platform's.
+/// last place. The functions of <see cref="SpecialFunctions"/> are built
+/// on these and not on the platform's.
 /// </para>
 /// </remarks>
 public static partial class ElementaryFunctions
@@ -42,7 +44,7 @@ public static partial class ElementaryFunctions
     public static double Sin(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
-        return TrigonometricDouble.Sin(x, ref none);
+        return Trigonometric.Sin(x, ref none);
     }
 
     /// <summary>Gives the cosine of a number, rounded correctly.</summary>
@@ -52,7 +54,7 @@ public static partial class ElementaryFunctions
     public static double Cos(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
-        return TrigonometricDouble.Cos(x, ref none);
+        return Trigonometric.Cos(x, ref none);
     }
 
     /// <summary>Gives the sine and the cosine of a number, each rounded correctly, for less than the two cost apart.</summary>
@@ -62,7 +64,7 @@ public static partial class ElementaryFunctions
     public static (double Sin, double Cos) SinCos(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
-        return TrigonometricDouble.SinCos(x, ref none);
+        return Trigonometric.SinCos(x, ref none);
     }
 
     /// <summary>Gives e raised to a number.</summary>
@@ -71,16 +73,7 @@ public static partial class ElementaryFunctions
     public static double Exp(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
-        return ExponentialDouble.Exp(x, ref none);
-    }
-
-    /// <summary>Gives e raised to a number in single precision, every step taken in single precision.</summary>
-    /// <param name="x">The number.</param>
-    /// <returns>exp(x); infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
-    public static float Exp(float x)
-    {
-        var none = default(NullFloatingPointStatusFlagSink);
-        return ExponentialSingle.Exp(x, ref none);
+        return Exponential.Exp(x, ref none);
     }
 
     /// <summary>Gives the sine of a number, rounded correctly, and tells the flags it raises.</summary>
@@ -89,7 +82,7 @@ public static partial class ElementaryFunctions
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, with underflow where the result is too small to hold in full, and invalid for infinity and for a signaling value that is not a number.</param>
     /// <returns>sin(x), as <see cref="Sin(double)"/> gives it.</returns>
     internal static double Sin<TFlags>(double x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointStatusFlagSink => TrigonometricDouble.Sin(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => Trigonometric.Sin(x, ref flags);
 
     /// <summary>Gives the cosine of a number, rounded correctly, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
@@ -97,7 +90,7 @@ public static partial class ElementaryFunctions
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, and invalid for infinity and for a signaling value that is not a number.</param>
     /// <returns>cos(x), as <see cref="Cos(double)"/> gives it.</returns>
     internal static double Cos<TFlags>(double x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointStatusFlagSink => TrigonometricDouble.Cos(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => Trigonometric.Cos(x, ref flags);
 
     /// <summary>Gives the sine and the cosine of a number, each rounded correctly, and tells the flags raised.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
@@ -105,7 +98,7 @@ public static partial class ElementaryFunctions
     /// <param name="flags">Is told each flag either raises, as <see cref="Sin{TFlags}(double, ref TFlags)"/> and <see cref="Cos{TFlags}(double, ref TFlags)"/> say.</param>
     /// <returns>sin(x) and cos(x), as <see cref="SinCos(double)"/> gives them.</returns>
     internal static (double Sin, double Cos) SinCos<TFlags>(double x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointStatusFlagSink => TrigonometricDouble.SinCos(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => Trigonometric.SinCos(x, ref flags);
 
     /// <summary>Gives e raised to a number, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
@@ -113,9 +106,5 @@ public static partial class ElementaryFunctions
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, with overflow or underflow where the result is too large or too small to hold, and invalid for a signaling value that is not a number.</param>
     /// <returns>exp(x), as <see cref="Exp(double)"/> gives it.</returns>
     internal static double Exp<TFlags>(double x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointStatusFlagSink => ExponentialDouble.Exp(x, ref flags);
-
-    /// <inheritdoc cref="Exp{TFlags}(double, ref TFlags)"/>
-    internal static float Exp<TFlags>(float x, ref TFlags flags)
-        where TFlags : struct, IFloatingPointStatusFlagSink => ExponentialSingle.Exp(x, ref flags);
+        where TFlags : struct, IFloatingPointStatusFlagSink => Exponential.Exp(x, ref flags);
 }
