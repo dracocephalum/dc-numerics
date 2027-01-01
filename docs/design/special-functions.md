@@ -405,7 +405,7 @@ one a program had the system's C library's or none.
   - *Below minus three*: pi over the gamma of one less the number and
     the sine of pi times it.
   - *A whole number above nothing*: the product of the whole numbers
-    below it, kept in two doubles.
+    below it, read from a table.
   - *What has no ordinary result*: from a little over 171 it is past
     the largest number; below minus 184 it is nothing, with the sign
     gamma has there; nothing has the infinity of its sign; a whole
@@ -431,9 +431,23 @@ one a program had the system's C library's or none.
   keeps in a table because its exact way cannot settle them. Each
   place a quick way gives up, and the table, was broken in turn and a
   test failed.
-- **Gamma of a whole number is held against the product itself**:
-  worked out in whole numbers of any size and rounded once, for each
-  from one to 171, with none of the library's arithmetic.
+- **Gamma of a whole number is read from a table, which is the
+  library's and not the original's.** The original multiplies its way
+  up to the number in two doubles, a hundred nanoseconds and more, and
+  a program that wants the product of whole numbers asks for little
+  else. There are 171 such results below the largest number, so they
+  are a table: each the product worked out in whole numbers of any
+  size and rounded once, written by a script and not typed.
+  - *It settles only what is proven*: the product of whole numbers is
+    exact in whole numbers, and rounding it once is what rounding
+    correctly is. A test works each out again, with none of the
+    library's arithmetic, and fails with one digit of the table
+    changed.
+  - *It gives what the original gives*: the original's hardest cases
+    and the numbers next to whole ones hold whole numbers, and none
+    differs.
+  - *When the original changes* there is nothing to lay it beside: the
+    table is of mathematics and not of the routine.
 - **A value that is no number has one sign here.** Of a whole number
   below nothing and of the infinity below nothing the original divides
   nothing by nothing, and the processor sets the sign of what that
@@ -477,14 +491,11 @@ one a program had the system's C library's or none.
 
 ### Trade-offs taken with the gamma function
 
-- **Gamma of a whole number is the slowest there is**, a hundred
-  nanoseconds and more: the original multiplies its way up to the
-  number, and so does the port. There are 171 such results, so a table
-  of them would give each in a step or two. It is not taken: it would
-  be a way of the library's own, and the first of this function's.
+- **The table of whole numbers is the library's to keep**, 171 doubles
+  that the original has not: taken since it is of mathematics alone,
+  proven by working each out, and many times quicker.
 - **The port takes up to two fifths longer than the original**: a
-  fifth to two fifths on Arm64, and three fifths for whole numbers
-  there; on x64 from level to two fifths. It is what the platform's
+  fifth to two fifths on Arm64, and on x64 from level to two fifths. It is what the platform's
   compiler leaves of it, as of the sine, and is the round of tuning's.
 - **The quick ways call the routine's logarithm, exponential and sine
   as the original does**, each a call, where the rule of porting has

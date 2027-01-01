@@ -65,12 +65,65 @@ public static partial class SpecialFunctions
     /// </para>
     /// <para>
     /// Gamma of a whole number above nothing is the product of the whole
-    /// numbers below it. It is past the largest number there is from a
-    /// little over 171, and next to nothing below minus 184.
+    /// numbers below it, and is read from a table of the 171 there are
+    /// below the largest number, each the product rounded once. The
+    /// table is this library's and not the original's, which multiplies
+    /// its way up to the number: the two give the same. Gamma is past
+    /// the largest number there is from a little over 171, and next to
+    /// nothing below minus 184.
     /// </para>
     /// </remarks>
     internal static partial class GammaDouble
     {
+        // The product of the whole numbers up to each from nothing to 170,
+        // rounded once: gamma of the whole number one above. They are not
+        // the original's, which has no such table, and were worked out in
+        // whole numbers of any size; a test holds each to that.
+        private static ReadOnlySpan<double> ProductsOfWholeNumbers =>
+        [
+            1.0, 1.0, 2.0, 6.0, 24.0, 120.0, 720.0, 5040.0, 40320.0, 362880.0, 3628800.0, 39916800.0,
+            479001600.0, 6227020800.0, 87178291200.0, 1307674368000.0, 20922789888000.0, 355687428096000.0,
+            6402373705728000.0, 1.21645100408832E+17, 2.43290200817664E+18, 5.109094217170944E+19,
+            1.1240007277776077E+21, 2.585201673888498E+22, 6.204484017332394E+23, 1.5511210043330986E+25,
+            4.0329146112660565E+26, 1.0888869450418352E+28, 3.0488834461171387E+29, 8.841761993739702E+30,
+            2.6525285981219107E+32, 8.222838654177922E+33, 2.631308369336935E+35, 8.683317618811886E+36,
+            2.9523279903960416E+38, 1.0333147966386145E+40, 3.7199332678990125E+41, 1.3763753091226346E+43,
+            5.230226174666011E+44, 2.0397882081197444E+46, 8.159152832478977E+47, 3.345252661316381E+49,
+            1.40500611775288E+51, 6.041526306337383E+52, 2.658271574788449E+54, 1.1962222086548019E+56,
+            5.502622159812089E+57, 2.5862324151116818E+59, 1.2413915592536073E+61, 6.082818640342675E+62,
+            3.0414093201713376E+64, 1.5511187532873822E+66, 8.065817517094388E+67, 4.2748832840600255E+69,
+            2.308436973392414E+71, 1.2696403353658276E+73, 7.109985878048635E+74, 4.0526919504877214E+76,
+            2.3505613312828785E+78, 1.3868311854568984E+80, 8.32098711274139E+81, 5.075802138772248E+83,
+            3.146997326038794E+85, 1.98260831540444E+87, 1.2688693218588417E+89, 8.247650592082472E+90,
+            5.443449390774431E+92, 3.647111091818868E+94, 2.4800355424368305E+96, 1.711224524281413E+98,
+            1.1978571669969892E+100, 8.504785885678623E+101, 6.1234458376886085E+103, 4.4701154615126844E+105,
+            3.307885441519386E+107, 2.48091408113954E+109, 1.8854947016660504E+111, 1.4518309202828587E+113,
+            1.1324281178206297E+115, 8.946182130782976E+116, 7.156945704626381E+118, 5.797126020747368E+120,
+            4.753643337012842E+122, 3.945523969720659E+124, 3.314240134565353E+126, 2.81710411438055E+128,
+            2.4227095383672734E+130, 2.107757298379528E+132, 1.8548264225739844E+134, 1.650795516090846E+136,
+            1.4857159644817615E+138, 1.352001527678403E+140, 1.2438414054641308E+142, 1.1567725070816416E+144,
+            1.087366156656743E+146, 1.032997848823906E+148, 9.916779348709496E+149, 9.619275968248212E+151,
+            9.426890448883248E+153, 9.332621544394415E+155, 9.332621544394415E+157, 9.42594775983836E+159,
+            9.614466715035127E+161, 9.90290071648618E+163, 1.0299016745145628E+166, 1.081396758240291E+168,
+            1.1462805637347084E+170, 1.226520203196138E+172, 1.324641819451829E+174, 1.4438595832024937E+176,
+            1.588245541522743E+178, 1.7629525510902446E+180, 1.974506857221074E+182, 2.2311927486598138E+184,
+            2.5435597334721877E+186, 2.925093693493016E+188, 3.393108684451898E+190, 3.969937160808721E+192,
+            4.684525849754291E+194, 5.574585761207606E+196, 6.689502913449127E+198, 8.094298525273444E+200,
+            9.875044200833601E+202, 1.214630436702533E+205, 1.506141741511141E+207, 1.882677176888926E+209,
+            2.372173242880047E+211, 3.0126600184576594E+213, 3.856204823625804E+215, 4.974504222477287E+217,
+            6.466855489220474E+219, 8.47158069087882E+221, 1.1182486511960043E+224, 1.4872707060906857E+226,
+            1.9929427461615188E+228, 2.6904727073180504E+230, 3.659042881952549E+232, 5.012888748274992E+234,
+            6.917786472619489E+236, 9.615723196941089E+238, 1.3462012475717526E+241, 1.898143759076171E+243,
+            2.695364137888163E+245, 3.854370717180073E+247, 5.5502938327393044E+249, 8.047926057471992E+251,
+            1.1749972043909107E+254, 1.727245890454639E+256, 2.5563239178728654E+258, 3.80892263763057E+260,
+            5.713383956445855E+262, 8.62720977423324E+264, 1.3113358856834524E+267, 2.0063439050956823E+269,
+            3.0897696138473508E+271, 4.789142901463394E+273, 7.471062926282894E+275, 1.1729568794264145E+278,
+            1.853271869493735E+280, 2.9467022724950384E+282, 4.7147236359920616E+284, 7.590705053947219E+286,
+            1.2296942187394494E+289, 2.0044015765453026E+291, 3.287218585534296E+293, 5.423910666131589E+295,
+            9.003691705778438E+297, 1.503616514864999E+300, 2.5260757449731984E+302, 4.269068009004705E+304,
+            7.257415615307999E+306,
+        ];
+
         // Two to the minus 1,024th, a number whose gamma is past the largest there is.
         private const double TwoToMinus1024 = 5.562684646268003E-309;
 
@@ -1237,7 +1290,7 @@ public static partial class SpecialFunctions
         }
 
         // Gamma of a whole number above nothing is the product of the whole
-        // numbers below it, kept in two doubles. Nothing has the infinity
+        // numbers below it, read from the table. Nothing has the infinity
         // of its sign, and a whole number below nothing has no gamma.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static double GiveOfWhole<TFlags>(double x, ref TFlags flags)
@@ -1255,23 +1308,17 @@ public static partial class SpecialFunctions
                 return BitConverter.UInt64BitsToDouble(0x7ff8000000000000);
             }
 
-            var whole = (long)x;
-            var high = 1.0;
-            var low = 0.0;
-            var factor = 1.0;
-            for (var i = 1; i < whole; i++, factor += 1.0)
-            {
-                high = MultiplyPairByDouble(factor, high, low, out low);
-            }
-
-            // The product of the whole numbers up to 22 is the last a
-            // double holds in full.
+            // A whole number here is under 172, since gamma of a larger
+            // is past the largest number and was given before. The
+            // product of the whole numbers up to 22 is the last a double
+            // holds in full.
+            var whole = (int)x;
             if (whole > 23)
             {
                 flags.Raise(FloatingPointStatusFlags.Inexact);
             }
 
-            return high + low;
+            return ProductsOfWholeNumbers[whole - 1];
         }
 
         // The logarithm of a number above nothing, in two doubles: the
