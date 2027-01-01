@@ -200,6 +200,7 @@ other libraries'.
 | `system-vector` | the platform's functions of a vector, two numbers at a time: written in the platform and no system's, the same bits on every machine, and not rounded correctly |
 | `original` | the CORE-MATH project's, which the library's are ported from, by the C compiler for the processor it runs on, [`shims/c`](suites/functions/shims/c/functions.c); wants `{core-math}`, where a machine has its source |
 | `openlibm` | OpenLibm's, release 0.8.8: the functions of FreeBSD's library made to build anywhere, within one unit in the last place; built of its sources with the options its own build gives them, which name no processor; the same shim; wants `{openlibm}`, where a machine has its source |
+| `llvm-libc` | LLVM's C library's, at one commit: rounded correctly, by another way than the original's; each a header built into the shim with the wrapper [`shims/c/llvm.cpp`](suites/functions/shims/c/llvm.cpp), for the processor it runs on; wants `{llvm-libc}`, where a machine has that library's folder |
 | `musl` | musl's, as the system's package of musl has them: the same shim, built whole with musl in place of the system's library; wants `{musl-gcc}`, the command the package gives for that, which Linux has |
 | `arm-vector` | Arm's Optimized Routines', release 26.07: functions of two numbers at once for a processor of the Arm kind, within some three units in the last place; it has none of one number in this precision; built of its sources with the options its own build gives them; the same shim; wants `{arm-optimized-routines}`, where a machine has its source |
 
@@ -232,7 +233,12 @@ rounded correctly works out its slow, exact way. A two, as
 `50000x-26x-5x2`, has them count powers of two: each number is of the
 size its draw falls on, of either sign in turn, so that sizes are
 spread evenly where numbers spread evenly are nearly all of the
-largest.
+largest. A three, as `50000x-1000x1000x3`, has each number next to a
+quarter turn: away from it by a size that goes from two to the minus
+10th down to two to the minus 40th and round again, either side in
+turn, as a search closing on one is. And quarter turns of two billion
+and over, `50000x2000000000x100000000000x1`, are too large to be
+brought into range the quick way.
 
 - **The library's against the original's is the port's cost.** With
   `--reference original` each time is over the original's, and what is

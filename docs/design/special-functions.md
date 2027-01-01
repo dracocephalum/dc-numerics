@@ -189,6 +189,62 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     two at once 0.36 to 0.96. On x64 and on macOS that is less than
     every other library of the suite; on Linux on Arm64 one of them
     takes 0.73 for the sine where this takes 0.92.
+- **So has one of the two next to a multiple of a quarter turn**, of a
+  number below two to the 31st: the sine next to a multiple of pi, the
+  cosine next to an odd multiple of pi over two.
+  - *Why, and where.* It is the same fault as a small number's. A
+    bound that is a fixed share of one cannot settle a result below
+    two to the minus 10th, whatever the number: the slow set of such a
+    routine is the neighbourhood of every nought of its function. A
+    count of how often the quick way gives up, by the size of the
+    number and how far it is from the nearest multiple, showed that
+    and nothing else: half of all sines and cosines within two to the
+    minus 11th of a multiple at every size, one of the two every time,
+    eleven in a hundred at two to the minus 8th, and three in a
+    thousand far from every multiple. A search that closes on such an
+    angle asks for little else. In a translated library's tests, one
+    pair of lines that takes the sine and the cosine of a number a
+    search is closing on made 22 million calls, 38 in a hundred of them
+    with a result below two to the minus 10th.
+  - *How.* What is left of the number after the multiple is kept in two
+    doubles, with pi over two in three: the first product is exact in
+    one fused step, the second is taken with what it leaves out, and
+    the third makes the multiple itself, as nearly as a double holds
+    it, no harder than its neighbours. The sine of what is left is its
+    high part and a correction, the series as for a small number and
+    the low part, with a bound that is a share of each and of what the
+    reduction leaves unknown. The cosine of what is left, which the two
+    at once want, is the small number's over again.
+  - *A number next to a multiple is not tried the first quick way.* One
+    test of its index sends it to the call made last, which is the one
+    call the quick way makes, so a number next to no multiple pays the
+    test and no more. Tried the other ways round first: with a call of
+    its own in the middle of the quick way, every number took a sixth
+    longer; tried only after the quick way had given up, a number next
+    to a multiple took half as long again, to twice as long.
+  - *What holds it.* The hardest cases, none differ. A test holds the
+    sine and the cosine next to multiples of every size up to two to
+    the 30th, at every distance down to the multiple itself, against
+    exact arithmetic: the multiple taken from the number with pi to 700
+    bits and the series summed in whole numbers, rounded once. With the
+    bound taken away, or the third double of pi, or a sign turned, it
+    fails. The largest error seen over 96,000 such numbers was 0.44 of
+    the bound for the sine and 0.50 for the cosine.
+  - *What it gives*, on three hosted machines, over a system's own: of
+    whole multiples of a quarter turn the sine takes 0.73 to 1.23,
+    where the original takes 2.1 to 2.8; next to one, 0.74 to 1.40,
+    where the original takes 2.2 to 2.9; the two at once next to one,
+    0.88 to 1.29 against 3.0 to 3.1. Numbers spread evenly take what
+    they took. After it, the count of how often the quick way gives up
+    is one in a thousand next to a multiple.
+  - *Beside another library rounded correctly*, LLVM's C library, which
+    keeps what is left in two doubles everywhere and bounds its error
+    by a share of what the series adds: it takes 0.51 to 0.86 of a
+    system's own for numbers spread evenly, where this takes 0.32 to
+    0.82; 1.02 to 1.37 of whole multiples and 0.63 to 1.14 next to
+    one. Its second try is in a number of 128 bits of its own, which
+    its source says is not yet shown to be enough; the original's exact
+    way is proven, and is the one kept.
 - **The exact way is one method, and its whole numbers of 128 bits a
   type of the library's**, `UInt128`, two halves with every operation
   written into its caller. The platform has such a type, and each of
@@ -205,23 +261,19 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
 
 ### Trade-offs taken with a function rounded correctly
 
-- **A result next to nothing takes the exact way, every time.** The
-  sine of a number next to a multiple of a half turn, or the cosine of
-  one next to an odd multiple of a quarter turn, is a result the quick
-  way cannot settle: its bound is a share of one, and the result is far
-  below one. The original is the same. A program that turns things by
-  right angles asks for little else, and numbers spread evenly never
-  fall there, which is why the suite has a case of whole multiples of
-  a quarter turn. On three hosted machines that case takes 3.7 to 5.8
-  times the system's own, where the original takes 2.4 to 3.3; before
-  the exact way was one method, 4.2 to 7.3. A quicker way for such
-  results would be the library's own, as the one for a small number
-  is, and is not taken: what is left of the number after its multiple
-  would have to be worked out to more bits than the quick way keeps.
+- **A result next to nothing of a number of two to the 31st and over
+  takes the exact way, every time.** The way such a number is brought
+  into range keeps what is left in one double, and the multiple would
+  be too large for the second quick way's first step to be exact. The
+  suite has the case, quarter turns of two billion and over: the sine
+  takes 0.89 to 2.69 of a system's own there, the original 0.59 to
+  1.83, and LLVM's C library, which keeps two doubles there too, 0.29
+  to 0.72. An angle that size is rare in a program, and it is left.
 - **A part of the routine is the library's to keep right**, the quick
-  ways for a small number. A new version of the original is taken as
-  it comes everywhere else; there it is laid beside what the library
-  has, and the library's is dropped if the original has grown one.
+  ways for a small number and for one next to a multiple. A new
+  version of the original is taken as it comes everywhere else; there
+  it is laid beside what the library has, and the library's is dropped
+  if the original has grown one.
 - **A processor with no fused multiply-add works it out by the
   platform's stand-in**, which gives the same bits and is many times
   slower. Every Arm64 processor has one, and every x64 processor since

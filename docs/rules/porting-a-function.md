@@ -100,7 +100,31 @@ or for the functions that share a source's tables.
 
 A port is the original's, and stays so: a new version of the original
 is then taken as it comes. A way that is the library's own is the last
-thing tried, and is kept to these:
+thing tried.
+
+**Where a routine is slow can be told before it is measured.** Its
+quick way gives a result and a bound on its error, and is done where
+both ends of the bound round to one double. Doubles are a step apart
+that is a share of the result, so how often it is not done is the
+width of the bound over that step.
+
+- **A bound that is a share of the result** fails as often everywhere,
+  about once in a thousand: what rounding correctly costs.
+- **A bound that is a fixed size** fails the oftener the smaller the
+  result, and every time below some size. The slow set of such a
+  routine is the neighbourhood of every nought of its function: of the
+  sine, every multiple of pi, nothing among them; of a logarithm, one.
+- **So, of each function: read which kind its bound is, and list its
+  noughts.** Then count how often the quick way gives up, over a grid
+  of the size of the number against how far it is from the nearest
+  nought, with a counter put in the exact way for the count and taken
+  out again. The count shows the ridge the two foretell, and anything
+  else it shows was missed.
+- **Another library rounded correctly is read beside it**, where its
+  licence lets it be: how it treats the same places says what is known
+  to work. LLVM's C library is one, and is a contender in the suite.
+
+A way of the library's own is kept to these:
 
 - **It is taken only where the original is slow for numbers programs
   ask for**, measured against a system's own and on a program, and
@@ -116,6 +140,9 @@ thing tried, and is kept to these:
   arithmetic, which fails with the bound taken away.
 - **It is named in the design as the library's**, with what it is to be
   laid beside when the original changes.
+- **It is reached by one test on the quick way and the call made
+  last**, never by a call of its own in the middle: a call there costs
+  every number, since what the quick way holds has then to outlast it.
 
 ## What makes a port fast
 
