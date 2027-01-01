@@ -1049,10 +1049,10 @@ public static partial class ElementaryFunctions
             var k = ReduceLargeAgain(x, out var r, out var isBelow);
 
             // Eight times what is left, and its second and fourth powers.
-            r <<= 3;
-            var u2 = MultiplyHigh(r, r);
-            var u4 = MultiplyHigh(u2, u2);
-            var u2h = u2 >> 64;
+            r = r.ShiftLeft(3);
+            var u2 = Whole128.MultiplyHigh(r, r);
+            var u4 = Whole128.MultiplyHigh(u2, u2);
+            var u2h = u2.High;
 
             // The number is k pi over two to the 12th and what is left. k
             // is two indexes of six bits and a bit above them, which turns
@@ -1066,12 +1066,12 @@ public static partial class ElementaryFunctions
             // make those of both.
             var s1 = Wide(S1u, i1 <= 32 ? i1 : 64 - i1);
             var c1 = Wide(S1u, i1 <= 32 ? 32 - i1 : i1 - 32);
-            var sineOfIndex = MultiplyHigh(s1, Wide(C2u, i2));
-            var t = MultiplyHigh(c1, Wide(S2u, i2));
+            var sineOfIndex = Whole128.MultiplyHigh(s1, Wide(C2u, i2));
+            var t = Whole128.MultiplyHigh(c1, Wide(S2u, i2));
             sineOfIndex = i1 < 32 ? sineOfIndex + t : sineOfIndex - t;
 
-            var cosineOfIndex = MultiplyHigh(c1, Wide(C2u, i2));
-            t = MultiplyHigh(s1, Wide(S2u, i2));
+            var cosineOfIndex = Whole128.MultiplyHigh(c1, Wide(C2u, i2));
+            t = Whole128.MultiplyHigh(s1, Wide(S2u, i2));
             cosineOfIndex = i1 < 32 ? cosineOfIndex - t : cosineOfIndex + t;
 
             var sineOfRest = EvaluateSine(r, u2, u2h, u4);
@@ -1079,8 +1079,8 @@ public static partial class ElementaryFunctions
             if (!isCosine)
             {
                 var sign = (x > 0 ? 0 : 1) ^ turn;
-                sineOfIndex = MultiplyHigh(sineOfIndex, cosineOfRest);
-                cosineOfIndex = MultiplyHigh(cosineOfIndex, sineOfRest);
+                sineOfIndex = Whole128.MultiplyHigh(sineOfIndex, cosineOfRest);
+                cosineOfIndex = Whole128.MultiplyHigh(cosineOfIndex, sineOfRest);
 
                 // The second product has the sign of the cosine of the
                 // index, which is not below nothing for an index under 32,
@@ -1102,8 +1102,8 @@ public static partial class ElementaryFunctions
                 return ToDouble(sineOfIndex, sign);
             }
 
-            cosineOfIndex = MultiplyHigh(cosineOfIndex, cosineOfRest);
-            sineOfIndex = MultiplyHigh(sineOfIndex, sineOfRest);
+            cosineOfIndex = Whole128.MultiplyHigh(cosineOfIndex, cosineOfRest);
+            sineOfIndex = Whole128.MultiplyHigh(sineOfIndex, sineOfRest);
             if ((i1 >= 32) != isBelow)
             {
                 cosineOfIndex += sineOfIndex;
@@ -1123,7 +1123,7 @@ public static partial class ElementaryFunctions
 
             // So near half way between two doubles that 128 bits do not
             // settle it: the four numbers this is so of are known.
-            return (ulong)cosineOfIndex + 5 <= 3 ? GiveHardCosine(x, cosine) : cosine;
+            return cosineOfIndex.Low + 5 <= 3 ? GiveHardCosine(x, cosine) : cosine;
         }
 
         private static double GiveHardCosine(double x, double cosine) => Math.Abs(x) switch
@@ -1138,7 +1138,8 @@ public static partial class ElementaryFunctions
         // Brings a number down for working out again: the part of a turn
         // it is past a whole one is k over two to the 13th and r over two
         // to the 128th, r taken away where it is said to be below.
-        private static ulong ReduceLargeAgain(double x, out UInt128 r, out bool isBelow)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static ulong ReduceLargeAgain(double x, out Whole128 r, out bool isBelow)
         {
             var bits = BitConverter.DoubleToUInt64Bits(x);
             var e = (int)(bits >> 52) & 0x7ff;
@@ -1158,19 +1159,21 @@ public static partial class ElementaryFunctions
 
             // The first two entries give the part below one to 128 bits,
             // and the third what it adds to the last 64 of them.
-            var u = m * new UInt128(v0, v1);
+            var u = new Whole128(v0, v1) * m;
             u += Math.BigMul(m, v2, out _);
-            var k = (ulong)(u >> (128 - 13));
-            var mask = new UInt128(0x7ffffffffffffUL, 0xffffffffffffffffUL);
-            u &= mask;
+
+            // The first 13 bits are k, and the 115 after them what is
+            // left.
+            var k = u.High >> 51;
+            u = new Whole128(u.High & 0x7ffffffffffffUL, u.Low);
 
             // k is rounded to nearest, so that what is left is under two
             // to the minus 14th either way.
-            isBelow = (u >> 114) != 0;
+            isBelow = (u.High >> 50) != 0;
             if (isBelow)
             {
                 k = (k + 1) & ((1UL << 13) - 1);
-                u = mask + 1 - u;
+                u = new Whole128(1UL << 51, 0) - u;
             }
 
             r = u;
@@ -1195,38 +1198,41 @@ public static partial class ElementaryFunctions
 
         // The sine of a part of a turn below two to the minus 14th, from
         // eight times it and its second and fourth powers.
-        private static UInt128 EvaluateSine(UInt128 u, UInt128 u2, UInt128 u2h, UInt128 u4)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static Whole128 EvaluateSine(Whole128 u, Whole128 u2, ulong u2h, Whole128 u4)
         {
             // The signs of the terms take turns and each term outweighs
             // those after it, so each is taken from the one before.
             var high = Wide(PS, 2) - (Wide(PS, 3) * u2h);
-            high = MultiplyHigh(high, u4);
-            var s = MultiplyHigh(Wide(PS, 1), u2);
+            high = Whole128.MultiplyHigh(high, u4);
+            var s = Whole128.MultiplyHigh(Wide(PS, 1), u2);
             s = Wide(PS, 0) - s;
             s += high;
-            return MultiplyHigh(s, u);
+            return Whole128.MultiplyHigh(s, u);
         }
 
         // Its cosine.
-        private static UInt128 EvaluateCosine(UInt128 u2, UInt128 u2h, UInt128 u4)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static Whole128 EvaluateCosine(Whole128 u2, ulong u2h, Whole128 u4)
         {
-            var high = Wide(PC, 3) - (u2h * Wide(PC, 4));
-            high = Wide(PC, 2) - MultiplyHigh(high, u2);
-            var s = MultiplyHigh(Wide(PC, 1), u2);
+            var high = Wide(PC, 3) - (Wide(PC, 4) * u2h);
+            high = Wide(PC, 2) - Whole128.MultiplyHigh(high, u2);
+            var s = Whole128.MultiplyHigh(Wide(PC, 1), u2);
             s = Wide(PC, 0) - s;
-            return s + MultiplyHigh(high, u4);
+            return s + Whole128.MultiplyHigh(high, u4);
         }
 
         // Rounds a whole number of 128 bits, read as a part of two to the
         // 128th and never nothing, to a double of the sign given.
-        private static double ToDouble(UInt128 r, int sign)
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double ToDouble(Whole128 r, int sign)
         {
             // What is left of a number after its multiple of pi over two
             // is never under two to the minus 61st, so the high half is
             // not nothing.
-            var shift = BitOperations.LeadingZeroCount((ulong)(r >> 64));
-            var h = (ulong)(r >> (75 - shift));
-            var isRoundedUp = ((ulong)(r >> (74 - shift)) & 1) != 0;
+            var shift = BitOperations.LeadingZeroCount(r.High);
+            var h = r.ShiftRightToLow(75 - shift);
+            var isRoundedUp = (r.ShiftRightToLow(74 - shift) & 1) != 0;
 
             // Two to the minus 53rd, with the sign, scaled down by the
             // shift. The bit after the 53 kept decides which way the sum
@@ -1236,22 +1242,7 @@ public static partial class ElementaryFunctions
             return (h * scale) + ((isRoundedUp ? 0.75 : 0.375) * scale);
         }
 
-        // The high 128 bits of the product of two whole numbers of 128
-        // bits, less what their low halves alone would add.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static UInt128 MultiplyHigh(UInt128 a, UInt128 b)
-        {
-            var ah = (ulong)(a >> 64);
-            var al = (ulong)a;
-            var bh = (ulong)(b >> 64);
-            var bl = (ulong)b;
-            var top = Math.BigMul(ah, bh, out var bottom);
-            var first = Math.BigMul(ah, bl, out _);
-            var second = Math.BigMul(al, bh, out _);
-            return new UInt128(top, bottom) + ((UInt128)first + second);
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static UInt128 Wide(ReadOnlySpan<ulong> table, int index) => new(table[(index * 2) + 1], table[index * 2]);
+        private static Whole128 Wide(ReadOnlySpan<ulong> table, int index) => new(table[(index * 2) + 1], table[index * 2]);
     }
 }
