@@ -804,7 +804,7 @@ public static partial class ElementaryFunctions
 
         // The quick way to the cosine of a number of two to the 31st and
         // over, which is not below nothing.
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static double CosOfLarge(double x)
         {
             var j = ReduceLarge(x, out var r);
@@ -866,7 +866,7 @@ public static partial class ElementaryFunctions
         }
 
         // The quick way to both of a number of two to the 31st and over.
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static (double Sin, double Cos) SinCosOfLarge(double x, int sign)
         {
             var j = ReduceLarge(Math.Abs(x), out var r);
@@ -899,7 +899,7 @@ public static partial class ElementaryFunctions
 
         // Both of a number, of which the quick way has one at most: each it
         // has not is worked out the slow way.
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static (double Sin, double Cos) SinCosAgain(double x, double sine, bool isSineRight, double cosine, bool isCosineRight)
         {
             if (!isSineRight)
@@ -977,7 +977,7 @@ public static partial class ElementaryFunctions
         }
 
         // The quick way for a number of two to the 31st and over.
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static double SinOfLarge(double x)
         {
             var j = ReduceLarge(Math.Abs(x), out var r);
@@ -1043,7 +1043,7 @@ public static partial class ElementaryFunctions
         // The sine of a number of two to the minus 16th and over, or the
         // cosine of one of two to the minus 27th and over, worked out
         // again in whole numbers of 128 bits.
-        [MethodImpl(MethodImplOptions.NoInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static double WorkOutAgain(double x, bool isCosine)
         {
             var k = ReduceLargeAgain(x, out var r, out var isBelow);
