@@ -514,9 +514,10 @@ project's `tgammaf.c`.
     same without it. They are there for the ways of rounding that are
     not to nearest, and one of them holds what would be wrong here.
 - **Held on every number of single precision there is**,
-  4,294,967,296 of them, against the original: none differs. The
-  porting tool's `every` does that, and the workflow `Function check`
-  runs it.
+  4,294,967,296 of them, against the original, on Linux on x64 and on
+  Arm64 and on macOS on Arm: none differs, where the original is built
+  fused and where it is not. The porting tool's `every` does that, and
+  the workflow `Function check` runs it.
 - **Gamma of a whole number is read from a table** of the 35 products
   of whole numbers below the largest number, each worked out exactly
   and rounded once, as in double precision; the original multiplies
