@@ -38,8 +38,12 @@ if [ "$(git -C "$llvm" rev-parse --quiet --verify HEAD 2> /dev/null)" != "$llvm_
   git -C "$llvm" -c advice.detachedHead=false checkout --quiet "$llvm_commit"
 fi
 
-# LLVM's functions, built once for the processor it runs on.
-${CXX:-g++} -O3 -march=native -c -DLIBC_NAMESPACE=llvm_libc_held -I "$llvm/libc" "$here/llvm.cpp" -o "$work/llvm.o"
+# LLVM's functions, built once for the processor it runs on, in the
+# version of the language its headers are written in. Where they do not
+# build, the ports are held against the original alone.
+has_llvm=1
+${CXX:-g++} -std=c++17 -O3 -march=native -c -DLIBC_NAMESPACE=llvm_libc_held -I "$llvm/libc" "$here/llvm.cpp" -o "$work/llvm.o" 2> "$work/llvm.log" \
+  || { has_llvm=0; echo "LLVM's C library did not build here: $(grep -m 1 'error' "$work/llvm.log" || true)"; }
 
 # A line may end as Windows ends one, where the tool ran there.
 tr -d '\r' | while read -r name inputs outputs; do
@@ -56,7 +60,7 @@ tr -d '\r' | while read -r name inputs outputs; do
     "-DFUNCTION=cr_$name" "-DSHAPE=$inputs$outputs" \
     "$here/spread.c" "$folder/$name.c" -lm -o "$work/spread-original-$name"
   echo "$name, the original: $("$work/spread-original-$name" "$blocks" "$work/$name.spread-original.bin")"
-  if ${CC:-cc} -O3 -march=native "-DFUNCTION=llvm_$name" "-DSHAPE=$inputs$outputs" -c "$here/spread.c" -o "$work/spread-llvm-$name.o" \
+  if [ "$has_llvm" = 1 ] && ${CC:-cc} -O3 -march=native "-DFUNCTION=llvm_$name" "-DSHAPE=$inputs$outputs" -c "$here/spread.c" -o "$work/spread-llvm-$name.o" \
     && ${CXX:-g++} "$work/spread-llvm-$name.o" "$work/llvm.o" -lm -o "$work/spread-llvm-$name" 2> /dev/null; then
     echo "$name, LLVM's: $("$work/spread-llvm-$name" "$blocks" "$work/$name.spread-llvm.bin")"
   else
