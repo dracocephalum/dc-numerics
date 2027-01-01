@@ -242,9 +242,11 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     by a share of what the series adds: it takes 0.51 to 0.86 of a
     system's own for numbers spread evenly, where this takes 0.32 to
     0.82; 1.02 to 1.37 of whole multiples and 0.63 to 1.14 next to
-    one. Its second try is in a number of 128 bits of its own, which
-    its source says is not yet shown to be enough; the original's exact
-    way is proven, and is the one kept.
+    one. Its second try is in a number of 128 bits of its own. Of the
+    original's hardest cases of the sine and the cosine, three
+    million, it gives the bits the original gives of every number.
+    The original's exact way is the one kept: it comes with its
+    authors' proof and their list of those cases.
 - **The exact way is one method, and its whole numbers of 128 bits a
   type of the library's**, `UInt128`, two halves with every operation
   written into its caller. The platform has such a type, and each of
