@@ -5,6 +5,10 @@
 //                    how many numbers it takes and how many it gives
 //   check <folder>   holds each function against <folder>/<original's
 //                    name>.bin, which native/values.sh has the original write
+//   spread <folder>  holds each function of one number against
+//                    <folder>/<original's name>.spread-original.bin and
+//                    .spread-llvm.bin, the fingerprints native/spread.sh
+//                    has two libraries write of numbers of every kind
 //   tables <file>    writes the tables and the named numbers of a C source
 //                    as members of a C# class, each number to the bit
 using System.Globalization;
@@ -46,6 +50,37 @@ switch (args)
         // A run that held nothing has shown nothing.
         return isAllSame && checkedCount > 0 ? 0 : 1;
 
+    case ["spread", var folder]:
+        var heldCount = 0;
+        var isEverySame = true;
+        foreach (var function in PortedFunction.All.Where(function => function.InputCount == 1))
+        {
+            foreach (var (label, whose) in new[] { ("original", "the original"), ("llvm", "LLVM's C library") })
+            {
+                var file = Path.Combine(folder, $"{function.OriginalName}.spread-{label}.bin");
+                if (!File.Exists(file))
+                {
+                    Console.WriteLine($"{function.Name} against {whose}: not held, it wrote no fingerprints of it");
+                    continue;
+                }
+
+                var result = SpreadCheck.Compare(function, await File.ReadAllBytesAsync(file).ConfigureAwait(false));
+                Console.WriteLine(string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"{function.Name} against {whose}: {result.NumberCount:N0} numbers of {SpreadNumbers.Kinds.Count} kinds, {result.DifferingCount} of {result.BlockCount * SpreadNumbers.Kinds.Count:N0} blocks differ"));
+                foreach (var differing in result.FirstDiffering)
+                {
+                    Console.WriteLine($"  differs in: {differing}");
+                }
+
+                heldCount++;
+                isEverySame &= result.DifferingCount == 0;
+            }
+        }
+
+        // A run that held nothing has shown nothing.
+        return isEverySame && heldCount > 0 ? 0 : 1;
+
     case ["tables", var file]:
         foreach (var table in CSource.ReadTables(await File.ReadAllTextAsync(file).ConfigureAwait(false)))
         {
@@ -55,6 +90,6 @@ switch (args)
         return 0;
 
     default:
-        await Console.Error.WriteLineAsync("Usage: Dracocephalum.Numerics.FunctionPorting list | check <folder> | tables <file>").ConfigureAwait(false);
+        await Console.Error.WriteLineAsync("Usage: Dracocephalum.Numerics.FunctionPorting list | check <folder> | spread <folder> | tables <file>").ConfigureAwait(false);
         return 2;
 }

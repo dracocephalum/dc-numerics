@@ -81,7 +81,12 @@ or for the functions that share a source's tables.
    library's own tests.
 7. **Hold it against the original.** Start the workflow `Function
    check`, or run the tool's `check` on a machine with a C compiler. No
-   case is to differ, on any of the machines.
+   case is to differ, on any of the machines. Then hold it over numbers
+   of every kind, against the original and against LLVM's C library:
+   the same workflow given `spread-blocks`, or the tool's `spread`. No
+   block is to differ. A function of another family first adds the
+   kinds of number its own noughts ask for to `SpreadNumbers` and to
+   `native/spread.c`.
 8. **Add it to the suite `functions`** of
    [`tools/benchmarking`](../../tools/benchmarking/README.md): its call
    in each shim, its source on the line that builds each contender that
