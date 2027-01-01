@@ -58,6 +58,21 @@ internal static class PairArithmetic
         return s;
     }
 
+    /// <summary>Gives the sum of two doubles and what the sum left out, whichever is the larger in size.</summary>
+    /// <param name="x">The first.</param>
+    /// <param name="y">The second.</param>
+    /// <param name="error">What the sum left out, exactly.</param>
+    /// <returns>The sum, rounded.</returns>
+    /// <remarks>It is not the original's, which has only the sum of a larger and a smaller: it is the sum in six steps, long known, and takes twice as many.</remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double Add(double x, double y, out double error)
+    {
+        var s = x + y;
+        var second = s - x;
+        error = (x - (s - second)) + (y - second);
+        return s;
+    }
+
     /// <summary>Gives the sum of two numbers each held as two doubles, where the first's high part is no smaller in size than the second's.</summary>
     /// <param name="xh">The high part of the first.</param>
     /// <param name="xl">The low part of the first.</param>

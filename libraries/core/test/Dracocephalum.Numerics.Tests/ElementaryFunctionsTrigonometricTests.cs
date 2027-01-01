@@ -14,6 +14,9 @@ namespace Dracocephalum.Numerics.Tests;
 /// </summary>
 public class ElementaryFunctionsTrigonometricTests
 {
+    // How many bits after the point the exact sums below keep.
+    private const int Places = 400;
+
     [Theory]
     [InlineData(1UL, -10.0, 10.0, 0x4ca01a97806114c6UL)]
     [InlineData(2UL, -1e6, 1e6, 0x8754c3f674574412UL)]
@@ -217,6 +220,52 @@ public class ElementaryFunctionsTrigonometricTests
     }
 
     [Theory]
+    [InlineData(0, 600, false)]
+    [InlineData(3, 600, false)]
+    [InlineData(7, 600, false)]
+    [InlineData(12, 600, false)]
+    [InlineData(18, 600, false)]
+    [InlineData(24, 600, false)]
+    [InlineData(29, 2_000, false)]
+    [InlineData(2, 130_000, true)]
+    public void SinAndCos_WhenTheNumberIsNextToAMultipleOfAQuarterTurn_ShouldGiveWhatExactArithmeticRoundsTo(int power, int count, bool isFarthestOnly)
+    {
+        // Arrange: multiples of pi over two of one size, and numbers at
+        // every distance from them down to the multiple itself as nearly as
+        // a double holds it, where one of the two is next to nothing and
+        // has a quick way that is the library's own. The last case is of
+        // the farthest alone, and many: there the bound is at its widest,
+        // and a bound too narrow would give a wrong last place once in
+        // some thousands of numbers.
+        int[] distances = isFarthestOnly ? [-6] : [-6, -7, -9, -12, -16, -24, -34, -44, -60, 0];
+        var numbers = new Numbers(seed: (ulong)(200 + power));
+        var inputs = new double[count * distances.Length];
+        for (var index = 0; index < inputs.Length; index++)
+        {
+            var multiple = Math.Round(numbers.Between(1, 2) * Math.ScaleB(1.0, power));
+            var distance = distances[index % distances.Length];
+            var away = distance == 0 ? 0.0 : numbers.Between(1, 2) * Math.ScaleB(1.0, distance);
+            inputs[index] = ((multiple * 1.5707963267948966) + ((index & 16) == 0 ? away : -away)) * ((index & 32) == 0 ? 1 : -1);
+        }
+
+        // Act
+        var sines = Array.ConvertAll(inputs, ElementaryFunctions.Sin);
+        var cosines = Array.ConvertAll(inputs, ElementaryFunctions.Cos);
+        var both = Array.ConvertAll(inputs, ElementaryFunctions.SinCos);
+
+        // Assert
+        for (var index = 0; index < inputs.Length; index++)
+        {
+            var sine = BitConverter.DoubleToUInt64Bits(SumSeries(inputs[index], isCosine: false));
+            var cosine = BitConverter.DoubleToUInt64Bits(SumSeries(inputs[index], isCosine: true));
+            BitConverter.DoubleToUInt64Bits(sines[index]).ShouldBe(sine, $"the sine of {inputs[index]:R}");
+            BitConverter.DoubleToUInt64Bits(cosines[index]).ShouldBe(cosine, $"the cosine of {inputs[index]:R}");
+            BitConverter.DoubleToUInt64Bits(both[index].Sin).ShouldBe(sine, $"the sine, of the two at once, of {inputs[index]:R}");
+            BitConverter.DoubleToUInt64Bits(both[index].Cos).ShouldBe(cosine, $"the cosine, of the two at once, of {inputs[index]:R}");
+        }
+    }
+
+    [Theory]
     [InlineData(nameof(ElementaryFunctions.Sin))]
     [InlineData(nameof(ElementaryFunctions.Cos))]
     [InlineData(nameof(ElementaryFunctions.SinCos))]
@@ -273,42 +322,76 @@ public class ElementaryFunctionsTrigonometricTests
         ((int)flags.Value).ShouldBe(expected);
     }
 
-    // The sine or the cosine of a small number by its series, every term
-    // kept to 300 bits after the point, and the sum rounded to the nearest
-    // double once: what a function rounded correctly is, worked out with
-    // none of the library's arithmetic.
+    // The sine or the cosine of a number below two to the 31st, worked out
+    // with none of the library's arithmetic: the multiple of pi over two
+    // nearest the number is taken from it exactly, with pi to 700 bits,
+    // the series of what is left is summed with every term kept to 400
+    // bits after the point, and the sum is rounded to the nearest double
+    // once. That is what a function rounded correctly is.
     private static double SumSeries(double x, bool isCosine)
     {
-        const int Places = 300;
         var bits = BitConverter.DoubleToUInt64Bits(Math.Abs(x));
         var mantissa = new BigInteger((bits & 0xfffffffffffffUL) | (1UL << 52));
-        var exponent = (int)(bits >> 52) - 1075;
+        var exponent = Places + (int)(bits >> 52) - 1075;
+        var scaled = exponent >= 0 ? mantissa << exponent : mantissa >> -exponent;
 
-        // The number itself is exact at this many places, being no smaller
-        // than two to the minus 27th.
-        var scaled = mantissa << (Places + exponent);
-        var square = (scaled * scaled) >> Places;
+        // The number is exact at this many places, being no smaller than
+        // two to the minus 27th. The multiple, rounded to nearest, and
+        // what is left, which may be below nothing.
+        var halfPi = Pi.Value >> (Pi.Places - Places + 1);
+        var multiple = ((2 * scaled) + halfPi) / (2 * halfPi);
+        var left = scaled - (multiple * halfPi);
+        var square = (left * left) >> Places;
 
-        // The sine begins at the number and the cosine at one, and each
-        // term is the one before times the square, over the next two whole
+        // An even multiple leaves the function what it is and an odd one
+        // gives the other, and every second multiple turns the sign. The
+        // sine begins at what is left and the cosine at one, and each term
+        // is the one before times the square, over the next two whole
         // numbers, with the signs in turn.
-        var term = isCosine ? BigInteger.One << Places : scaled;
+        var quarter = (int)(multiple % 4);
+        var isCosineOfRest = isCosine ^ ((quarter & 1) != 0);
+        var isTurned = isCosine ? quarter is 1 or 2 : quarter is 2 or 3;
+        var term = isCosineOfRest ? BigInteger.One << Places : left;
         var sum = term;
         for (var n = 1; !term.IsZero; n++)
         {
-            var last = isCosine ? 2 * n : (2 * n) + 1;
+            var last = isCosineOfRest ? 2 * n : (2 * n) + 1;
             term = ((term * square) >> Places) / ((last - 1) * last);
             sum += (n & 1) == 0 ? term : -term;
         }
 
         // The 53 bits kept and what follows them; a sum this near half way
         // would say nothing, and there is none.
+        var isBelow = (sum.Sign < 0) ^ isTurned ^ (!isCosine && x < 0);
+        sum = BigInteger.Abs(sum);
         var kept = (int)sum.GetBitLength() - 53;
         var rest = sum & ((BigInteger.One << kept) - 1);
         var half = BigInteger.One << (kept - 1);
         BigInteger.Abs(rest - half).ShouldBeGreaterThan(BigInteger.One << 40);
         var rounded = (sum >> kept) + (rest > half ? 1 : 0);
-        return Math.ScaleB((double)rounded, kept - Places) * (isCosine ? 1 : Math.Sign(x));
+        return Math.ScaleB((double)rounded, kept - Places) * (isBelow ? -1 : 1);
+    }
+
+    // Pi by Machin's formula, as a whole number of two to the minus 700th.
+    private static class Pi
+    {
+        public const int Places = 700;
+
+        public static readonly BigInteger Value = ((16 * GiveArcTangentOfOneOver(5)) - (4 * GiveArcTangentOfOneOver(239))) >> 40;
+
+        private static BigInteger GiveArcTangentOfOneOver(int number)
+        {
+            var term = (BigInteger.One << (Places + 40)) / number;
+            var sum = term;
+            var square = (BigInteger)number * number;
+            for (var odd = 3; !term.IsZero; odd += 2)
+            {
+                term /= square;
+                sum += ((odd / 2) % 2) == 1 ? -(term / odd) : term / odd;
+            }
+
+            return sum;
+        }
     }
 
     // Numbers made the same way on every machine, and the way the original

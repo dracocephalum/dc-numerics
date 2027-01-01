@@ -8,7 +8,9 @@
   // A case is how many numbers, and the whole numbers they lie between;
   // a one after them has the two count quarter turns, and a two powers
   // of two: numbers of sizes spread evenly, here the small ones, where
-  // a function may take a way of its own.
+  // a function may take a way of its own. A three has each number next to
+  // a quarter turn, as a search closing on one is. The last case is of
+  // quarter turns too large to be brought into range the quick way.
   // They are many, since a processor learns the turns a function takes
   // over a few numbers that come round again, which flatters a
   // function that takes many against one that takes few.
@@ -18,6 +20,7 @@
   "seed": 1,
   "cases": [
     [ 50000, -10, 10 ], [ 50000, -1000000, 1000000 ], [ 50000, 4294967296, 1099511627776 ],
-    [ 50000, -100000, 100000, 1 ], [ 50000, -26, -5, 2 ]
+    [ 50000, -100000, 100000, 1 ], [ 50000, -26, -5, 2 ],
+    [ 50000, -1000, 1000, 3 ], [ 50000, 2000000000, 100000000000, 1 ]
   ]
 }
