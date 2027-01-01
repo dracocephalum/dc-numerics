@@ -150,11 +150,18 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     before: 0.47 to 0.72 of the system's for the sine on those
     machines, with or without the mark.
 - **The exact way is one method, and its whole numbers of 128 bits a
-  type of the library's**, `Whole128`, two halves with every operation
+  type of the library's**, `UInt128`, two halves with every operation
   written into its caller. The platform has such a type, and each of
   its operations is a call: some twenty in one sine, none written in
   line, and each run in its first, unoptimized form until a program has
   run a while. A test holds each operation against the platform's type.
+  - *It has the platform's name on purpose.* Inside the library the
+    name is the library's type, so the platform's is not come by
+    unawares in the next port, and an operation the library's has none
+    of does not compile where the platform's would quietly be slow.
+  - *It stays internal*, since a caller that names both namespaces
+    could not tell the two apart, and it is no whole replacement: it
+    has what the exact way asks for and nothing else.
 
 ### Trade-offs taken with a function rounded correctly
 

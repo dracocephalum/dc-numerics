@@ -31,28 +31,40 @@ using System.Runtime.CompilerServices;
 namespace Dracocephalum.Numerics;
 
 /// <summary>
-/// A whole number of 128 bits that is not below nothing, in two halves:
-/// what a function rounded correctly works in where two doubles are not
-/// enough, the slow and exact way of the functions ported from the
-/// CORE-MATH project, which the original writes in a type of its
-/// compiler's.
+/// The library's own whole number of 128 bits that is not below nothing,
+/// which stands in this library in place of the platform's type of the
+/// same name, <see cref="System.UInt128"/>: what a function rounded
+/// correctly works in where two doubles are not enough, the slow and
+/// exact way of the functions ported from the CORE-MATH project, which
+/// the original writes in a type of its compiler's.
 /// </summary>
 /// <remarks>
-/// The platform has such a type, and it is not used: each of its
-/// operations is a call that is not written into its caller, some twenty
-/// of them in one sine, and a call the platform compiles quickly and
-/// without optimization until a program has run a while. Every operation
-/// here is written into its caller, so the exact way is one method,
-/// compiled in full at its first call. Nothing here depends on the order
-/// a machine keeps its bytes in.
+/// <para>
+/// It has the platform's name so that the platform's is not come by
+/// unawares: inside this library the name is this type, and an operation
+/// it has none of does not compile. Each operation of the platform's is
+/// a call that is not written into its caller, some twenty of them in
+/// one sine, and a call the platform compiles quickly and without
+/// optimization until a program has run a while. Every operation here is
+/// written into its caller, so the exact way is one method, compiled in
+/// full at its first call.
+/// </para>
+/// <para>
+/// It is no whole replacement. It has what the exact way asks for, in
+/// two halves, and nothing else: no conversion, no text, none of the
+/// platform's interfaces. It is never to be made public, where it would
+/// be mistaken for the platform's by a caller that names both
+/// namespaces. Nothing here depends on the order a machine keeps its
+/// bytes in.
+/// </para>
 /// </remarks>
-internal readonly struct Whole128
+internal readonly struct UInt128
 {
-    /// <summary>Initializes a new instance of the <see cref="Whole128"/> struct from its two halves.</summary>
+    /// <summary>Initializes a new instance of the <see cref="UInt128"/> struct from its two halves.</summary>
     /// <param name="high">The high 64 bits.</param>
     /// <param name="low">The low 64 bits.</param>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Whole128(ulong high, ulong low)
+    public UInt128(ulong high, ulong low)
     {
         High = high;
         Low = low;
@@ -69,7 +81,7 @@ internal readonly struct Whole128
     /// <param name="right">The second.</param>
     /// <returns>The sum.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Whole128 operator +(Whole128 left, Whole128 right)
+    public static UInt128 operator +(UInt128 left, UInt128 right)
     {
         var low = left.Low + right.Low;
         return new(left.High + right.High + (low < left.Low ? 1UL : 0UL), low);
@@ -80,7 +92,7 @@ internal readonly struct Whole128
     /// <param name="right">The number of 64 bits.</param>
     /// <returns>The sum.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Whole128 operator +(Whole128 left, ulong right)
+    public static UInt128 operator +(UInt128 left, ulong right)
     {
         var low = left.Low + right;
         return new(left.High + (low < right ? 1UL : 0UL), low);
@@ -91,7 +103,7 @@ internal readonly struct Whole128
     /// <param name="right">The number taken.</param>
     /// <returns>What is left.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Whole128 operator -(Whole128 left, Whole128 right) =>
+    public static UInt128 operator -(UInt128 left, UInt128 right) =>
         new(left.High - right.High - (left.Low < right.Low ? 1UL : 0UL), left.Low - right.Low);
 
     /// <summary>Multiplies a number of 128 bits by one of 64, keeping the low 128 bits of the product.</summary>
@@ -99,7 +111,7 @@ internal readonly struct Whole128
     /// <param name="right">The number of 64 bits.</param>
     /// <returns>The product.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Whole128 operator *(Whole128 left, ulong right)
+    public static UInt128 operator *(UInt128 left, ulong right)
     {
         var high = Math.BigMul(left.Low, right, out var low);
         return new(high + (left.High * right), low);
@@ -110,7 +122,7 @@ internal readonly struct Whole128
     /// <param name="right">The second.</param>
     /// <returns>Whether the first is the smaller.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool operator <(Whole128 left, Whole128 right) =>
+    public static bool operator <(UInt128 left, UInt128 right) =>
         left.High < right.High || (left.High == right.High && left.Low < right.Low);
 
     /// <summary>Tells whether one number is above another.</summary>
@@ -118,28 +130,28 @@ internal readonly struct Whole128
     /// <param name="right">The second.</param>
     /// <returns>Whether the first is the larger.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool operator >(Whole128 left, Whole128 right) => right < left;
+    public static bool operator >(UInt128 left, UInt128 right) => right < left;
 
     /// <summary>Tells whether one number is no larger than another.</summary>
     /// <param name="left">The first.</param>
     /// <param name="right">The second.</param>
     /// <returns>Whether the first is the smaller or the same.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool operator <=(Whole128 left, Whole128 right) => !(right < left);
+    public static bool operator <=(UInt128 left, UInt128 right) => !(right < left);
 
     /// <summary>Tells whether one number is no smaller than another.</summary>
     /// <param name="left">The first.</param>
     /// <param name="right">The second.</param>
     /// <returns>Whether the first is the larger or the same.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool operator >=(Whole128 left, Whole128 right) => !(left < right);
+    public static bool operator >=(UInt128 left, UInt128 right) => !(left < right);
 
     /// <summary>Gives the high 128 bits of the product of two numbers, less what their low halves alone would add.</summary>
     /// <param name="left">The first.</param>
     /// <param name="right">The second.</param>
     /// <returns>The high half of the product, as the original works it out.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Whole128 MultiplyHigh(Whole128 left, Whole128 right)
+    public static UInt128 MultiplyHigh(UInt128 left, UInt128 right)
     {
         var top = Math.BigMul(left.High, right.High, out var bottom);
         var first = Math.BigMul(left.High, right.Low, out _);
@@ -155,7 +167,7 @@ internal readonly struct Whole128
     /// <param name="count">How far, from 1 to 63.</param>
     /// <returns>The number moved.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Whole128 ShiftLeft(int count) => new((High << count) | (Low >> (64 - count)), Low << count);
+    public UInt128 ShiftLeft(int count) => new((High << count) | (Low >> (64 - count)), Low << count);
 
     /// <summary>Gives the low 64 bits of the number moved down by a count.</summary>
     /// <param name="count">How far, from 1 to 127.</param>

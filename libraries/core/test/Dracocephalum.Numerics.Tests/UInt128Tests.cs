@@ -8,7 +8,7 @@ namespace Dracocephalum.Numerics.Tests;
 /// their ends and in between, so that every carry from the low half to
 /// the high one is met.
 /// </summary>
-public class Whole128Tests
+public class UInt128Tests
 {
     // Halves at both ends and in between: the pairs of them are the
     // numbers tried.
@@ -36,8 +36,8 @@ public class Whole128Tests
     public void Operators_WhenGivenTwoNumbers_ShouldGiveWhatThePlatformsTypeGives(ulong leftHigh, ulong leftLow, ulong rightHigh, ulong rightLow)
     {
         // Arrange
-        var (left, right) = (new Whole128(leftHigh, leftLow), new Whole128(rightHigh, rightLow));
-        var (expectedLeft, expectedRight) = (new UInt128(leftHigh, leftLow), new UInt128(rightHigh, rightLow));
+        var (left, right) = (new UInt128(leftHigh, leftLow), new UInt128(rightHigh, rightLow));
+        var (expectedLeft, expectedRight) = (new System.UInt128(leftHigh, leftLow), new System.UInt128(rightHigh, rightLow));
 
         // Act
         var sum = left + right;
@@ -63,10 +63,10 @@ public class Whole128Tests
         // Arrange: the product of the high halves, and the high halves of
         // the two products of a high half and a low one, as the original
         // adds them.
-        var expected = ((UInt128)leftHigh * rightHigh) + (((UInt128)leftHigh * rightLow) >> 64) + (((UInt128)leftLow * rightHigh) >> 64);
+        var expected = ((System.UInt128)leftHigh * rightHigh) + (((System.UInt128)leftHigh * rightLow) >> 64) + (((System.UInt128)leftLow * rightHigh) >> 64);
 
         // Act
-        var sut = Whole128.MultiplyHigh(new Whole128(leftHigh, leftLow), new Whole128(rightHigh, rightLow));
+        var sut = UInt128.MultiplyHigh(new UInt128(leftHigh, leftLow), new UInt128(rightHigh, rightLow));
 
         // Assert
         ToPlatform(sut).ShouldBe(expected);
@@ -77,8 +77,8 @@ public class Whole128Tests
     public void Shifts_WhenGivenEveryCountTheyTake_ShouldGiveWhatThePlatformsTypeGives(ulong high, ulong low, ulong otherHigh, ulong otherLow)
     {
         // Arrange
-        var sut = new Whole128(high ^ otherHigh, low ^ otherLow);
-        var expected = new UInt128(high ^ otherHigh, low ^ otherLow);
+        var sut = new UInt128(high ^ otherHigh, low ^ otherLow);
+        var expected = new System.UInt128(high ^ otherHigh, low ^ otherLow);
 
         // Act: up by every count below 64, and the low half of the number
         // moved down by every count below 128.
@@ -90,5 +90,5 @@ public class Whole128Tests
         down.ShouldBe(Enumerable.Range(1, 127).Select(count => (ulong)(expected >> count)));
     }
 
-    private static UInt128 ToPlatform(Whole128 number) => new(number.High, number.Low);
+    private static System.UInt128 ToPlatform(UInt128 number) => new(number.High, number.Low);
 }

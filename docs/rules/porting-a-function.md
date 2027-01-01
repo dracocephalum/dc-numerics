@@ -54,8 +54,10 @@ or for the functions that share a source's tables.
      A helper the original writes out in each source file goes there
      when a second port needs it, under the notice of the file it came
      from.
-   - The original's whole numbers of 128 bits are `UInt128`, and a
-     product of two of 64 bits is `Math.BigMul`.
+   - The original's whole numbers of 128 bits are the library's own
+     [`UInt128`](../../libraries/core/src/Dracocephalum.Numerics/UInt128.cs),
+     which the name means inside the library, and never the platform's,
+     `System.UInt128`. A product of two of 64 bits is `Math.BigMul`.
    - The original also rounds towards nothing and towards either
      infinity. The platform rounds to nearest alone, so what the
      original does for the other ways is left out.
@@ -125,10 +127,11 @@ changes a bit of a result.
   function. A caller compiled in full still has the function written
   in line. `docs/design/special-functions.md` has the figures.
 - **The exact way is one method too**: its whole numbers of 128 bits
-  are [`Whole128`](../../libraries/core/src/Dracocephalum.Numerics/Whole128.cs),
-  never the platform's type, whose every operation is a call, and each
-  of its own methods is marked to be written in line. Time it against
-  the original's, on numbers that take it.
+  are the library's own `UInt128`, step 3, since every operation of the
+  platform's type is a call, and each of its own methods is marked to
+  be written in line. An operation the library's type has none of is
+  added to it, written in line, with a test against the platform's.
+  Time the exact way against the original's, on numbers that take it.
 - **The tables of the quick way are one table**, one after another, so
   that the code holds one address and moves an index once to reach a
   row.
