@@ -1,3 +1,4 @@
+#if CHECKED
 using Shouldly;
 
 namespace Dracocephalum.Numerics.FunctionPorting.Tests;
@@ -57,3 +58,4 @@ public class ExactWayMapTests
         shares.ShouldAllBe(share => share <= 2.5);
     }
 }
+#endif

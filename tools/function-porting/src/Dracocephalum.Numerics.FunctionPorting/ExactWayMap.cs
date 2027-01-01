@@ -1,3 +1,4 @@
+#if CHECKED
 using System.Globalization;
 
 namespace Dracocephalum.Numerics.FunctionPorting;
@@ -85,3 +86,4 @@ internal static class ExactWayMap
 
     private static double DrawUnit(ref ulong state) => (SpreadNumbers.Draw(ref state) >> 11) * (1.0 / (1UL << 53));
 }
+#endif

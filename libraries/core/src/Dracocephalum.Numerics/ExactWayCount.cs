@@ -3,6 +3,7 @@
 
 #nullable enable
 
+#if CHECKED
 using System;
 using System.Runtime.CompilerServices;
 
@@ -19,9 +20,15 @@ namespace Dracocephalum.Numerics;
 /// the share lies over the sizes of a number.
 /// </summary>
 /// <remarks>
+/// <para>
 /// It is a count for each thread, so that two that run side by side do
 /// not count into each other, and it is added to only where the exact way
 /// begins, where one more step is nothing beside the hundred it takes.
+/// </para>
+/// <para>
+/// It is in a checked build alone: a build told <c>-p:Checked=false</c>
+/// has neither this class nor a call of it.
+/// </para>
 /// </remarks>
 internal static class ExactWayCount
 {
@@ -35,3 +42,4 @@ internal static class ExactWayCount
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Add() => count++;
 }
+#endif

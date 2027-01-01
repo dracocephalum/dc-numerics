@@ -16,3 +16,4 @@ against a toolkit rule that still exists.
 | When you are | Read |
 |---|---|
 | Porting a function of one number from the source that rounds correctly, changing such a port, or making one faster | [`docs/rules/porting-a-function.md`](docs/rules/porting-a-function.md) — the steps of a port, what holds it to its original, and what was found to make one fast |
+| Adding to a library something that is for the repository's own checks and for no caller, or building a package for release | [`docs/rules/checked-builds.md`](docs/rules/checked-builds.md) — what is in a checked build alone, how it is written, and how both builds are kept building |

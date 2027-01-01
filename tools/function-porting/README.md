@@ -63,7 +63,9 @@ number, none of them has one wrong that the others have right.
   `ExactWayCount`. A routine whose quick way cannot settle a kind of
   number shows as a ridge there; where every quick way does its part
   the drawing is flat, at a few in a thousand. Run it after any change
-  to a quick way.
+  to a quick way. The count is in a checked build alone, which every
+  build is unless told `-p:Checked=false`:
+  [`docs/rules/checked-builds.md`](../../docs/rules/checked-builds.md).
 - **`spread <folder>`** works the library's function out of the same
   blocks, side by side, and says how many blocks differ from each of
   the two, and which kind and block the first few are.

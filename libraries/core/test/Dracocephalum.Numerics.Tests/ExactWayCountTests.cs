@@ -1,3 +1,4 @@
+#if CHECKED
 using Shouldly;
 
 namespace Dracocephalum.Numerics.Tests;
@@ -100,3 +101,4 @@ public class ExactWayCountTests
         return (state >> 11) * (1.0 / (1UL << 53));
     }
 }
+#endif

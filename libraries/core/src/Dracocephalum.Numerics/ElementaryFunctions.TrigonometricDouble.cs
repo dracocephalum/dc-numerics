@@ -87,7 +87,7 @@ public static partial class ElementaryFunctions
     /// fused only where the original writes it so.
     /// </para>
     /// </remarks>
-    internal static class TrigonometricDouble
+    internal static partial class TrigonometricDouble
     {
         // Pi over two to the 14th, less in sign, in two parts: the first
         // exact to a double, the second what is left of it.
@@ -1502,13 +1502,18 @@ public static partial class ElementaryFunctions
             return high >> 49;
         }
 
+        // Counts one taking of the exact way, in a checked build. In any
+        // other it has no body, and the compiler leaves out it and every
+        // call of it.
+        static partial void CountExactWay();
+
         // The sine of a number of two to the minus 16th and over, or the
         // cosine of one of two to the minus 27th and over, worked out
         // again in whole numbers of 128 bits.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static double WorkOutAgain(double x, bool isCosine)
         {
-            ExactWayCount.Add();
+            CountExactWay();
             var k = ReduceLargeAgain(x, out var r, out var isBelow);
 
             // Eight times what is left, and its second and fourth powers.
@@ -1650,7 +1655,7 @@ public static partial class ElementaryFunctions
         // again: three terms of its series in pairs of doubles.
         private static double SinOfSmallAgain(double x)
         {
-            ExactWayCount.Add();
+            CountExactWay();
             var x2h = x * x;
             var x2l = Math.FusedMultiplyAdd(x, x, -x2h);
             var h = A5 * x2h;

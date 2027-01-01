@@ -85,12 +85,17 @@ switch (args)
         return isEverySame && heldCount > 0 ? 0 : 1;
 
     case ["map"]:
+#if CHECKED
         foreach (var line in ExactWayMap.Draw(count: 20000))
         {
             Console.WriteLine(line);
         }
 
         return 0;
+#else
+        await Console.Error.WriteLineAsync("The map is drawn from a count that a checked build alone keeps: build without -p:Checked=false.").ConfigureAwait(false);
+        return 2;
+#endif
 
     case ["tables", var file]:
         foreach (var table in CSource.ReadTables(await File.ReadAllTextAsync(file).ConfigureAwait(false)))
