@@ -30,6 +30,31 @@ public class PairArithmeticTests
         error.ShouldBe(expectedError);
     }
 
+    [Theory]
+    [InlineData(1.0, -60)]
+    [InlineData(-1.0, -60)]
+    [InlineData(3.0, -53)]
+    [InlineData(0.0, -5)]
+    public void Add_WhenEitherIsTheLarger_ShouldGiveTheSumRoundedAndWhatItLeftOut(double x, int power)
+    {
+        // Arrange: a number and a power of two, which is the smaller one
+        // way round and the larger the other.
+        var y = PowerOfTwo(power);
+        var expectedSum = x + y;
+        var expectedError = (decimal)x + (decimal)y - (decimal)expectedSum;
+
+        // Act
+        var sut = PairArithmetic.Add(x, y, out var error);
+        var other = PairArithmetic.Add(y, x, out var otherError);
+
+        // Assert: the same either way round, and the two together are the
+        // sum exactly.
+        sut.ShouldBe(expectedSum);
+        other.ShouldBe(expectedSum);
+        error.ShouldBe(otherError);
+        ((decimal)error).ShouldBe(expectedError);
+    }
+
     [Fact]
     public void AddPairs_WhenTheSumOfTheHighPartsLeavesSomethingOut_ShouldKeepItWithTheLowParts()
     {

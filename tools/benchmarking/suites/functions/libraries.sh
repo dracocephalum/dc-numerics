@@ -37,6 +37,12 @@ openlibm_origin=https://github.com/JuliaMath/openlibm.git
 arm_commit=4be260a5117480382690c6d8c300bc784e927d76
 arm_origin=https://github.com/ARM-software/optimized-routines.git
 
+# LLVM's C library, as it was at one commit of the LLVM project: under
+# the Apache licence 2.0 with LLVM's exception. Its folder alone is taken
+# of a source many times its size.
+llvm_commit=7aa9de7fec04c34a484b46479ea814e7b3425d3a
+llvm_origin=https://github.com/llvm/llvm-project.git
+
 # Fetches one commit of a source into a folder of the work folder, unless
 # it is there already.
 fetch() {
@@ -62,9 +68,18 @@ fi
 
 fetch openlibm "$openlibm_origin" "$openlibm_commit"
 
+# One folder of one commit, with no file of any other fetched.
+if [ "$(git -C "$work/llvm-libc" rev-parse --quiet --verify HEAD 2> /dev/null)" != "$llvm_commit" ]; then
+  rm -rf "${work:?}/llvm-libc"
+  git init --quiet "$work/llvm-libc"
+  git -C "$work/llvm-libc" sparse-checkout set libc
+  git -C "$work/llvm-libc" fetch --quiet --depth 1 --filter=blob:none "$llvm_origin" "$llvm_commit"
+  git -C "$work/llvm-libc" -c advice.detachedHead=false checkout --quiet "$llvm_commit"
+fi
+
 # A path as the system's own programs read it.
 where=$(cd "$work" && pwd -W 2> /dev/null || pwd)
-variables="\"core-math\": \"$where/core-math\", \"openlibm\": \"$where/openlibm\""
+variables="\"core-math\": \"$where/core-math\", \"openlibm\": \"$where/openlibm\", \"llvm-libc\": \"$where/llvm-libc\""
 
 # Arm's are functions of two numbers at once for its own kind of
 # processor, so they are fetched where the C compiler builds for one.

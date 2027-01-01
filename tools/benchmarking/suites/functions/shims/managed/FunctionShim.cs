@@ -64,9 +64,10 @@ internal static class FunctionShim
 
         var isInQuarterTurns = asked.Parameters is [_, _, _, 1];
         var isInPowersOfTwo = asked.Parameters is [_, >= -1000, <= 1000, 2];
-        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo ? 4 : 3) || high <= low)
+        var isNextToQuarterTurns = asked.Parameters is [_, _, _, 3];
+        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo || isNextToQuarterTurns ? 4 : 3) || high <= low)
         {
-            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns or a two where they count powers of two");
+            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns, a two where they count powers of two, or a three where the numbers are next to quarter turns");
         }
 
         var generator = new LehmerGenerator(asked.Seed);
@@ -88,6 +89,16 @@ internal static class FunctionShim
             if (isInQuarterTurns)
             {
                 inputs[index] = (low + whole) * QuarterTurn;
+            }
+            else if (isNextToQuarterTurns)
+            {
+                // Next to a quarter turn: away from it by a size that
+                // goes from two to the minus 10th down to two to the
+                // minus 40th from one number to the next and round again,
+                // either side in turn, as a search closing on it is.
+                var away = Math.ScaleB(1.0 + (scaled - whole), -10 - (index % 31));
+                var turn = (low + whole) * QuarterTurn;
+                inputs[index] = (index & 1) == 0 ? turn + away : turn - away;
             }
             else if (isInPowersOfTwo)
             {

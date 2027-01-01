@@ -69,6 +69,25 @@
         ]
       }
     },
+    // LLVM's C library's, which are rounded correctly as the library's
+    // own are, by another way: what is left of a number after its
+    // multiple is kept in two doubles, and the bound on the error is a
+    // share of what the series adds. Each is a header built into the
+    // shim, with the wrapper beside it that gives them names a C program
+    // links with; built for the processor it runs on.
+    "llvm-libc": {
+      "command": "shims/c/functions-llvm-libc",
+      "build": {
+        "command": "gcc",
+        "arguments": [
+          "-O3", "-march=native",
+          "-DSIN=llvm_sin", "-DCOS=llvm_cos", "-DSINCOS=llvm_sincos", "-DLIBC_NAMESPACE=llvm_libc_contender",
+          "-I", "{llvm-libc}/libc",
+          "-o", "shims/c/functions-llvm-libc", "shims/c/functions.c", "shims/c/llvm.cpp",
+          "-lm"
+        ]
+      }
+    },
     // musl's, as the system's package of musl has them: the whole shim
     // is built with musl in place of the system's library, by the
     // command the package gives for that, where a machine has it.

@@ -16,7 +16,9 @@
    multiple of pi over two, of which the sine or the cosine is next to
    nothing. A two has them count powers of two: each number is of the
    size its draw falls on, of either sign in turn, so that the sizes are
-   spread evenly. */
+   spread evenly. A three has each number next to a quarter turn: away
+   from it by a size that goes from two to the minus 10th down to two to
+   the minus 40th and round again, either side in turn. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -111,9 +113,9 @@ int main (void)
       int read = sscanf (line, "%15s %d %31s %31s %31s %lld %lld %d %lld %lld %lld %lld",
                          word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high, &turns);
       int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2 : -1;
-      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || (turns != 1 && turns != 2))) || strcmp (word, "case") != 0
+      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns < 1 || turns > 3)) || strcmp (word, "case") != 0
           || (turns == 2 && (low < -1000 || high > 1000)))
-        printf ("error %d the line is no case of three numbers, or of three and a one or a two, that this shim times\n", number);
+        printf ("error %d the line is no case of three numbers, or of three and a one, a two or a three, that this shim times\n", number);
       else if (strcmp (generator, "lehmer") != 0)
         printf ("error %d the generator is not one this shim has\n", number);
       else if (strcmp (type, "double") != 0 || function < 0)
@@ -145,6 +147,16 @@ int main (void)
                   volatile double part = scaled - (double) (long long) scaled;
                   memcpy (&power, &bits, 8);
                   x[i] = (i & 1) == 0 ? (1.0 + part) * power : (-1.0 - part) * power;
+                }
+              else if (parameters == 4 && turns == 3)
+                {
+                  uint64_t bits = (uint64_t) (1023 - 10 - (i % 31)) << 52;
+                  double power;
+                  volatile double part = scaled - (double) (long long) scaled;
+                  memcpy (&power, &bits, 8);
+                  volatile double away = (1.0 + part) * power;
+                  volatile double turn = whole * 1.5707963267948966;
+                  x[i] = (i & 1) == 0 ? turn + away : turn - away;
                 }
               else
                 x[i] = parameters == 4 ? whole * 1.5707963267948966 : (double) low + scaled;
