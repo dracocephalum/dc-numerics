@@ -14,8 +14,9 @@ namespace Dracocephalum.Numerics;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The gamma function is rounded correctly: the number its type can hold
-/// that is nearest the true value, for every number.
+/// The gamma function is rounded correctly in both precisions: the
+/// number its type can hold that is nearest the true value, for every
+/// number.
 /// </para>
 /// <para>
 /// The error function and its complement are each the routine of a C
@@ -87,6 +88,25 @@ public static partial class SpecialFunctions
         var none = default(NullFloatingPointStatusFlagSink);
         return GammaDouble.Gamma(x, ref none);
     }
+
+    /// <summary>Gives the gamma function of a number in single precision, rounded correctly.</summary>
+    /// <param name="x">The number.</param>
+    /// <returns>
+    /// The number nearest gamma(x) that the type can hold. Infinity for a
+    /// number from a little over 35, and of its sign for nothing; not a
+    /// number for a whole number below nothing, for the infinity below
+    /// nothing, and where <paramref name="x"/> is not one.
+    /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static float Gamma(float x)
+    {
+        var none = default(NullFloatingPointStatusFlagSink);
+        return GammaSingle.Gamma(x, ref none);
+    }
+
+    /// <inheritdoc cref="Gamma{TFlags}(double, ref TFlags)"/>
+    internal static float Gamma<TFlags>(float x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointStatusFlagSink => GammaSingle.Gamma(x, ref flags);
 
     /// <summary>Gives the gamma function of a number, rounded correctly, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>

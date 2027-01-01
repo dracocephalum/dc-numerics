@@ -252,7 +252,7 @@ public class SpecialFunctionsGammaTests
         for (var whole = 1; whole <= 171; whole++)
         {
             // Act
-            var sut = SpecialFunctions.Gamma(whole);
+            var sut = SpecialFunctions.Gamma((double)whole);
 
             // Assert
             sut.ShouldBe(RoundOnce(product), $"gamma of {whole}");

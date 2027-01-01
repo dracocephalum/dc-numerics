@@ -63,6 +63,14 @@ number, none of them has one wrong that the others have right.
   there. LLVM's library is fetched as it was at one commit, its C
   library's folder alone, and is kept nowhere else. A function it has
   none of is held against the original alone.
+- **`native/every.sh`** and **`every <folder>`** hold a port of single
+  precision on every number of single precision there is, four
+  thousand million of them: the original writes a fingerprint of each
+  block of 65,536 numbers whose bits follow on, with
+  `native/every.c`, and the tool works the library's function out of
+  the same blocks and says how many differ. `list single` gives the
+  functions, `PortedSingleFunction.All`. A function takes a minute or
+  two a side.
 - **`map`** draws how often the sine and the cosine take their slow,
   exact way, by the size of a number and how far it is from the nearest
   multiple of pi over two: the library counts each time it does,
@@ -100,6 +108,8 @@ repository's root, with a folder to work in that is outside the tree:
     $tool check <folder>
     $tool list | bash tools/function-porting/native/spread.sh <folder> <blocks>
     $tool spread <folder>
+    $tool list single | bash tools/function-porting/native/every.sh <folder>
+    $tool every <folder>
 
 To write a source's tables, with a file of the original's on the
 machine:
