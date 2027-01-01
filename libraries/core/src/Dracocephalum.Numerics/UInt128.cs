@@ -169,9 +169,9 @@ internal readonly struct UInt128
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public UInt128 ShiftLeft(int count) => new((High << count) | (Low >> (64 - count)), Low << count);
 
-    /// <summary>Gives the low 64 bits of the number moved down by a count.</summary>
+    /// <summary>Moves the bits down by a count and gives the result as a number of 64 bits, what is above them left out.</summary>
     /// <param name="count">How far, from 1 to 127.</param>
     /// <returns>The 64 bits that begin at that place.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public ulong ShiftRightToLow(int count) => count >= 64 ? High >> (count - 64) : (High << (64 - count)) | (Low >> count);
+    public ulong ShiftRightToUInt64(int count) => count >= 64 ? High >> (count - 64) : (High << (64 - count)) | (Low >> count);
 }

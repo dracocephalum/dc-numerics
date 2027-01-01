@@ -1231,8 +1231,8 @@ public static partial class ElementaryFunctions
             // is never under two to the minus 61st, so the high half is
             // not nothing.
             var shift = BitOperations.LeadingZeroCount(r.High);
-            var h = r.ShiftRightToLow(75 - shift);
-            var isRoundedUp = (r.ShiftRightToLow(74 - shift) & 1) != 0;
+            var h = r.ShiftRightToUInt64(75 - shift);
+            var isRoundedUp = (r.ShiftRightToUInt64(74 - shift) & 1) != 0;
 
             // Two to the minus 53rd, with the sign, scaled down by the
             // shift. The bit after the 53 kept decides which way the sum

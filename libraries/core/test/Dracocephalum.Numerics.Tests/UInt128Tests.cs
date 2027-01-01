@@ -83,7 +83,7 @@ public class UInt128Tests
         // Act: up by every count below 64, and the low half of the number
         // moved down by every count below 128.
         var up = Enumerable.Range(1, 63).Select(count => ToPlatform(sut.ShiftLeft(count)));
-        var down = Enumerable.Range(1, 127).Select(sut.ShiftRightToLow);
+        var down = Enumerable.Range(1, 127).Select(sut.ShiftRightToUInt64);
 
         // Assert
         up.ShouldBe(Enumerable.Range(1, 63).Select(count => expected << count));
