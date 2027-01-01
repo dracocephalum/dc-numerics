@@ -154,6 +154,17 @@ public static partial class ElementaryFunctions
         // near a multiple: under two to the minus 5th, with a step to
         // spare for the multiple being out by one.
         private const long NearSteps = 160;
+
+        // The same for a number of two to the 31st and over, whose multiple
+        // is found in steps four times as long.
+        private const long LargeNearSteps = 39;
+
+        // Two pi in two doubles: four times the first two of pi over two.
+        private const double TwoPiHigh = 6.2831853071795862; // 0x401921FB54442D18
+        private const double TwoPiLow = 2.4492935982947064e-16; // 0x3CB1A62633145C07
+        private const double TwoToMinus53 = 1.1102230246251565e-16;
+        private const double TwoToMinus100 = 7.8886090522101181e-31;
+        private const double TwoToMinus124 = 4.7019774032891500e-38;
         private const double TwoToMinus10 = 0.0009765625;
         private const double TwoToMinus74 = 5.2939559203393771e-23;
         private const double TwoToThe31 = 2147483648.0;
@@ -874,7 +885,7 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SettleCosine(x);
+            return SettleCosine(x, j);
         }
 
         // The quick way to the cosine of a number of two to the 31st and
@@ -883,6 +894,14 @@ public static partial class ElementaryFunctions
         private static double CosOfLarge(double x)
         {
             var j = ReduceLarge(x, out var r);
+
+            // Next to an odd multiple of pi over two the cosine is next to
+            // nothing, and is left to the call made last.
+            if (((j + NearSteps + 8192) & 0x3fff) <= 2 * NearSteps)
+            {
+                goto Settle;
+            }
+
             var r2 = r * r;
             var sign = (int)(j >> 14);
             ref var quick = ref MemoryMarshal.GetReference(Quick);
@@ -900,7 +919,13 @@ public static partial class ElementaryFunctions
             var signed = Unsafe.Add(ref quick, Signs + sign);
             var lower = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, -EpsLarge));
             var upper = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, EpsLarge));
-            return lower == upper ? lower : WorkOutAgain(x, isCosine: true);
+            if (lower == upper)
+            {
+                return lower;
+            }
+
+        Settle:
+            return SettleCosine(x, -1);
         }
 
         // The quick way to both of a number between two to the minus 27th
@@ -953,7 +978,7 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SinCosAgain(x, sine, isSineRight, cosine, isCosineRight);
+            return SinCosAgain(x, sine, isSineRight, cosine, isCosineRight, j);
         }
 
         // The quick way to both of a number of two to the 31st and over.
@@ -961,6 +986,16 @@ public static partial class ElementaryFunctions
         private static (double Sin, double Cos) SinCosOfLarge(double x, int sign)
         {
             var j = ReduceLarge(Math.Abs(x), out var r);
+
+            // Next to a multiple of pi over two one of the two is next to
+            // nothing, and both are left to the call made last.
+            double sine = 0, cosine = 0;
+            bool isSineRight = false, isCosineRight = false;
+            if (((j + NearSteps) & 0x1fff) <= 2 * NearSteps)
+            {
+                goto Settle;
+            }
+
             var r2 = r * r;
             var turn = (int)(j >> 14);
             sign ^= turn;
@@ -974,24 +1009,30 @@ public static partial class ElementaryFunctions
             sineLow -= Math.FusedMultiplyAdd(sineHigh, ch, -(cosineHigh * sh));
             cosineLow -= Math.FusedMultiplyAdd(cosineHigh, ch, sineHigh * sh);
             var signed = Unsafe.Add(ref quick, Signs + sign);
-            var sine = Math.FusedMultiplyAdd(sineHigh, signed, Math.FusedMultiplyAdd(sineLow, signed, -EpsLarge));
+            sine = Math.FusedMultiplyAdd(sineHigh, signed, Math.FusedMultiplyAdd(sineLow, signed, -EpsLarge));
             var sineUpper = Math.FusedMultiplyAdd(sineHigh, signed, Math.FusedMultiplyAdd(sineLow, signed, EpsLarge));
             signed = Unsafe.Add(ref quick, Signs + turn);
-            var cosine = Math.FusedMultiplyAdd(cosineHigh, signed, Math.FusedMultiplyAdd(cosineLow, signed, -EpsLarge));
+            cosine = Math.FusedMultiplyAdd(cosineHigh, signed, Math.FusedMultiplyAdd(cosineLow, signed, -EpsLarge));
             var cosineUpper = Math.FusedMultiplyAdd(cosineHigh, signed, Math.FusedMultiplyAdd(cosineLow, signed, EpsLarge));
 
             // Where both ends of what each may be round to one number, that
             // is it. The two are asked at once and the slow way is one call
             // made last, so that the quick way keeps nothing across a call.
-            var isSineRight = sineUpper == sine;
-            var isCosineRight = cosineUpper == cosine;
-            return isSineRight & isCosineRight ? (sine, cosine) : SinCosAgain(x, sine, isSineRight, cosine, isCosineRight);
+            isSineRight = sineUpper == sine;
+            isCosineRight = cosineUpper == cosine;
+            if (isSineRight & isCosineRight)
+            {
+                return (sine, cosine);
+            }
+
+        Settle:
+            return SinCosAgain(x, sine, isSineRight, cosine, isCosineRight, -1);
         }
 
         // Both of a number, of which the quick way has one at most: each it
         // has not is worked out the slow way.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-        private static (double Sin, double Cos) SinCosAgain(double x, double sine, bool isSineRight, double cosine, bool isCosineRight)
+        private static (double Sin, double Cos) SinCosAgain(double x, double sine, bool isSineRight, double cosine, bool isCosineRight, long j)
         {
             // Neither, where the number is next to a multiple of pi over
             // two and the quick way was not tried: what is left after the
@@ -1001,13 +1042,9 @@ public static partial class ElementaryFunctions
             // sign the multiple gives it, the sine the number's as well.
             if (!isSineRight & !isCosineRight)
             {
-                var ax = Math.Abs(x);
-                var n = FindMultipleNear(ax);
-                if (n >= 0)
+                if (TryReduceNearMultiple(Math.Abs(x), j, out var high, out var low, out var unknown, out var n))
                 {
-                    var multiple = (double)n;
-                    var high = ReduceNearMultiple(ax, multiple, out var low);
-                    var small = GiveSineOfRest(high, low, multiple, out var smallUpper);
+                    var small = GiveSineOfRest(high, low, unknown, out var smallUpper);
                     var large = GiveCosineOfRest(high, out var largeUpper);
                     var half = (int)(n >> 1) & 1;
                     var ofNumber = x < 0 ? 1 : 0;
@@ -1028,10 +1065,10 @@ public static partial class ElementaryFunctions
 
             if (!isSineRight)
             {
-                sine = SettleSine(x);
+                sine = SettleSine(x, j);
             }
 
-            return (sine, isCosineRight ? cosine : SettleCosine(x));
+            return (sine, isCosineRight ? cosine : SettleCosine(x, j));
         }
 
         // The sine and the cosine of two indexes together, each in two
@@ -1107,7 +1144,7 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SettleSine(x);
+            return SettleSine(x, j);
         }
 
         // The quick way to the sine of a number between two to the minus
@@ -1189,7 +1226,7 @@ public static partial class ElementaryFunctions
         // The sine: next to a multiple of pi, it is the sine of what is
         // left, with the sign the multiple and the number give it.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-        private static double SettleSine(double x)
+        private static double SettleSine(double x, long j)
         {
             var ax = Math.Abs(x);
             if (ax < TwoToMinus16)
@@ -1197,13 +1234,10 @@ public static partial class ElementaryFunctions
                 return SinOfSmallAgain(x);
             }
 
-            var n = FindMultipleNear(ax);
-            if (n >= 0 && (n & 1) == 0)
+            if (TryReduceNearMultiple(ax, j, out var high, out var low, out var unknown, out var n) && (n & 1) == 0)
             {
-                var multiple = (double)n;
                 var turned = 1.0 - (2.0 * ((x < 0 ? 1 : 0) ^ ((int)(n >> 1) & 1)));
-                var high = turned * ReduceNearMultiple(ax, multiple, out var low);
-                var lower = GiveSineOfRest(high, turned * low, multiple, out var upper);
+                var lower = GiveSineOfRest(turned * high, turned * low, unknown, out var upper);
                 if (upper == lower)
                 {
                     return lower;
@@ -1216,16 +1250,13 @@ public static partial class ElementaryFunctions
         // The cosine: next to an odd multiple of pi over two, it is the
         // sine of what is left, with the sign the multiple gives it.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-        private static double SettleCosine(double x)
+        private static double SettleCosine(double x, long j)
         {
             var ax = Math.Abs(x);
-            var n = FindMultipleNear(ax);
-            if ((n & 1) == 1)
+            if (TryReduceNearMultiple(ax, j, out var high, out var low, out var unknown, out var n) && (n & 1) == 1)
             {
-                var multiple = (double)n;
                 var turned = 1.0 - (2.0 * ((int)((n + 1) >> 1) & 1));
-                var high = turned * ReduceNearMultiple(ax, multiple, out var low);
-                var lower = GiveSineOfRest(high, turned * low, multiple, out var upper);
+                var lower = GiveSineOfRest(turned * high, turned * low, unknown, out var upper);
                 if (upper == lower)
                 {
                     return lower;
@@ -1235,22 +1266,89 @@ public static partial class ElementaryFunctions
             return WorkOutAgain(x, isCosine: true);
         }
 
-        // The multiple of pi over two that a number which is not below
-        // nothing is next to, within the steps the second quick way is
-        // good for; or one below nothing where it is next to none, or is
-        // two to the 31st or over, where the multiple would be too large
-        // for what is left to be exact.
+        // What is left of a number that is not below nothing after the
+        // multiple of pi over two it is next to, in two doubles, with how
+        // far the two may be from what is truly left and which multiple it
+        // is, as far as its last two bits; or that it is next to none. The
+        // index is the one the quick way found for a number below two to
+        // the 31st, and is below nothing for a number of that size and
+        // over, whose own index says too little.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static long FindMultipleNear(double x)
+        private static bool TryReduceNearMultiple(double x, long j, out double high, out double low, out double unknown, out long quarters)
         {
-            if (x >= TwoToThe31)
+            if (j < 0)
             {
-                return -2;
+                // What the other gives comes back by value, so that nothing
+                // here has to be kept where an address can reach it.
+                (high, low, unknown, quarters) = ReduceNearLargeMultiple(x);
+                return quarters >= 0;
             }
 
-            var j = double.ConvertToIntegerNative<long>(Math.Round(InvPi * x));
-            var n = (j + 4096) >> 13;
-            return (ulong)(j - (n << 13) + NearSteps) <= 2 * NearSteps ? n : -2;
+            quarters = (j + 4096) >> 13;
+            if ((ulong)(j - (quarters << 13) + NearSteps) > 2 * NearSteps)
+            {
+                (high, low, unknown) = (0, 0, 0);
+                return false;
+            }
+
+            var multiple = (double)quarters;
+            high = ReduceNearMultiple(x, multiple, out low);
+            unknown = multiple * TwoToMinus155;
+            return true;
+        }
+
+        // The same of a number of two to the 31st and over, for which the
+        // multiple is too large to be taken away in doubles. The original's
+        // exact way of bringing a number into range gives the part of a turn
+        // the number is past a whole one as 13 bits and a whole number of
+        // 128 bits beside them, within two to the minus 128th of a turn.
+        // The 13 bits say which quarter turn the number is nearest and how
+        // many steps from it; those steps and the whole number are what is
+        // left, in turns, as one whole number of 128 bits with a sign. Its
+        // first 53 bits and its next 53 are two doubles, exact, and what
+        // they leave out is under two to the minus 106th of them. The two
+        // times two pi in two doubles are what is left: within two to the
+        // minus 101st of itself for the product and for what two doubles
+        // leave out of two pi, and two to the minus 125th for what the
+        // reduction leaves unknown.
+        [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
+        private static (double High, double Low, double Unknown, long Quarters) ReduceNearLargeMultiple(double x)
+        {
+            var k = (long)ReduceLargeAgain(x, out var rest, out var isBelow);
+            var quarters = (k + 1024) >> 11;
+            var steps = k - (quarters << 11);
+            if ((ulong)(steps + LargeNearSteps) > 2 * LargeNearSteps)
+            {
+                return (0, 0, 0, -1);
+            }
+
+            // The steps are whole numbers of two to the 115th, and what is
+            // beside them is added or taken away as it is above or below.
+            var isBelowNothing = steps < 0 || (steps == 0 && isBelow);
+            var whole = new UInt128((ulong)Math.Abs(steps) << 51, 0);
+            var size = (steps > 0) == isBelow && steps != 0 ? whole - rest : whole + rest;
+            if (size.High == 0)
+            {
+                // Nearer a multiple than two doubles of this make can say.
+                return (0, 0, 0, -1);
+            }
+
+            var shift = BitOperations.LeadingZeroCount(size.High);
+            if (shift != 0)
+            {
+                size = size.ShiftLeft(shift);
+            }
+
+            var first = (double)(size.High >> 11);
+            var second = (double)(((size.High & 0x7ff) << 42) | (size.Low >> 22));
+            var scale = BitConverter.UInt64BitsToDouble((ulong)(1023 - 53 - shift) << 52);
+            if (isBelowNothing)
+            {
+                scale = -scale;
+            }
+
+            var high = MultiplyPairs(first * scale, second * scale * TwoToMinus53, TwoPiHigh, TwoPiLow, out var low);
+            return (high, low, (Math.Abs(high) * TwoToMinus100) + TwoToMinus124, quarters);
         }
 
         // What is left of a number that is not below nothing after the
@@ -1292,15 +1390,15 @@ public static partial class ElementaryFunctions
         // The low part stands for itself times the cosine, which is within
         // two to the minus 11th of one here; with its own rounding that is
         // under two to the minus 10th of it. And what is left is known
-        // only as far as the reduction gives it.
+        // only as far as the reduction gives it, which its caller says.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static double GiveSineOfRest(double high, double low, double multiple, out double upper)
+        private static double GiveSineOfRest(double high, double low, double unknown, out double upper)
         {
             var x2 = high * high;
             var series = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Series9, x2, Series7), x2, Series5), x2, Series3);
             var cubic = high * x2 * series;
             var correction = cubic + low;
-            var bound = (Math.Abs(cubic) * TwoToMinus50) + (Math.Abs(low) * TwoToMinus10) + (Math.Abs(high) * TwoToMinus103) + (multiple * TwoToMinus155);
+            var bound = (Math.Abs(cubic) * TwoToMinus50) + (Math.Abs(low) * TwoToMinus10) + (Math.Abs(high) * TwoToMinus103) + unknown;
             upper = high + (correction + bound);
             return high + (correction - bound);
         }
@@ -1331,6 +1429,14 @@ public static partial class ElementaryFunctions
         private static double SinOfLarge(double x)
         {
             var j = ReduceLarge(Math.Abs(x), out var r);
+
+            // Next to a multiple of pi the sine is next to nothing, and is
+            // left to the call made last.
+            if (((j + NearSteps) & 0x3fff) <= 2 * NearSteps)
+            {
+                goto Settle;
+            }
+
             var sign = x > 0 ? 0 : 1;
             var r2 = r * r;
             sign ^= (int)(j >> 14);
@@ -1349,7 +1455,13 @@ public static partial class ElementaryFunctions
             var signed = Unsafe.Add(ref quick, Signs + sign);
             var lower = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, -EpsLarge));
             var upper = Math.FusedMultiplyAdd(fh, signed, Math.FusedMultiplyAdd(fl, signed, EpsLarge));
-            return lower == upper ? lower : WorkOutAgain(x, isCosine: false);
+            if (lower == upper)
+            {
+                return lower;
+            }
+
+        Settle:
+            return SettleSine(x, -1);
         }
 
         // Brings a number of two to the 31st and over, taken as positive,
