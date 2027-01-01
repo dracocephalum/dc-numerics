@@ -224,7 +224,11 @@ numbers they lie between, as `50000x-10x10`: numbers a turn or two either
 side of nothing, numbers up to a million, and numbers too large to be
 brought into range the quick way. The numbers are the driver's
 generator's, spread evenly, and one repetition works the function out
-of each of them once and keeps each result.
+of each of them once and keeps each result. A one after the three, as
+`50000x-100000x100000x1`, has the two count quarter turns: each number
+is then the double nearest a whole multiple of pi over two, of which
+the sine or the cosine is next to nothing, and which a function
+rounded correctly works out its slow, exact way.
 
 - **The library's against the original's is the port's cost.** With
   `--reference original` each time is over the original's, and what is

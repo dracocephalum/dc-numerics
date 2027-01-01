@@ -149,9 +149,27 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     full still has the function written in line, the same code as
     before: 0.47 to 0.72 of the system's for the sine on those
     machines, with or without the mark.
+- **The exact way is one method, and its whole numbers of 128 bits a
+  type of the library's**, `Whole128`, two halves with every operation
+  written into its caller. The platform has such a type, and each of
+  its operations is a call: some twenty in one sine, none written in
+  line, and each run in its first, unoptimized form until a program has
+  run a while. A test holds each operation against the platform's type.
 
 ### Trade-offs taken with a function rounded correctly
 
+- **A result next to nothing takes the exact way, every time.** The
+  sine of a number next to a multiple of a half turn, or the cosine of
+  one next to an odd multiple of a quarter turn, is a result the quick
+  way cannot settle: its bound is a share of one, and the result is far
+  below one. The original is the same. A program that turns things by
+  right angles asks for little else, and numbers spread evenly never
+  fall there, which is why the suite has a case of whole multiples of
+  a quarter turn. On three hosted machines that case takes 3.7 to 5.8
+  times the system's own, where the original takes 2.4 to 3.3; before
+  the exact way was one method, 4.2 to 7.3. A quicker way for such
+  results would be the library's own and not the original's, with a
+  bound of its own to argue, and is not taken.
 - **A processor with no fused multiply-add works it out by the
   platform's stand-in**, which gives the same bits and is many times
   slower. Every Arm64 processor has one, and every x64 processor since

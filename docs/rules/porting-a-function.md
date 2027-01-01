@@ -124,6 +124,11 @@ changes a bit of a result.
   most of its life, at several times the cost of the system's own
   function. A caller compiled in full still has the function written
   in line. `docs/design/special-functions.md` has the figures.
+- **The exact way is one method too**: its whole numbers of 128 bits
+  are [`Whole128`](../../libraries/core/src/Dracocephalum.Numerics/Whole128.cs),
+  never the platform's type, whose every operation is a call, and each
+  of its own methods is marked to be written in line. Time it against
+  the original's, on numbers that take it.
 - **The tables of the quick way are one table**, one after another, so
   that the code holds one address and moves an index once to reach a
   row.
@@ -150,6 +155,14 @@ What a function of one number adds to it:
   hosted machines are two processors.
 - **On the hosted machines**, each another processor and another
   system's library, by the suite `functions`.
+- **The numbers programs ask for, beside numbers spread evenly.** A
+  function's noughts and the numbers next to them, where the result is
+  next to nothing; nothing, one and the constants a program has; the
+  very small and the very large. Numbers spread evenly never fall on
+  them, and a program may ask for little else: the sine and the cosine
+  of whole multiples of a quarter turn take the exact way every time,
+  several times the cost of any other number. Such a case goes into
+  the function's set.
 - **Before the platform has compiled the caller in full, too.** The
   suite times a function once every method is compiled in full, which
   a short program never reaches. What such a program pays is timed
