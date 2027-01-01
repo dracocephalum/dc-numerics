@@ -11,7 +11,10 @@
    A case is a function, the kind; how many numbers, and the whole
    numbers they lie between. The numbers are the driver's generator's,
    spread evenly between the two, and one repetition works the function
-   out of each of them once. */
+   out of each of them once. A one after the three has the two count
+   quarter turns: each number is then the double nearest a whole
+   multiple of pi over two, of which the sine or the cosine is next to
+   nothing. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -102,12 +105,12 @@ int main (void)
     {
       char word[16], type[32], kind[32], generator[32];
       int number = 0, parameters = 0;
-      long long seed, minimum, count, low, high;
-      int read = sscanf (line, "%15s %d %31s %31s %31s %lld %lld %d %lld %lld %lld",
-                         word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high);
+      long long seed, minimum, count, low, high, turns = 0;
+      int read = sscanf (line, "%15s %d %31s %31s %31s %lld %lld %d %lld %lld %lld %lld",
+                         word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high, &turns);
       int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2 : -1;
-      if (read != 11 || parameters != 3 || strcmp (word, "case") != 0)
-        printf ("error %d the line is no case of three numbers that this shim times\n", number);
+      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns != 1)) || strcmp (word, "case") != 0)
+        printf ("error %d the line is no case of three numbers, or of three and a one, that this shim times\n", number);
       else if (strcmp (generator, "lehmer") != 0)
         printf ("error %d the generator is not one this shim has\n", number);
       else if (strcmp (type, "double") != 0 || function < 0)
@@ -129,7 +132,8 @@ int main (void)
                  the bit. */
               volatile double draw = (state / 2147483647.0) - 0.5;
               volatile double scaled = (draw + 0.5) * (double) (high - low);
-              x[i] = (double) low + scaled;
+              volatile double whole = (double) (low + (long long) scaled);
+              x[i] = parameters == 4 ? whole * 1.5707963267948966 : (double) low + scaled;
               take (&first, &second, x[i]);
             }
 
