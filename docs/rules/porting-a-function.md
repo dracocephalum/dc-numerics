@@ -96,6 +96,27 @@ or for the functions that share a source's tables.
     the system's own and the original, and each trade-off taken, under
     the trade-offs of its section.
 
+## Where the original is slow, and the library has a way of its own
+
+A port is the original's, and stays so: a new version of the original
+is then taken as it comes. A way that is the library's own is the last
+thing tried, and is kept to these:
+
+- **It is taken only where the original is slow for numbers programs
+  ask for**, measured against a system's own and on a program, and
+  where the original's authors have no such way.
+- **It only ever settles what it can prove**, by a bound on its error
+  argued in a comment where it is worked out, step by step, and
+  whatever it cannot settle goes to the original's exact way. A result
+  is then the original's to the bit whatever the quick way does, so
+  long as the bound holds.
+- **The bound is held three ways**: the argument; the largest error
+  seen against exact arithmetic, which is to be well under it; and a
+  test against the function worked out with none of the library's
+  arithmetic, which fails with the bound taken away.
+- **It is named in the design as the library's**, with what it is to be
+  laid beside when the original changes.
+
 ## What makes a port fast
 
 Each was found in the compiled code of the sine and the cosine, and none
@@ -158,6 +179,15 @@ What a function of one number adds to it:
   hosted machines are two processors.
 - **On the hosted machines**, each another processor and another
   system's library, by the suite `functions`.
+- **Every size of number, a power of two at a time**, the port, the
+  original and the system's own side by side. Numbers spread evenly
+  between two bounds are nearly all of the largest size. A routine
+  that settles a result by a bound that is a fixed share of one cannot
+  settle a small result: the original's sine of a number below a
+  thousandth was worked out the exact way every time, at several
+  times the cost, and nothing spread evenly showed it. Every function whose
+  result goes to nothing with its number is to be looked at so. A case
+  of sizes spread evenly goes into the function's set.
 - **The numbers programs ask for, beside numbers spread evenly.** A
   function's noughts and the numbers next to them, where the result is
   next to nothing; nothing, one and the constants a program has; the
@@ -166,6 +196,10 @@ What a function of one number adds to it:
   of whole multiples of a quarter turn take the exact way every time,
   several times the cost of any other number. Such a case goes into
   the function's set.
+- **What a program asks for is counted, not guessed.** Where a program
+  is slower for a port, its calls are counted by size and by kind
+  before a cause is named: two causes were named for one such program
+  and mended, and neither was it.
 - **Before the platform has compiled the caller in full, too.** The
   suite times a function once every method is compiled in full, which
   a short program never reaches. What such a program pays is timed

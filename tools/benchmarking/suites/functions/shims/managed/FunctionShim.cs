@@ -63,9 +63,10 @@ internal static class FunctionShim
         }
 
         var isInQuarterTurns = asked.Parameters is [_, _, _, 1];
-        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns ? 4 : 3) || high <= low)
+        var isInPowersOfTwo = asked.Parameters is [_, >= -1000, <= 1000, 2];
+        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo ? 4 : 3) || high <= low)
         {
-            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and a one after them where they count quarter turns");
+            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns or a two where they count powers of two");
         }
 
         var generator = new LehmerGenerator(asked.Seed);
@@ -79,7 +80,24 @@ internal static class FunctionShim
             // In quarter turns, the whole number of them the draw falls
             // on: the double nearest that multiple of pi over two, of
             // which the sine or the cosine is next to nothing.
-            inputs[index] = isInQuarterTurns ? (low + (long)scaled) * QuarterTurn : low + scaled;
+            // In powers of two, a number of the size the draw falls on,
+            // as far into that size as the draw is past a whole one, of
+            // either sign in turn: sizes spread evenly, where numbers
+            // spread evenly are nearly all of the largest size.
+            var whole = (long)scaled;
+            if (isInQuarterTurns)
+            {
+                inputs[index] = (low + whole) * QuarterTurn;
+            }
+            else if (isInPowersOfTwo)
+            {
+                var part = scaled - whole;
+                inputs[index] = Math.ScaleB((index & 1) == 0 ? 1.0 + part : -1.0 - part, (int)(low + whole));
+            }
+            else
+            {
+                inputs[index] = low + scaled;
+            }
         }
 
         var outputs = new double[asked.Kind == "sincos" ? 2 * count : count];

@@ -14,7 +14,9 @@
    out of each of them once. A one after the three has the two count
    quarter turns: each number is then the double nearest a whole
    multiple of pi over two, of which the sine or the cosine is next to
-   nothing. */
+   nothing. A two has them count powers of two: each number is of the
+   size its draw falls on, of either sign in turn, so that the sizes are
+   spread evenly. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -109,8 +111,9 @@ int main (void)
       int read = sscanf (line, "%15s %d %31s %31s %31s %lld %lld %d %lld %lld %lld %lld",
                          word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high, &turns);
       int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2 : -1;
-      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns != 1)) || strcmp (word, "case") != 0)
-        printf ("error %d the line is no case of three numbers, or of three and a one, that this shim times\n", number);
+      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || (turns != 1 && turns != 2))) || strcmp (word, "case") != 0
+          || (turns == 2 && (low < -1000 || high > 1000)))
+        printf ("error %d the line is no case of three numbers, or of three and a one or a two, that this shim times\n", number);
       else if (strcmp (generator, "lehmer") != 0)
         printf ("error %d the generator is not one this shim has\n", number);
       else if (strcmp (type, "double") != 0 || function < 0)
@@ -133,7 +136,18 @@ int main (void)
               volatile double draw = (state / 2147483647.0) - 0.5;
               volatile double scaled = (draw + 0.5) * (double) (high - low);
               volatile double whole = (double) (low + (long long) scaled);
-              x[i] = parameters == 4 ? whole * 1.5707963267948966 : (double) low + scaled;
+              if (parameters == 4 && turns == 2)
+                {
+                  /* Two to that power, by its bits, and the draw's part
+                     past a whole number above one: both exact. */
+                  uint64_t bits = (uint64_t) (1023 + low + (long long) scaled) << 52;
+                  double power;
+                  volatile double part = scaled - (double) (long long) scaled;
+                  memcpy (&power, &bits, 8);
+                  x[i] = (i & 1) == 0 ? (1.0 + part) * power : (-1.0 - part) * power;
+                }
+              else
+                x[i] = parameters == 4 ? whole * 1.5707963267948966 : (double) low + scaled;
               take (&first, &second, x[i]);
             }
 

@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Reflection;
 using Shouldly;
 
@@ -174,6 +175,48 @@ public class ElementaryFunctionsTrigonometricTests
     }
 
     [Theory]
+    [InlineData(-6, 120_000)]
+    [InlineData(-7, 60_000)]
+    [InlineData(-8, 20_000)]
+    [InlineData(-10, 5_000)]
+    [InlineData(-13, 5_000)]
+    [InlineData(-16, 5_000)]
+    [InlineData(-17, 5_000)]
+    [InlineData(-21, 5_000)]
+    [InlineData(-26, 5_000)]
+    [InlineData(-27, 5_000)]
+    public void SinAndCos_WhenTheNumberIsSmall_ShouldGiveTheirSeriesSummedExactlyAndRoundedOnce(int power, int count)
+    {
+        // Arrange: numbers of one size, of either sign, where the sine and
+        // the cosine have quick ways that are the library's own and not
+        // the original's.
+        var numbers = new Numbers(seed: (ulong)(100 - power));
+        var inputs = new double[count];
+        for (var index = 0; index < count; index++)
+        {
+            var size = Math.ScaleB(1.0, power);
+            inputs[index] = numbers.Between(size, 2 * size) * ((index & 1) == 0 ? 1 : -1);
+        }
+
+        // Act
+        var sines = Array.ConvertAll(inputs, ElementaryFunctions.Sin);
+        var cosines = Array.ConvertAll(inputs, ElementaryFunctions.Cos);
+        var both = Array.ConvertAll(inputs, ElementaryFunctions.SinCos);
+
+        // Assert: each alone, and each of the two at once, is its series
+        // rounded.
+        for (var index = 0; index < count; index++)
+        {
+            var sine = BitConverter.DoubleToUInt64Bits(SumSeries(inputs[index], isCosine: false));
+            var cosine = BitConverter.DoubleToUInt64Bits(SumSeries(inputs[index], isCosine: true));
+            BitConverter.DoubleToUInt64Bits(sines[index]).ShouldBe(sine, $"the sine of {inputs[index]:R}");
+            BitConverter.DoubleToUInt64Bits(cosines[index]).ShouldBe(cosine, $"the cosine of {inputs[index]:R}");
+            BitConverter.DoubleToUInt64Bits(both[index].Sin).ShouldBe(sine, $"the sine, of the two at once, of {inputs[index]:R}");
+            BitConverter.DoubleToUInt64Bits(both[index].Cos).ShouldBe(cosine, $"the cosine, of the two at once, of {inputs[index]:R}");
+        }
+    }
+
+    [Theory]
     [InlineData(nameof(ElementaryFunctions.Sin))]
     [InlineData(nameof(ElementaryFunctions.Cos))]
     [InlineData(nameof(ElementaryFunctions.SinCos))]
@@ -228,6 +271,44 @@ public class ElementaryFunctionsTrigonometricTests
 
         // Assert
         ((int)flags.Value).ShouldBe(expected);
+    }
+
+    // The sine or the cosine of a small number by its series, every term
+    // kept to 300 bits after the point, and the sum rounded to the nearest
+    // double once: what a function rounded correctly is, worked out with
+    // none of the library's arithmetic.
+    private static double SumSeries(double x, bool isCosine)
+    {
+        const int Places = 300;
+        var bits = BitConverter.DoubleToUInt64Bits(Math.Abs(x));
+        var mantissa = new BigInteger((bits & 0xfffffffffffffUL) | (1UL << 52));
+        var exponent = (int)(bits >> 52) - 1075;
+
+        // The number itself is exact at this many places, being no smaller
+        // than two to the minus 27th.
+        var scaled = mantissa << (Places + exponent);
+        var square = (scaled * scaled) >> Places;
+
+        // The sine begins at the number and the cosine at one, and each
+        // term is the one before times the square, over the next two whole
+        // numbers, with the signs in turn.
+        var term = isCosine ? BigInteger.One << Places : scaled;
+        var sum = term;
+        for (var n = 1; !term.IsZero; n++)
+        {
+            var last = isCosine ? 2 * n : (2 * n) + 1;
+            term = ((term * square) >> Places) / ((last - 1) * last);
+            sum += (n & 1) == 0 ? term : -term;
+        }
+
+        // The 53 bits kept and what follows them; a sum this near half way
+        // would say nothing, and there is none.
+        var kept = (int)sum.GetBitLength() - 53;
+        var rest = sum & ((BigInteger.One << kept) - 1);
+        var half = BigInteger.One << (kept - 1);
+        BigInteger.Abs(rest - half).ShouldBeGreaterThan(BigInteger.One << 40);
+        var rounded = (sum >> kept) + (rest > half ? 1 : 0);
+        return Math.ScaleB((double)rounded, kept - Places) * (isCosine ? 1 : Math.Sign(x));
     }
 
     // Numbers made the same way on every machine, and the way the original

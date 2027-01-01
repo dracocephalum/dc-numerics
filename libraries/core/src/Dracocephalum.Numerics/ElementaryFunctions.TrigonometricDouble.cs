@@ -65,6 +65,18 @@ public static partial class ElementaryFunctions
     /// own sine but for the last place, and has the cosine one.
     /// </para>
     /// <para>
+    /// The sine and the cosine of a number below two to the minus 5th have
+    /// quick ways that are this library's and not the original's,
+    /// <c>SinOfSmall</c> and <c>CosOfSmall</c>: a few terms of each series.
+    /// The original's bound on its error is a fixed share of one, so the
+    /// smaller a sine the oftener its quick way cannot settle it, and below
+    /// two to the minus 10th it never can: every such sine was worked out
+    /// the slow, exact way. The bounds here are a share of what the series
+    /// adds to its first term. What they cannot settle goes to the
+    /// original's exact ways as before, so a result is the original's to
+    /// the bit, and is held against it.
+    /// </para>
+    /// <para>
     /// The original raises a floating-point flag where a result is not
     /// exact, is too small to hold in full, or is of a number that has
     /// neither. The platform reads no such flag, so the routine tells what it
@@ -122,6 +134,20 @@ public static partial class ElementaryFunctions
         private const int Signs = 2 * 128 * 4;
 
         private const double TwoToMinus16 = 1.52587890625e-05;
+        private const double TwoToMinus50 = 8.8817841970012523e-16;
+
+        // The series of the sine after its first term, to the ninth power:
+        // each the double nearest one over a factorial.
+        private const double Series3 = -1.0 / 6.0;
+        private const double Series5 = 1.0 / 120.0;
+        private const double Series7 = -1.0 / 5040.0;
+        private const double Series9 = 1.0 / 362880.0;
+
+        // That of the cosine after its first term, to the eighth power.
+        private const double Series2 = -0.5;
+        private const double Series4 = 1.0 / 24.0;
+        private const double Series6 = -1.0 / 720.0;
+        private const double Series8 = 1.0 / 40320.0;
         private const double TwoToMinus54 = 5.5511151231257827e-17;
         private const double TwoToMinus68 = 3.3881317890172014e-21;
         private const double TwoToMinus1022 = 2.2250738585072014e-308;
@@ -653,6 +679,12 @@ public static partial class ElementaryFunctions
                 return result;
             }
 
+            if (e < 0x3ff - 5)
+            {
+                flags.Raise(FloatingPointStatusFlags.Inexact);
+                return SinOfSmall(x);
+            }
+
             if (e < 0x3ff + 31)
             {
                 flags.Raise(FloatingPointStatusFlags.Inexact);
@@ -697,6 +729,12 @@ public static partial class ElementaryFunctions
                 }
 
                 return Math.FusedMultiplyAdd(x, -x, 1.0);
+            }
+
+            if (e < 0x3ff - 5)
+            {
+                flags.Raise(FloatingPointStatusFlags.Inexact);
+                return CosOfSmall(z);
             }
 
             if (e < 0x3ff + 31)
@@ -747,6 +785,12 @@ public static partial class ElementaryFunctions
                     ? FloatingPointStatusFlags.Underflow | FloatingPointStatusFlags.Inexact
                     : FloatingPointStatusFlags.Inexact);
                 return (sine, cosine);
+            }
+
+            if (e < 0x3ff - 5)
+            {
+                flags.Raise(FloatingPointStatusFlags.Inexact);
+                return (SinOfSmall(x), CosOfSmall(Math.Abs(x)));
             }
 
             if (e < 0x3ff + 31)
@@ -974,6 +1018,71 @@ public static partial class ElementaryFunctions
             }
 
             return ax < TwoToMinus16 ? SinOfSmallAgain(x) : WorkOutAgain(x, isCosine: false);
+        }
+
+        // The quick way to the sine of a number between two to the minus
+        // 27th and two to the minus 5th. It is this library's own: the
+        // original has none for a small number.
+        //
+        // The sine is x and a correction, x cubed times a series in x
+        // squared, here to the ninth power of x. What the series leaves out
+        // is under x to the 11th over 11 factorial, below two to the minus
+        // 62nd of the correction. The correction is worked out in five
+        // rounded steps: x squared, three of the series, each a product and
+        // a sum in one, x times x squared, and the product of the two; with
+        // the coefficient nearest one sixth, which is the only one whose
+        // rounding is felt, it is within five and a hundredth of two to the
+        // minus 53rd of itself, all told. So the sine lies within six such
+        // parts of the correction either side of x and the correction, and
+        // eight are taken: the two over cover what the sum of the
+        // correction and its bound rounds away, half a step of the
+        // correction at most. Where both ends round to one number, that
+        // number is the sine rounded. The correction is under x over 6,000,
+        // so they differ for fewer than three numbers in a thousand at the
+        // top of the range and for hardly any lower down.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double SinOfSmall(double x)
+        {
+            var x2 = x * x;
+            var series = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Series9, x2, Series7), x2, Series5), x2, Series3);
+            var correction = x * x2 * series;
+            var bound = Math.Abs(correction) * TwoToMinus50;
+            var lower = x + (correction - bound);
+            var upper = x + (correction + bound);
+            if (upper == lower)
+            {
+                return lower;
+            }
+
+            return Math.Abs(x) < TwoToMinus16 ? SinOfSmallAgain(x) : WorkOutAgain(x, isCosine: false);
+        }
+
+        // The quick way to the cosine of a number between two to the minus
+        // 27th and two to the minus 5th, which is not below nothing. It is
+        // this library's own, as the sine's above is.
+        //
+        // The cosine is one and a correction, x squared times a series in
+        // x squared, here to the eighth power of x. What the series leaves
+        // out is under x to the 10th over 10 factorial, below two to the
+        // minus 60th of the correction. The correction is worked out in
+        // five rounded steps, of which three are felt: x squared, the last
+        // step of the series, whose first coefficient, a half, is exact,
+        // and the product of the two. It is within three and a hundredth
+        // of two to the minus 53rd of itself, and with the half step that
+        // the sum of the correction and its bound rounds away, under five:
+        // eight are taken. The correction is under one over 2,000, so the
+        // two ends differ for fewer than eight numbers in a thousand at
+        // the top of the range and for hardly any lower down.
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static double CosOfSmall(double x)
+        {
+            var x2 = x * x;
+            var series = Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Math.FusedMultiplyAdd(Series8, x2, Series6), x2, Series4), x2, Series2);
+            var correction = x2 * series;
+            var bound = Math.Abs(correction) * TwoToMinus50;
+            var lower = 1.0 + (correction - bound);
+            var upper = 1.0 + (correction + bound);
+            return upper == lower ? lower : WorkOutAgain(x, isCosine: true);
         }
 
         // The quick way for a number of two to the 31st and over.

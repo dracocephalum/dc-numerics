@@ -149,6 +149,46 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     full still has the function written in line, the same code as
     before: 0.47 to 0.72 of the system's for the sine on those
     machines, with or without the mark.
+- **The sine and the cosine of a small number have quick ways that are
+  the library's own**, below two to the minus 5th, about a thirtieth of
+  a radian. They are the one place the routine is not the original's.
+  - *Why.* The original settles a result by a bound on its error that
+    is a fixed share of one. A sine as small as its number is settled
+    the less often the smaller it is: three times in a hundred it is
+    not at two to the minus 5th, and never below two to the minus
+    10th, so every such sine was worked out the slow, exact way. On
+    three hosted machines the original takes 3.6 to 6.4 times a
+    system's own over numbers of sizes spread evenly from two to the
+    minus 26th to two to the minus 5th. A translated library's tests
+    that search by small steps took up to 1.46 of their time for it.
+    Numbers spread evenly between -10 and 10 are nearly all of the
+    largest size, and never showed it.
+  - *How.* The sine is the number and a correction, the number cubed
+    times four terms of the series; the cosine is one and a correction,
+    the square times four terms. The bound is a share of the
+    correction, eight parts in two to the 53rd, and where the two ends
+    of it round to one number, that is the result. Where they do not,
+    under three times in a thousand for the sine and eight for the
+    cosine at the top of the range and hardly ever lower, the original's
+    exact ways settle it as before.
+  - *Why the bound holds* is written where each is worked out: what
+    the series leaves out, and each rounded step, come to under five
+    and a hundredth of those parts for the sine and three and a
+    hundredth for the cosine, and the sum with the bound rounds away
+    one more at most. The largest seen over 880,000 numbers of every
+    size in the range, against the series summed exactly, was 3.73 for
+    the sine and 2.38 for the cosine.
+  - *What holds it.* A result is still the original's to the bit: the
+    hardest cases of the three functions, 6.3 million, none differ.
+    And a test holds the sine and the cosine of 235,000 small numbers
+    against their series summed in whole numbers of 300 bits and
+    rounded once, with none of the library's arithmetic; with either
+    bound taken away it fails.
+  - *What it gives.* Over those sizes the sine takes 0.22 to 0.92 of a
+    system's own on the three machines, the cosine 0.24 to 0.74 and the
+    two at once 0.36 to 0.96. On x64 and on macOS that is less than
+    every other library of the suite; on Linux on Arm64 one of them
+    takes 0.73 for the sine where this takes 0.92.
 - **The exact way is one method, and its whole numbers of 128 bits a
   type of the library's**, `UInt128`, two halves with every operation
   written into its caller. The platform has such a type, and each of
@@ -175,8 +215,13 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   a quarter turn. On three hosted machines that case takes 3.7 to 5.8
   times the system's own, where the original takes 2.4 to 3.3; before
   the exact way was one method, 4.2 to 7.3. A quicker way for such
-  results would be the library's own and not the original's, with a
-  bound of its own to argue, and is not taken.
+  results would be the library's own, as the one for a small number
+  is, and is not taken: what is left of the number after its multiple
+  would have to be worked out to more bits than the quick way keeps.
+- **A part of the routine is the library's to keep right**, the quick
+  ways for a small number. A new version of the original is taken as
+  it comes everywhere else; there it is laid beside what the library
+  has, and the library's is dropped if the original has grown one.
 - **A processor with no fused multiply-add works it out by the
   platform's stand-in**, which gives the same bits and is many times
   slower. Every Arm64 processor has one, and every x64 processor since
