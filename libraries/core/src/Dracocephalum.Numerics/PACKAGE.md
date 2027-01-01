@@ -40,7 +40,9 @@ and the gamma function, `Gamma`, rounded correctly in both; and in
 `ElementaryFunctions` the exponential, `Exp`, with the same bits
 on every machine, where `Math.Exp` is the system's own. `Sin`, `Cos` and
 `SinCos` there are rounded correctly, the nearest number to the true
-value, ported from the CORE-MATH project.
+value, ported from the CORE-MATH project. The functions of a number in
+single precision are in `SpecialFunctionsF` and `ElementaryFunctionsF`,
+as the platform has `MathF` beside `Math`.
 
 It is written in managed C# with no native code, and depends on nothing
 but the base class library. Its first caller, and for now the one it is

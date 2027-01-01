@@ -87,7 +87,7 @@ public static partial class ElementaryFunctions
     /// fused only where the original writes it so.
     /// </para>
     /// </remarks>
-    internal static partial class TrigonometricDouble
+    internal static partial class Trigonometric
     {
         // Pi over two to the 14th, less in sign, in two parts: the first
         // exact to a double, the second what is left of it.

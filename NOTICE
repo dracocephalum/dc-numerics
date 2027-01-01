@@ -16,9 +16,9 @@ the License.
 The library holds routines ported from other works, each under its own
 terms, which the file that holds it states in its first lines:
 
-  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.ErrorFunctionDouble.cs
-  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.ErrorFunctionSingle.cs
-  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctions.ExponentialSingle.cs
+  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.ErrorFunction.cs
+  libraries/core/src/Dracocephalum.Numerics/SpecialFunctionsF.ErrorFunctionF.cs
+  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctionsF.ExponentialF.cs
     From FreeBSD's lib/msun/src/s_erf.c, s_erff.c and e_expf.c.
 
     Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
@@ -28,7 +28,7 @@ terms, which the file that holds it states in its first lines:
     software is freely granted, provided that this notice
     is preserved.
 
-  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctions.ExponentialDouble.cs
+  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctions.Exponential.cs
     From FreeBSD's lib/msun/src/e_exp.c.
 
     Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
@@ -37,7 +37,7 @@ terms, which the file that holds it states in its first lines:
     software is freely granted, provided that this notice
     is preserved.
 
-  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctions.TrigonometricDouble.cs
+  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctions.Trigonometric.cs
     From the CORE-MATH project's src/binary64/sin/sin.c, cos/cos.c and
     sincos/sincos.c (https://core-math.gitlabpages.inria.fr/), under the
     MIT licence, whose text the file holds in full.
@@ -46,14 +46,14 @@ terms, which the file that holds it states in its first lines:
     cos.c: Copyright (c) 2026 Paul Zimmermann
     sincos.c: Copyright (c) 2026 Alexei Sibidanov <sibid@uvic.ca> and Paul Zimmermann
 
-  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.GammaDouble.cs
+  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.GammaFunction.cs
     From the CORE-MATH project's src/binary64/tgamma/tgamma.c
     (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
     whose text the file holds in full.
 
     Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
 
-  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.GammaSingle.cs
+  libraries/core/src/Dracocephalum.Numerics/SpecialFunctionsF.GammaFunctionF.cs
     From the CORE-MATH project's src/binary32/tgamma/tgammaf.c
     (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
     whose text the file holds in full.

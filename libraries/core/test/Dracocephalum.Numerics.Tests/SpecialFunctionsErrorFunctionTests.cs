@@ -183,8 +183,8 @@ public class SpecialFunctionsErrorFunctionTests
             var x = BitConverter.Int32BitsToSingle(bits[0]);
 
             // Act
-            var erf = BitConverter.SingleToInt32Bits(SpecialFunctions.Erf(x));
-            var erfc = BitConverter.SingleToInt32Bits(SpecialFunctions.Erfc(x));
+            var erf = BitConverter.SingleToInt32Bits(SpecialFunctionsF.Erf(x));
+            var erfc = BitConverter.SingleToInt32Bits(SpecialFunctionsF.Erfc(x));
 
             // Assert
             erf.ShouldBe(bits[1], $"erf of {x:R}");
@@ -198,8 +198,8 @@ public class SpecialFunctionsErrorFunctionTests
         // Act & Assert
         double.IsNaN(SpecialFunctions.Erf(double.NaN)).ShouldBeTrue();
         double.IsNaN(SpecialFunctions.Erfc(double.NaN)).ShouldBeTrue();
-        float.IsNaN(SpecialFunctions.Erf(float.NaN)).ShouldBeTrue();
-        float.IsNaN(SpecialFunctions.Erfc(float.NaN)).ShouldBeTrue();
+        float.IsNaN(SpecialFunctionsF.Erf(float.NaN)).ShouldBeTrue();
+        float.IsNaN(SpecialFunctionsF.Erfc(float.NaN)).ShouldBeTrue();
     }
 
     [Fact]
@@ -210,10 +210,10 @@ public class SpecialFunctionsErrorFunctionTests
         SpecialFunctions.Erf(double.NegativeInfinity).ShouldBe(-1.0);
         SpecialFunctions.Erfc(double.PositiveInfinity).ShouldBe(0.0);
         SpecialFunctions.Erfc(double.NegativeInfinity).ShouldBe(2.0);
-        SpecialFunctions.Erf(float.PositiveInfinity).ShouldBe(1.0F);
-        SpecialFunctions.Erf(float.NegativeInfinity).ShouldBe(-1.0F);
-        SpecialFunctions.Erfc(float.PositiveInfinity).ShouldBe(0.0F);
-        SpecialFunctions.Erfc(float.NegativeInfinity).ShouldBe(2.0F);
+        SpecialFunctionsF.Erf(float.PositiveInfinity).ShouldBe(1.0F);
+        SpecialFunctionsF.Erf(float.NegativeInfinity).ShouldBe(-1.0F);
+        SpecialFunctionsF.Erfc(float.PositiveInfinity).ShouldBe(0.0F);
+        SpecialFunctionsF.Erfc(float.NegativeInfinity).ShouldBe(2.0F);
     }
 
     [Fact]

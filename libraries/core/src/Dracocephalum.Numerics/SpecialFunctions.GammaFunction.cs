@@ -73,7 +73,7 @@ public static partial class SpecialFunctions
     /// nothing below minus 184.
     /// </para>
     /// </remarks>
-    internal static partial class GammaDouble
+    internal static partial class GammaFunction
     {
         // The product of the whole numbers up to each from nothing to 170,
         // rounded once: gamma of the whole number one above. They are not

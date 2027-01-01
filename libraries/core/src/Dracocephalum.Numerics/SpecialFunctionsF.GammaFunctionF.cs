@@ -31,7 +31,7 @@ using System.Runtime.CompilerServices;
 namespace Dracocephalum.Numerics;
 
 /// <content>The routine of one source file, nested in the class a caller uses.</content>
-public static partial class SpecialFunctions
+public static partial class SpecialFunctionsF
 {
     /// <summary>
     /// The gamma function in single precision, rounded correctly: the
@@ -61,7 +61,7 @@ public static partial class SpecialFunctions
     /// original's, as in double precision.
     /// </para>
     /// </remarks>
-    internal static class GammaSingle
+    internal static class GammaFunctionF
     {
         // The three terms of the series of gamma less one over the number,
         // for a number next to nothing.

@@ -44,7 +44,7 @@ public class PortedFunctionTests
         var given = PortedSingleFunction.All.ToDictionary(function => function.Name, function => function.Evaluate(0.75f), StringComparer.Ordinal);
 
         // Assert
-        given["Gamma"].ShouldBe(SpecialFunctions.Gamma(0.75f));
+        given["Gamma"].ShouldBe(SpecialFunctionsF.Gamma(0.75f));
     }
 
     [Fact]

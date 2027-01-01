@@ -11,7 +11,7 @@ namespace Dracocephalum.Numerics.Tests;
 /// </summary>
 public class FunctionTableTests
 {
-    private static readonly Type[] Classes = [typeof(ElementaryFunctions), typeof(SpecialFunctions)];
+    private static readonly Type[] Classes = [typeof(ElementaryFunctions), typeof(SpecialFunctions), typeof(ElementaryFunctionsF), typeof(SpecialFunctionsF)];
 
     [Fact]
     public void Table_WhenReadBesideTheLibrary_ShouldSayOfEachFunctionWhatIsBuilt()
@@ -58,6 +58,29 @@ public class FunctionTableTests
 
         // Assert
         missing.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(typeof(ElementaryFunctions), typeof(double))]
+    [InlineData(typeof(SpecialFunctions), typeof(double))]
+    [InlineData(typeof(ElementaryFunctionsF), typeof(float))]
+    [InlineData(typeof(SpecialFunctionsF), typeof(float))]
+    public void Classes_WhenTheirFunctionsAreListed_ShouldEachTakeNumbersOfOnePrecisionAlone(Type one, Type precision)
+    {
+        // Arrange: were a class to hold a function of both precisions, a
+        // whole number given as such would be taken as a number of single
+        // precision, and the gamma function of 170 would be infinity.
+        var functions = one.GetMethods(BindingFlags.Public | BindingFlags.Static);
+
+        // Act
+        var ofAnother = functions
+            .Where(method => method.GetParameters() is not [var first, ..] || first.ParameterType != precision)
+            .Select(method => method.ToString())
+            .ToList();
+
+        // Assert
+        functions.ShouldNotBeEmpty();
+        ofAnother.ShouldBeEmpty();
     }
 
     // Whether the library has a function of the name whose number is of

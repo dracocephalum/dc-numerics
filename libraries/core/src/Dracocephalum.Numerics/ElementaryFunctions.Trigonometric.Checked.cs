@@ -13,7 +13,7 @@ namespace Dracocephalum.Numerics;
 public static partial class ElementaryFunctions
 {
     /// <content>The part of a checked build.</content>
-    internal static partial class TrigonometricDouble
+    internal static partial class Trigonometric
     {
         static partial void CountExactWay() => ExactWayCount.Add();
     }

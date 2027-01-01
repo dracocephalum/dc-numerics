@@ -261,6 +261,20 @@ public class SpecialFunctionsGammaTests
     }
 
     [Fact]
+    public void Gamma_WhenGivenAWholeNumberAsSuch_ShouldBeTheFunctionOfDoublePrecision()
+    {
+        // Act: the language picks a function by the kind of number given.
+        // With a function of single precision beside this one it took a
+        // whole number for one of single precision, and gave infinity.
+        var sut = SpecialFunctions.Gamma(170);
+
+        // Assert: the product of the whole numbers up to 169, which only
+        // a double holds.
+        sut.ShouldBeOfType<double>();
+        sut.ShouldBe(4.269068009004705E+304);
+    }
+
+    [Fact]
     public void Gamma_WhenFirstCalled_ShouldBeMarkedToBeCompiledInFull()
     {
         // Arrange: the platform runs a method without the mark in a first,

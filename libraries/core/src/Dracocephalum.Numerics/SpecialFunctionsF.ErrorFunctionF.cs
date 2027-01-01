@@ -19,7 +19,7 @@ using System;
 namespace Dracocephalum.Numerics;
 
 /// <content>The routine of one source file, nested in the class a caller uses.</content>
-public static partial class SpecialFunctions
+public static partial class SpecialFunctionsF
 {
     /// <summary>
     /// The error function and its complement in single precision, as the C
@@ -42,10 +42,10 @@ public static partial class SpecialFunctions
     /// The original raises a floating-point flag where a result is not exact
     /// or is too small to hold. The platform reads no such flag, so the
     /// routine tells what it is given each one the original raises. The tails call the library's own
-    /// exponential, <see cref="ElementaryFunctions.ExponentialSingle"/>.
+    /// exponential, <see cref="ElementaryFunctionsF.ExponentialF"/>.
     /// </para>
     /// </remarks>
-    private static class ErrorFunctionSingle
+    private static class ErrorFunctionF
     {
         private const float Erx = 8.42697144e-01F; // 0x3f57bb00
         private const float Efx = 1.28379166e-01F; // 0x3e0375d4
@@ -280,7 +280,7 @@ public static partial class SpecialFunctions
             }
 
             var z = BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(x) & unchecked((int)0xffffe000));
-            return ElementaryFunctions.ExponentialSingle.Exp((-z * z) - 0.5625F, ref flags) * ElementaryFunctions.ExponentialSingle.Exp(((z - x) * (z + x)) + (r / d), ref flags) / x;
+            return ElementaryFunctionsF.ExponentialF.Exp((-z * z) - 0.5625F, ref flags) * ElementaryFunctionsF.ExponentialF.Exp(((z - x) * (z + x)) + (r / d), ref flags) / x;
         }
     }
 }
