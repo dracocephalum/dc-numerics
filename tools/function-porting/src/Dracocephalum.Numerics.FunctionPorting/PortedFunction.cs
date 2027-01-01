@@ -23,5 +23,6 @@ internal sealed record PortedFunction(string Name, string OriginalName, int Inpu
         new("Sin", "sin", 1, 1, (inputs, outputs) => outputs[0] = ElementaryFunctions.Sin(inputs[0])),
         new("Cos", "cos", 1, 1, (inputs, outputs) => outputs[0] = ElementaryFunctions.Cos(inputs[0])),
         new("SinCos", "sincos", 1, 2, (inputs, outputs) => (outputs[0], outputs[1]) = ElementaryFunctions.SinCos(inputs[0])),
+        new("Gamma", "tgamma", 1, 1, (inputs, outputs) => outputs[0] = SpecialFunctions.Gamma(inputs[0])),
     ];
 }

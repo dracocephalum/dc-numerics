@@ -3,19 +3,26 @@
 
 #nullable enable
 
+using System.Runtime.CompilerServices;
+
 namespace Dracocephalum.Numerics;
 
 /// <summary>
 /// The special functions of mathematics that the platform's own
 /// <see cref="System.Math"/> does not have, of one number each: the error
-/// function and its complement.
+/// function, its complement and the gamma function.
 /// </summary>
 /// <remarks>
 /// <para>
-/// Each is the routine of a C library in long and wide use, ported as it
-/// stands, so that a result is what a program built with that library
-/// gets. A function of a number in single precision is the library's own
-/// routine for single precision, every step taken in it. A caller that
+/// The gamma function is rounded correctly: the number its type can hold
+/// that is nearest the true value, for every number.
+/// </para>
+/// <para>
+/// The error function and its complement are each the routine of a C
+/// library in long and wide use, ported as it stands, so that a result is
+/// what a program built with that library gets. Of a number in single
+/// precision each is that library's own routine for single precision,
+/// every step taken in it. A caller that
 /// wants the nearest single-precision value takes the function in double
 /// precision and converts its result, which is nearer than the routine
 /// for single precision is.
@@ -63,6 +70,31 @@ public static partial class SpecialFunctions
         var none = default(NullFloatingPointStatusFlagSink);
         return ErrorFunctionSingle.Erfc(x, ref none);
     }
+
+    /// <summary>Gives the gamma function of a number, rounded correctly: the product of the whole numbers below a whole number, and what joins those for every other.</summary>
+    /// <param name="x">The number.</param>
+    /// <returns>
+    /// The number nearest gamma(x) that the type can hold. Infinity for a
+    /// number from a little over 171, and of its sign for nothing; not a
+    /// number for a whole number below nothing, for the infinity below
+    /// nothing, and where <paramref name="x"/> is not one.
+    /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static double Gamma(double x)
+    {
+        // Compiled in full at its first call, as every function of one
+        // number rounded correctly is: docs/rules/porting-a-function.md.
+        var none = default(NullFloatingPointStatusFlagSink);
+        return GammaDouble.Gamma(x, ref none);
+    }
+
+    /// <summary>Gives the gamma function of a number, rounded correctly, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number whose gamma a double does not hold in full; overflow where it is past the largest number; underflow where it is too small to hold in full; division by nothing for nothing; and invalid for a whole number below nothing, for the infinity below nothing and for a signaling value that is not a number.</param>
+    /// <returns>gamma(x), as <see cref="Gamma(double)"/> gives it.</returns>
+    internal static double Gamma<TFlags>(double x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointStatusFlagSink => GammaDouble.Gamma(x, ref flags);
 
     /// <summary>Gives the error function of a number, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>

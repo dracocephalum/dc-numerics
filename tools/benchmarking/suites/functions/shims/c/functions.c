@@ -7,6 +7,8 @@
    SINCOS are the names the library gives them, and those of the
    CORE-MATH project where none is said. With VECTOR they are functions
    of two numbers at once, as a processor of the Arm kind takes them.
+   GAMMA is the gamma function where the library has one: the shim says
+   it has none of a library that is built with no name for it.
 
    A case is a function, the kind; how many numbers, and the whole
    numbers they lie between. The numbers are the driver's generator's,
@@ -18,7 +20,8 @@
    size its draw falls on, of either sign in turn, so that the sizes are
    spread evenly. A three has each number next to a quarter turn: away
    from it by a size that goes from two to the minus 10th down to two to
-   the minus 40th and round again, either side in turn. */
+   the minus 40th and round again, either side in turn. A four has each
+   number the whole number its draw falls on. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,6 +32,7 @@
 #define SIN cr_sin
 #define COS cr_cos
 #define SINCOS cr_sincos
+#define GAMMA cr_tgamma
 #endif
 
 #ifdef VECTOR
@@ -43,6 +47,14 @@ extern CALLED void SINCOS (float64x2_t, double *, double *);
 extern double SIN (double);
 extern double COS (double);
 extern void SINCOS (double, double *, double *);
+#ifdef GAMMA
+#define HAS_GAMMA 1
+extern double GAMMA (double);
+#endif
+#endif
+
+#ifndef HAS_GAMMA
+#define HAS_GAMMA 0
 #endif
 
 #define MODULUS 2147483647LL
@@ -88,6 +100,10 @@ static void evaluate (int function, const double *x, double *y, long count)
     for (long i = 0; i < count; i++) y[i] = SIN (x[i]);
   else if (function == 1)
     for (long i = 0; i < count; i++) y[i] = COS (x[i]);
+#ifdef GAMMA
+  else if (function == 3)
+    for (long i = 0; i < count; i++) y[i] = GAMMA (x[i]);
+#endif
   else
     for (long i = 0; i < count; i++) SINCOS (x[i], &y[2 * i], &y[2 * i + 1]);
 }
@@ -112,10 +128,11 @@ int main (void)
       long long seed, minimum, count, low, high, turns = 0;
       int read = sscanf (line, "%15s %d %31s %31s %31s %lld %lld %d %lld %lld %lld %lld",
                          word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high, &turns);
-      int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2 : -1;
-      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns < 1 || turns > 3)) || strcmp (word, "case") != 0
+      int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2
+                     : HAS_GAMMA && !strcmp (kind, "gamma") ? 3 : -1;
+      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns < 1 || turns > 4)) || strcmp (word, "case") != 0
           || (turns == 2 && (low < -1000 || high > 1000)))
-        printf ("error %d the line is no case of three numbers, or of three and a one, a two or a three, that this shim times\n", number);
+        printf ("error %d the line is no case of three numbers, or of three and a one, a two, a three or a four, that this shim times\n", number);
       else if (strcmp (generator, "lehmer") != 0)
         printf ("error %d the generator is not one this shim has\n", number);
       else if (strcmp (type, "double") != 0 || function < 0)
@@ -158,6 +175,8 @@ int main (void)
                   volatile double turn = whole * 1.5707963267948966;
                   x[i] = (i & 1) == 0 ? turn + away : turn - away;
                 }
+              else if (parameters == 4 && turns == 4)
+                x[i] = whole;
               else
                 x[i] = parameters == 4 ? whole * 1.5707963267948966 : (double) low + scaled;
               take (&first, &second, x[i]);

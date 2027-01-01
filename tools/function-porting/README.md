@@ -26,9 +26,12 @@ not to be typed:
   first. A double is read from the hexadecimal the source writes it in,
   written as the shortest decimal that reads back to it, and read back
   to see that it does. Each member says the source's name and line.
-  What the tool does not take, a table of a type of several parts or a
-  number the source works out, it says in a remark where the member
-  would be, and that is the porter's to write.
+  What the tool does not take, a number the source works out, it says
+  in a remark where the member would be, and that is the porter's to
+  write. A table of a type of several parts, and a number written in
+  the middle of a statement, it passes over without a word:
+  [`docs/rules/porting-a-function.md`](../../docs/rules/porting-a-function.md)
+  says how those are taken.
 
 A port is right when it gives, of every case in that list, the bits the
 original gives. The tool holds it to that:
@@ -53,10 +56,13 @@ number, none of them has one wrong that the others have right.
   `native/spread.c`. The numbers are made there and here the same way,
   of whole numbers alone, so they do not pass between the two: numbers
   of any size, numbers spread evenly, small ones, numbers next to a
-  multiple of a quarter turn and the doubles nearest whole ones, and
-  the same of numbers too large to be brought into range in doubles.
-  LLVM's library is fetched as it was at one commit, its C library's
-  folder alone, and is kept nowhere else.
+  multiple of a quarter turn and the doubles nearest whole ones, the
+  same of numbers too large to be brought into range in doubles, and,
+  for the gamma function, numbers spread over where it is neither past
+  the largest number nor nothing, and numbers next to a whole one
+  there. LLVM's library is fetched as it was at one commit, its C
+  library's folder alone, and is kept nowhere else. A function it has
+  none of is held against the original alone.
 - **`map`** draws how often the sine and the cosine take their slow,
   exact way, by the size of a number and how far it is from the nearest
   multiple of pi over two: the library counts each time it does,
@@ -115,6 +121,10 @@ clone of the original to take the commit from.
 
 ## Notes
 
+- **A value that is no number is held as one value**, whatever its
+  bits, in the hardest cases and in a fingerprint. Where the original
+  divides nothing by nothing, the processor sets the value's sign: set
+  on x64, clear on Arm. The library gives one value on both.
 - **The original is fetched, never kept.** It is its authors', under the
   MIT licence, and is taken from where they publish it into the folder
   worked in. Nothing of it is in this repository but what a port holds,

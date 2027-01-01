@@ -16,6 +16,9 @@ public class FunctionShimTests
     [InlineData("case 1 double sin lehmer 1 1 3 64 -10 10", "1111669783.1230645303", "899603086.146460960")]
     [InlineData("case 1 double cos lehmer 7 1 3 64 -1000000 1000000", "540390219.591806384", "1917770430.1075525790")]
     [InlineData("case 1 double sincos lehmer 3 1 3 64 4294967296 1099511627776", "1973447710.1655238902", "1724411711.942850675")]
+    [InlineData("case 1 double gamma lehmer 5 1 3 64 -3 4", "1254721869.1098672503", "1253371798.1921437842")]
+    [InlineData("case 1 double gamma lehmer 9 1 4 64 1 171 4", "629157165.1618082367", "786615441.727412678")] // whole numbers
+    [InlineData("case 1 double gamma lehmer 9 1 4 64 -110 -2 2", "98806993.1558708496", "818452600.2120949190")] // small, of sizes spread evenly
     public void Run_OfTheLibrarysFunctions_ShouldWorkOnTheOriginalsNumbersAndGiveItsBits(string line, string checksumOfNumbers, string checksumOfResults)
     {
         // Act
@@ -31,6 +34,7 @@ public class FunctionShimTests
     [Theory]
     [InlineData("case 1 double sin lehmer 1 1 3 64 -10 10", "1111669783.1230645303")]
     [InlineData("case 1 double sincos lehmer 3 1 3 64 4294967296 1099511627776", "1973447710.1655238902")]
+    [InlineData("case 1 double gamma lehmer 5 1 3 64 -3 4", "1254721869.1098672503")] // the system's C library's, the platform having none
     public void Run_OfTheSystemsFunctions_ShouldWorkOnTheSameNumbers(string line, string checksumOfNumbers)
     {
         // Act
@@ -103,6 +107,23 @@ public class FunctionShimTests
         var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
         ShimProtocol.ParseAnswer(lines[1], 1, out var failure).ShouldBeNull();
         failure.ShouldNotBeNull().ShouldContain(reason);
+    }
+
+    [Fact]
+    public void Run_OfThePlatformsVectorsAndTheGammaFunction_ShouldSayItHasNone()
+    {
+        // Arrange
+        using var input = new StringReader("case 1 double gamma lehmer 5 1 3 64 -3 4" + Environment.NewLine);
+        using var output = new StringWriter();
+
+        // Act
+        FunctionShim.Run<SystemVectorFunctions>(input, output);
+
+        // Assert: the driver leaves a contender out of a case it says it
+        // cannot take.
+        var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        ShimProtocol.ParseAnswer(lines[1], 1, out var failure).ShouldBeNull();
+        failure.ShouldNotBeNull().ShouldContain("no gamma function");
     }
 
     // A contender's answer to one case.

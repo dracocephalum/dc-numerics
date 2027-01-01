@@ -59,4 +59,8 @@ internal readonly struct SystemVectorFunctions : IFunctions
             (both[2 * index], both[(2 * index) + 1]) = (sine.ToScalar(), cosine.ToScalar());
         }
     }
+
+    /// <inheritdoc/>
+    public static void Gamma(ReadOnlySpan<double> x, Span<double> gammas) =>
+        throw new ShimException("the platform has no gamma function of a vector");
 }

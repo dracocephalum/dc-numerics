@@ -94,4 +94,118 @@ public class PairArithmeticTests
     }
 
     private static double PowerOfTwo(int power) => Math.ScaleB(1.0, power);
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AddPairsOfAnySize_WhenEitherHighPartIsTheLarger_ShouldGiveTheSameSum(bool isLargerFirst)
+    {
+        // Arrange: one and two to the 30th, whose sum a double holds, and
+        // two low parts far below.
+        var (smallHigh, smallLow) = (1.0, Math.ScaleB(1, -60));
+        var (largeHigh, largeLow) = (Math.ScaleB(1, 30), Math.ScaleB(1, -61));
+
+        // Act
+        var high = isLargerFirst
+            ? PairArithmetic.AddPairsOfAnySize(largeHigh, largeLow, smallHigh, smallLow, out var low)
+            : PairArithmetic.AddPairsOfAnySize(smallHigh, smallLow, largeHigh, largeLow, out low);
+
+        // Assert
+        high.ShouldBe(Math.ScaleB(1, 30) + 1);
+        low.ShouldBe(Math.ScaleB(1, -60) + Math.ScaleB(1, -61));
+    }
+
+    [Fact]
+    public void AddPairsOfAnySize_WhenTheSumOfTheHighPartsLeavesSomethingOut_ShouldKeepItWhicheverIsTheLarger()
+    {
+        // Arrange: one and two to the 60th, whose sum no double holds: the
+        // one is left out of the high part and is to be in the low.
+        // Act
+        var high = PairArithmetic.AddPairsOfAnySize(1.0, 0.0, Math.ScaleB(1, 60), 0.0, out var low);
+
+        // Assert
+        high.ShouldBe(Math.ScaleB(1, 60));
+        low.ShouldBe(1.0);
+    }
+
+    [Fact]
+    public void MultiplyPairByDouble_WhenTheProductWithTheHighPartIsNotExact_ShouldGiveWhatItLeftOutAndTheProductWithTheLow()
+    {
+        // Arrange: (1 + 2^-30) times (1 + 2^-31 + 2^-70).
+        var x = 1 + Math.ScaleB(1, -30);
+        var high = 1 + Math.ScaleB(1, -31);
+        var low = Math.ScaleB(1, -70);
+
+        // Act
+        var productHigh = PairArithmetic.MultiplyPairByDouble(x, high, low, out var productLow);
+
+        // Assert: the product of the two high parts is 1 + 2^-30 + 2^-31
+        // + 2^-61, whose last term a double cannot hold beside the first.
+        productHigh.ShouldBe(1 + Math.ScaleB(1, -30) + Math.ScaleB(1, -31));
+        productLow.ShouldBe(Math.ScaleB(1, -61) + Math.ScaleB(1, -70) + Math.ScaleB(1, -100));
+    }
+
+    [Fact]
+    public void MultiplyPairsInFull_WhenBothHaveLowParts_ShouldKeepTheProductOfTheTwoLowParts()
+    {
+        // Arrange: (1 + 2^-30 + 2^-70) times (1 + 2^-31 + 2^-40 * 2^-31),
+        // the second's low part 2^-71.
+        var (xh, xl) = (1 + Math.ScaleB(1, -30), Math.ScaleB(1, -70));
+        var (yh, yl) = (1 + Math.ScaleB(1, -31), Math.ScaleB(1, -71));
+
+        // Act
+        var high = PairArithmetic.MultiplyPairsInFull(xh, xl, yh, yl, out var low);
+
+        // Assert: what the product of the high parts leaves out, 2^-61;
+        // the two cross products, 2^-70 + 2^-101 and 2^-71 + 2^-101; and
+        // the product of the low parts, 2^-141, which is below what the
+        // low part holds beside the rest.
+        high.ShouldBe(1 + Math.ScaleB(1, -30) + Math.ScaleB(1, -31));
+        low.ShouldBe(Math.ScaleB(1, -61) + Math.ScaleB(1, -70) + Math.ScaleB(1, -71) + Math.ScaleB(1, -100));
+    }
+
+    [Fact]
+    public void EvaluatePairs_WhenATermHasALowPart_ShouldCarryItThroughThePowers()
+    {
+        // Arrange: 1 + 2x + (3 + 2^-60)x^2 at two.
+        ReadOnlySpan<double> terms = [1, 0, 2, 0, 3, Math.ScaleB(1, -60)];
+        var low = 0.0;
+
+        // Act
+        var high = PairArithmetic.EvaluatePairs(2, terms, ref low);
+
+        // Assert
+        high.ShouldBe(17);
+        low.ShouldBe(Math.ScaleB(1, -58));
+    }
+
+    [Fact]
+    public void EvaluatePairs_WhenSomethingIsGivenForTheLastTerm_ShouldAddItToThatTerm()
+    {
+        // Arrange: 1 + (2 + 2^-60)x at four.
+        ReadOnlySpan<double> terms = [1, 0, 2, 0];
+        var low = Math.ScaleB(1, -60);
+
+        // Act
+        var high = PairArithmetic.EvaluatePairs(4, terms, ref low);
+
+        // Assert
+        high.ShouldBe(9);
+        low.ShouldBe(Math.ScaleB(1, -58));
+    }
+
+    [Fact]
+    public void EvaluatePairsAtPair_WhenTheNumberHasALowPart_ShouldCarryItIntoTheResult()
+    {
+        // Arrange: 8 + 2x at two and 2^-60.
+        ReadOnlySpan<double> terms = [8, 0, 2, 0];
+        var low = 0.0;
+
+        // Act
+        var high = PairArithmetic.EvaluatePairsAtPair(2, Math.ScaleB(1, -60), terms, ref low);
+
+        // Assert
+        high.ShouldBe(12);
+        low.ShouldBe(Math.ScaleB(1, -59));
+    }
 }

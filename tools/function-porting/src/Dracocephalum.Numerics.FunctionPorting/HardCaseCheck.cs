@@ -43,8 +43,14 @@ internal static class HardCaseCheck
             for (var index = 0; index < outputs.Length; index++)
             {
                 // By the bits, so that a value that is no number, and the
-                // sign of nothing, are held as any other.
-                isSame &= BitConverter.DoubleToUInt64Bits(outputs[index]) == BinaryPrimitives.ReadUInt64LittleEndian(expected[(index * sizeof(double))..]);
+                // sign of nothing, are held as any other. The sign of a
+                // value that is no number is left out: where the original
+                // divides nothing by nothing the processor sets it, one
+                // way on x64 and the other on Arm, and the library gives
+                // one on both.
+                var given = BitConverter.DoubleToUInt64Bits(outputs[index]);
+                var held = BinaryPrimitives.ReadUInt64LittleEndian(expected[(index * sizeof(double))..]);
+                isSame &= given == held || (double.IsNaN(outputs[index]) && given << 1 == held << 1);
             }
 
             if (!isSame && differing++ < ToldCount)

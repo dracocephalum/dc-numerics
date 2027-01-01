@@ -11,6 +11,8 @@
          and is compiled again in the background a while later, which may
          fall in the middle of a case. -->
     <TieredCompilation>false</TieredCompilation>
+    <!-- The system's gamma function is called by its address. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

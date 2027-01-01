@@ -4,8 +4,8 @@ The functions of one number, in two classes named by what mathematics
 calls them: `ElementaryFunctions`, today the sine, the cosine and the
 exponential, which the platform has but not with the same result on
 every machine; and
-`SpecialFunctions`, today the error function and its complement, which
-the platform does not have. Each decision is a heading that states it.
+`SpecialFunctions`, today the error function, its complement and the
+gamma function, which the platform does not have. Each decision is a heading that states it.
 
 ## A function is the routine of a C library in long use, ported as it stands
 
@@ -382,6 +382,133 @@ come and no mending of these.
 - **The exponential is still the older port**, within one unit in the
   last place and not rounded correctly, until it is taken from the same
   source.
+
+## The gamma function in double precision is rounded correctly, ported from the CORE-MATH project
+
+`Gamma` of a double is the routine of the project's `tgamma.c`, and
+gives the number a `double` can hold that is nearest the true value,
+for every number. The platform has no gamma function, so until this
+one a program had the system's C library's or none.
+
+- **What the routine does.** Each stretch of numbers has a quick way,
+  worked in numbers held as two doubles, that gives its result with a
+  bound on its error; where both ends of the bound round to one double
+  that is the answer, and where they do not it is worked out again in
+  three doubles.
+  - *Below a quarter in size*: one over the number and a series. Below
+    two to the minus 112th it is one over the number outright.
+  - *From minus three to four*: a series about three and a half, of the
+    number brought there a whole step at a time, over the product of
+    the numbers it stepped across.
+  - *Past four*: the exponential of the logarithm of gamma, which is a
+    series in one over the number, longer up to eleven and a half.
+  - *Below minus three*: pi over the gamma of one less the number and
+    the sine of pi times it.
+  - *A whole number above nothing*: the product of the whole numbers
+    below it, read from a table.
+  - *What has no ordinary result*: from a little over 171 it is past
+    the largest number; below minus 184 it is nothing, with the sign
+    gamma has there; nothing has the infinity of its sign; a whole
+    number below nothing has none.
+- **The logarithm, the exponential and the sine in it are the
+  routine's own**, each to more bits than a function of a double gives,
+  and none is a function a caller has. Porting `Log`, `Exp` or `SinPi`
+  later replaces nothing here.
+- **Where it is slow was told before it was measured, and it is
+  nowhere.** Every bound of the routine is a share of its result, and
+  the function has no nought, only poles, where its result is large.
+  Counted over 20,000 numbers of each of nine kinds, the exact way is
+  taken for 6 or 7 in a thousand below a quarter in size and for at
+  most 5 in ten thousand of every other kind, next to a whole number and half way
+  between two among them. A test holds each kind under one in a
+  hundred.
+- **The tests name the numbers a quick way gives up on.** A quick way
+  settles all but one number in some tens of thousands, so 50,000
+  numbers spread evenly hold none, and a fingerprint of them passed
+  with a stretch's giving up taken out. Sixty numbers of the original's
+  hardest cases, ten of each stretch, are held with what the original
+  gives of them, and so is every one of the 57 numbers the original
+  keeps in a table because its exact way cannot settle them. Each
+  place a quick way gives up, and the table, was broken in turn and a
+  test failed.
+- **Gamma of a whole number is read from a table, which is the
+  library's and not the original's.** The original multiplies its way
+  up to the number in two doubles, a hundred nanoseconds and more, and
+  a program that wants the product of whole numbers asks for little
+  else. There are 171 such results below the largest number, so they
+  are a table: each the product worked out in whole numbers of any
+  size and rounded once, written by a script and not typed.
+  - *It settles only what is proven*: the product of whole numbers is
+    exact in whole numbers, and rounding it once is what rounding
+    correctly is. A test works each out again, with none of the
+    library's arithmetic, and fails with one digit of the table
+    changed.
+  - *It gives what the original gives*: the original's hardest cases
+    and the numbers next to whole ones hold whole numbers, and none
+    differs.
+  - *When the original changes* there is nothing to lay it beside: the
+    table is of mathematics and not of the routine.
+- **A value that is no number has one sign here.** Of a whole number
+  below nothing and of the infinity below nothing the original divides
+  nothing by nothing, and the processor sets the sign of what that
+  gives: set on x64, clear on Arm. The library gives the one with its
+  sign clear on both, and the checks hold such a value as one value.
+- **What the source writes out in its file is `PairArithmetic`'s**:
+  the sum of two pairs whichever is the larger, the product of a pair
+  and a double, the product of two pairs in full, and a polynomial
+  whose terms are pairs, of a double and of a pair. The next source
+  that writes them out takes them from there.
+- **Held to the original** on three hosted machines, Linux on x64 and
+  on Arm64 and macOS on Arm: its 1,091,076 hardest cases, of which none
+  differs, and 412,876,800 numbers of nine kinds, in 6,300 blocks of
+  which none differs. Two kinds were added for it, numbers spread over
+  where gamma is neither past the largest number nor nothing, and
+  numbers next to a whole one there. LLVM's C library has no gamma
+  function of a double, so there is no second library to hold it
+  against, as the sine and the cosine have.
+- **How fast it is**, by the suite `functions` on hosted machines: the
+  nanoseconds one call takes, and that over the original's built by
+  the C compiler for the same processor. The system's own is its C
+  library's, which is rounded correctly nowhere.
+
+  | Numbers | Linux x64 | Linux Arm64 | Windows x64 |
+  |---|---|---|---|
+  | between one and three | 50, 1.20 | 45, 1.22 | 39, 0.97 |
+  | between minus three and four | 53, 1.13 | 49, 1.18 | 41, 1.08 |
+  | between four and twelve | 60, 0.99 | 46, 1.20 | 51, 1.39 |
+  | between twelve and 171 | 54, 1.00 | 41, 1.24 | 43, 1.22 |
+  | between minus 170 and minus three | 71, 1.14 | 59, 1.24 | 57, 1.23 |
+  | small, of sizes spread evenly | 27, 1.25 | 25, 1.38 | 20, 1.32 |
+  | whole, from one to 171 | 5, 0.05 | 4, 0.03 | 5, 0.04 |
+
+  - *The bits are the original's* in every case on every machine: the
+    suite's sums of the two's results are one.
+  - *Against each system's own*: on Linux it takes 0.35 to 0.74 of the
+    time on x64, and on Arm64 0.50 to 1.22 of it. On Windows the
+    system's is quicker for a number up to twelve, where the library
+    takes 1.27 to 1.56 of its time, and is some thirty times slower
+    past that. Of a whole number the library takes a twentieth of any
+    system's time and under.
+
+### Trade-offs taken with the gamma function
+
+- **The table of whole numbers is the library's to keep**, 171 doubles
+  that the original has not: taken since it is of mathematics alone,
+  proven by working each out, and many times quicker.
+- **The port takes up to two fifths longer than the original**: a
+  fifth to two fifths on Arm64, and on x64 from level to two fifths. It is what the platform's
+  compiler leaves of it, as of the sine, and is the round of tuning's.
+- **The quick ways call the routine's logarithm, exponential and sine
+  as the original does**, each a call, where the rule of porting has
+  nothing kept across a call. Writing them into their callers is the
+  round of tuning's too.
+- **One product of a pair and a double serves the quick ways and the
+  exact one**, with its sum fused as a C compiler makes of it, where
+  the rule has an exact way fused only as the original writes it. The
+  original built for a processor that fuses is built so throughout,
+  and the port is held to it on such a one.
+- **Nothing holds it but the original**: no other library rounded
+  correctly has the function in this precision.
 
 ## A function in single precision is the routine for single precision
 

@@ -29,4 +29,13 @@ internal readonly struct LibraryFunctions : IFunctions
             (both[2 * index], both[(2 * index) + 1]) = ElementaryFunctions.SinCos(x[index]);
         }
     }
+
+    /// <inheritdoc/>
+    public static void Gamma(ReadOnlySpan<double> x, Span<double> gammas)
+    {
+        for (var index = 0; index < x.Length; index++)
+        {
+            gammas[index] = SpecialFunctions.Gamma(x[index]);
+        }
+    }
 }

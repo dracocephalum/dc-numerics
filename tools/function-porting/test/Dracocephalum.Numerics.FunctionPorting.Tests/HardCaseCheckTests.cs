@@ -57,6 +57,35 @@ public class HardCaseCheckTests
     }
 
     [Fact]
+    public void Compare_WhenACaseHoldsNoNumberOfTheOtherSign_ShouldFindItTheSame()
+    {
+        // Arrange: nothing over nothing is no number with its sign set on
+        // one processor and clear on another.
+        var function = new PortedFunction("Same", "same", 1, 1, (inputs, outputs) => outputs[0] = inputs[0]);
+        var cases = Write(double.NaN, BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(double.NaN) ^ (1UL << 63)));
+
+        // Act
+        var result = HardCaseCheck.Compare(function, cases);
+
+        // Assert
+        result.DifferingCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Compare_WhenACaseHoldsNoNumberOfOtherBits_ShouldCountIt()
+    {
+        // Arrange
+        var function = new PortedFunction("Same", "same", 1, 1, (inputs, outputs) => outputs[0] = inputs[0]);
+        var cases = Write(double.NaN, BitConverter.UInt64BitsToDouble(BitConverter.DoubleToUInt64Bits(double.NaN) | 1UL));
+
+        // Act
+        var result = HardCaseCheck.Compare(function, cases);
+
+        // Assert
+        result.DifferingCount.ShouldBe(1);
+    }
+
+    [Fact]
     public void Compare_WhenManyCasesDiffer_ShouldTellTheFirstFewAndCountAll()
     {
         // Arrange
