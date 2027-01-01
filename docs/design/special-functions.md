@@ -129,6 +129,26 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     one call made last. Were each asked and mended in turn, what the
     quick way holds would have to outlast a call, and the compiler
     would save registers for it on the way in, on every call.
+- **Each is compiled in full at its first call**, the public function
+  and each method of the rare work. The platform first compiles a
+  method quickly and without optimization, and in full only once it has
+  been called thirty times and a tenth of a second has then passed with
+  nothing new compiled. A program that runs briefly, or keeps meeting
+  new code, runs that first form for most of its life, and a system's
+  own function, which the platform's is, was compiled before the
+  program began.
+  - *Seen in a translated library's tests*, a few hundred short
+    programs: with these functions in place of the system's, the whole
+    took 1.045 of its time, and one program 1.66.
+  - *Measured on four hosted machines*, each function called from a
+    method the platform had not yet compiled in full, against the
+    system's own called the same way: the sine took 2.2 to 6.3 times
+    as long and the two at once 2.9 to 6.7 times; marked so, 0.74 to
+    1.20 and 0.97 to 1.52.
+  - *It costs a program that runs long nothing.* A caller compiled in
+    full still has the function written in line, the same code as
+    before: 0.47 to 0.72 of the system's for the sine on those
+    machines, with or without the mark.
 
 ### Trade-offs taken with a function rounded correctly
 

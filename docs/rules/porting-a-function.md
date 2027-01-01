@@ -114,6 +114,16 @@ changes a bit of a result.
   saved on the way in, on every call.
 - **The public function holds the quick way itself**, marked to be
   written in line, so that a caller makes one call and not two.
+- **The public function is compiled in full at its first call**, and so
+  is each method marked never to be written in line:
+  `MethodImplOptions.AggressiveOptimization`, beside the other mark
+  where there is one. The platform compiles a method quickly and
+  without optimization first, and in full only after thirty calls and a
+  tenth of a second in which nothing new was compiled; a program that
+  runs briefly, or keeps meeting new code, would run the first form for
+  most of its life, at several times the cost of the system's own
+  function. A caller compiled in full still has the function written
+  in line. `docs/design/special-functions.md` has the figures.
 - **The tables of the quick way are one table**, one after another, so
   that the code holds one address and moves an index once to reach a
   row.
@@ -140,3 +150,10 @@ What a function of one number adds to it:
   hosted machines are two processors.
 - **On the hosted machines**, each another processor and another
   system's library, by the suite `functions`.
+- **Before the platform has compiled the caller in full, too.** The
+  suite times a function once every method is compiled in full, which
+  a short program never reaches. What such a program pays is timed
+  apart: the function called from a method never written in line, in a
+  run with `DOTNET_TC_CallCountingDelayMs` set to an hour, which holds
+  the full compilation back, against the system's own called the same
+  way.

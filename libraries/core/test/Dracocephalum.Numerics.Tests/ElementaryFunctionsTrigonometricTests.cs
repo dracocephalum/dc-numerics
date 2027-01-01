@@ -1,3 +1,4 @@
+using System.Reflection;
 using Shouldly;
 
 namespace Dracocephalum.Numerics.Tests;
@@ -170,6 +171,24 @@ public class ElementaryFunctionsTrigonometricTests
 
         // Assert
         (BitConverter.DoubleToUInt64Bits(sine), BitConverter.DoubleToUInt64Bits(cosine)).ShouldBe((expectedSine, expectedCosine));
+    }
+
+    [Theory]
+    [InlineData(nameof(ElementaryFunctions.Sin))]
+    [InlineData(nameof(ElementaryFunctions.Cos))]
+    [InlineData(nameof(ElementaryFunctions.SinCos))]
+    public void Functions_WhenFirstCalled_ShouldBeMarkedToBeCompiledInFull(string name)
+    {
+        // Arrange: the platform runs a method without the mark in a first,
+        // unoptimized form until it has been called often and the program
+        // has gone quiet, which a short program never does.
+        var function = typeof(ElementaryFunctions).GetMethod(name, [typeof(double)]);
+
+        // Act
+        var marks = function.ShouldNotBeNull().MethodImplementationFlags;
+
+        // Assert
+        marks.HasFlag(MethodImplAttributes.AggressiveOptimization).ShouldBeTrue();
     }
 
     [Theory]

@@ -3,6 +3,8 @@
 
 #nullable enable
 
+using System.Runtime.CompilerServices;
+
 namespace Dracocephalum.Numerics;
 
 /// <summary>
@@ -33,6 +35,10 @@ public static partial class ElementaryFunctions
     /// <summary>Gives the sine of a number, rounded correctly.</summary>
     /// <param name="x">The number, an angle in radians, of any size.</param>
     /// <returns>The number nearest sin(x) that the type can hold; <paramref name="x"/> itself where it is nothing, with its sign; and not a number where <paramref name="x"/> is not one or is infinite.</returns>
+    // Compiled in full at its first call: a program that runs briefly, or
+    // keeps meeting new code, would run its first, unoptimized form for most
+    // of its life; docs/rules/porting-a-function.md has the figures.
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static double Sin(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
@@ -42,6 +48,7 @@ public static partial class ElementaryFunctions
     /// <summary>Gives the cosine of a number, rounded correctly.</summary>
     /// <param name="x">The number, an angle in radians, of any size.</param>
     /// <returns>The number nearest cos(x) that the type can hold; and not a number where <paramref name="x"/> is not one or is infinite.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static double Cos(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
@@ -51,6 +58,7 @@ public static partial class ElementaryFunctions
     /// <summary>Gives the sine and the cosine of a number, each rounded correctly, for less than the two cost apart.</summary>
     /// <param name="x">The number, an angle in radians, of any size.</param>
     /// <returns>What <see cref="Sin(double)"/> and <see cref="Cos(double)"/> give of <paramref name="x"/>, but where it is not a number or is infinite, where both are the same value that is not a number.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static (double Sin, double Cos) SinCos(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
