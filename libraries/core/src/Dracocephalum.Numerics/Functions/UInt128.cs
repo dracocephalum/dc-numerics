@@ -28,7 +28,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Dracocephalum.Numerics;
+namespace Dracocephalum.Numerics.Functions;
 
 /// <summary>
 /// The library's own whole number of 128 bits that is not below nothing,

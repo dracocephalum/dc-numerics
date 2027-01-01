@@ -24,7 +24,8 @@ give one. It is the platform's own way, `Math` beside `MathF`.
   the double there is to take.
 - **A routine follows the same rule**: `GammaFunction` is of double
   precision and `GammaFunctionF` of single, `Exponential` and
-  `ExponentialF`, `ErrorFunction` and `ErrorFunctionF`.
+  `ExponentialF`, `ErrorFunction` and `ErrorFunctionF`, each a class of
+  the namespace `Functions`.
 - **A test holds it**: each of the four classes has functions of its
   own precision alone.
 - **A translator knows the kind of every number** and names the class
@@ -105,7 +106,7 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
   started by hand and run again after any change to a port.
 - **One class for three source files.** The original keeps the tables
   in each of `sin.c`, `cos.c` and `sincos.c`; here they are once, in
-  `ElementaryFunctions.Trigonometric.cs`, with what the three
+  `Functions/Trigonometric.cs`, with what the three
   share: the two ways a number is brought down, and the working out
   again. The file opens with the notices of all three.
 - **The arithmetic of a number held as two doubles is a class of its
@@ -588,14 +589,26 @@ polynomials fitted for it.
   library computes in double precision and converts, as the library
   does.
 
-## A routine is a private class nested in the class a caller uses
+## A routine is a class of the namespace `Functions`, which no caller sees
 
-Each ported source file is one nested class, in a file of its own named
-for both: `ElementaryFunctions.Exponential.cs`. The files of one
-family lie together, a routine is reached through its public class and
-no other way, and each file still opens with the notice of the one
-source it is ported from. The exponential's two are internal and not
-private, since the special functions are built on them.
+Each ported source file is one internal class of
+`Dracocephalum.Numerics.Functions`, in a file of its name in the folder
+`Functions`: `Exponential.cs`, `GammaFunctionF.cs`. Each file opens with
+the notice of the source it is ported from. The four classes a caller
+uses are in the library's own namespace, each a thin front over the
+routines.
+
+- **What the routines share lies with them**: the arithmetic of a
+  number held as two doubles, the whole number of 128 bits, and the
+  count of the exact way. The library's `UInt128` has the platform's
+  name on purpose, and is now taken for it in that namespace alone.
+- **Why not nested in the class a caller uses**, as they were: a
+  routine then had two names, `ElementaryFunctionsF.ExponentialF`, and
+  one routine reached another through a class meant for callers, as
+  the error function reaches the exponential.
+- **A routine may now be reached from anywhere in the library**, where
+  most were private to their class. Nothing outside the library sees
+  one either way.
 
 ## A function tells the flags it raises to a struct given by its type
 

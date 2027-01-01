@@ -35,19 +35,19 @@ or for the functions that share a source's tables.
      of C kept outside the tree, and that file is given to the tool.
    - The same for a table the tool leaves out: its numbers are lifted
      from the source by a script into tables the tool takes.
-2. **Write the routine as a nested class** of `ElementaryFunctions` or
-   of `SpecialFunctions`, in a file named for both,
-   `ElementaryFunctions.Trigonometric.cs`. Functions whose sources hold
-   the same tables are one class.
-   - A routine of single precision is nested in `ElementaryFunctionsF`
-     or `SpecialFunctionsF` and has an F after its name too,
-     `SpecialFunctionsF.GammaFunctionF.cs`: a class is of one
-     precision, and an F says single. A routine that would have the
-     name of its function is named for what the function is,
-     `GammaFunction`.
+2. **Write the routine as an internal class of the namespace
+   `Dracocephalum.Numerics.Functions`**, in a file of its name in the
+   folder `Functions`, `Functions/Trigonometric.cs`. Functions whose
+   sources hold the same tables are one class.
+   - A routine of single precision has an F after its name,
+     `GammaFunctionF`, as the class a caller uses has,
+     `SpecialFunctionsF`: a class is of one precision, and an F says
+     single. A routine is named for what its function is,
+     `GammaFunction`, and never by the function's own name.
    - The file opens with the notice of each source file it is ported
      from, word for word, and `NOTICE` at the root names the file.
-   - The function a caller uses is a method of the outer class that
+   - The function a caller uses is a method of `ElementaryFunctions`
+     or `SpecialFunctions`, or of the two with an F, that
      calls the routine with flags that tell nobody.
 3. **Keep every sum and product in the order the original writes it.**
    What a low part holds is exact only in that order.
@@ -58,7 +58,7 @@ or for the functions that share a source's tables.
      to be right with or without that. Elsewhere a step is fused only
      where the original writes it so.
    - Arithmetic on a number held as two doubles is
-     [`PairArithmetic`](../../libraries/core/src/Dracocephalum.Numerics/PairArithmetic.cs)'s,
+     [`PairArithmetic`](../../libraries/core/src/Dracocephalum.Numerics/Functions/PairArithmetic.cs)'s,
      which a port names once, `using static`, so that a call reads as
      the original's does. A port has no method of its own by one of
      its names, which would be taken in its place and say nothing.
@@ -66,7 +66,7 @@ or for the functions that share a source's tables.
      when a second port needs it, under the notice of the file it came
      from.
    - The original's whole numbers of 128 bits are the library's own
-     [`UInt128`](../../libraries/core/src/Dracocephalum.Numerics/UInt128.cs),
+     [`UInt128`](../../libraries/core/src/Dracocephalum.Numerics/Functions/UInt128.cs),
      which the name means inside the library, and never the platform's,
      `System.UInt128`. A product of two of 64 bits is `Math.BigMul`.
    - The original also rounds towards nothing and towards either

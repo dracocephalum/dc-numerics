@@ -16,9 +16,9 @@ the License.
 The library holds routines ported from other works, each under its own
 terms, which the file that holds it states in its first lines:
 
-  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.ErrorFunction.cs
-  libraries/core/src/Dracocephalum.Numerics/SpecialFunctionsF.ErrorFunctionF.cs
-  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctionsF.ExponentialF.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/ErrorFunction.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/ErrorFunctionF.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/ExponentialF.cs
     From FreeBSD's lib/msun/src/s_erf.c, s_erff.c and e_expf.c.
 
     Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
@@ -28,7 +28,7 @@ terms, which the file that holds it states in its first lines:
     software is freely granted, provided that this notice
     is preserved.
 
-  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctions.Exponential.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/Exponential.cs
     From FreeBSD's lib/msun/src/e_exp.c.
 
     Copyright (C) 2004 by Sun Microsystems, Inc. All rights reserved.
@@ -37,7 +37,7 @@ terms, which the file that holds it states in its first lines:
     software is freely granted, provided that this notice
     is preserved.
 
-  libraries/core/src/Dracocephalum.Numerics/ElementaryFunctions.Trigonometric.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/Trigonometric.cs
     From the CORE-MATH project's src/binary64/sin/sin.c, cos/cos.c and
     sincos/sincos.c (https://core-math.gitlabpages.inria.fr/), under the
     MIT licence, whose text the file holds in full.
@@ -46,21 +46,21 @@ terms, which the file that holds it states in its first lines:
     cos.c: Copyright (c) 2026 Paul Zimmermann
     sincos.c: Copyright (c) 2026 Alexei Sibidanov <sibid@uvic.ca> and Paul Zimmermann
 
-  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.GammaFunction.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/GammaFunction.cs
     From the CORE-MATH project's src/binary64/tgamma/tgamma.c
     (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
     whose text the file holds in full.
 
     Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
 
-  libraries/core/src/Dracocephalum.Numerics/SpecialFunctionsF.GammaFunctionF.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/GammaFunctionF.cs
     From the CORE-MATH project's src/binary32/tgamma/tgammaf.c
     (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
     whose text the file holds in full.
 
     Copyright (c) 2023-2025 Alexei Sibidanov.
 
-  libraries/core/src/Dracocephalum.Numerics/PairArithmetic.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/PairArithmetic.cs
     From the CORE-MATH project's src/binary64/sin/sin.c and
     tgamma/tgamma.c, under the MIT licence, whose text the file holds in
     full.
@@ -68,7 +68,7 @@ terms, which the file that holds it states in its first lines:
     sin.c: Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
     tgamma.c: Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
 
-  libraries/core/src/Dracocephalum.Numerics/UInt128.cs
+  libraries/core/src/Dracocephalum.Numerics/Functions/UInt128.cs
     From the CORE-MATH project's src/binary64/sin/sin.c, under the MIT
     licence, whose text the file holds in full.
 
