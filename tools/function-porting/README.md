@@ -42,6 +42,25 @@ original gives. The tool holds it to that:
   where any differs or nothing was held.
 - **`list`** gives the functions ported, for the script to read.
 
+The lists are the hardest cases and not many kinds of number. A port is
+also held over numbers of every kind, hundreds of millions of them,
+against two libraries that round correctly, the original and LLVM's C
+library, which is written another way: where the three agree on every
+number, none of them has one wrong that the others have right.
+
+- **`native/spread.sh`** has each of the two write a fingerprint of
+  what its function gives of each block of 65,536 numbers, with
+  `native/spread.c`. The numbers are made there and here the same way,
+  of whole numbers alone, so they do not pass between the two: numbers
+  of any size, numbers spread evenly, small ones, numbers next to a
+  multiple of a quarter turn and the doubles nearest whole ones, and
+  the same of numbers too large to be brought into range in doubles.
+  LLVM's library is fetched as it was at one commit, its C library's
+  folder alone, and is kept nowhere else.
+- **`spread <folder>`** works the library's function out of the same
+  blocks, side by side, and says how many blocks differ from each of
+  the two, and which kind and block the first few are.
+
 `PortedFunction.All` is the list, one line a function. A test holds it
 to the table of functions in the library's README: what the table says
 is rounded correctly is in the list, and nothing else is.
@@ -54,7 +73,9 @@ is rounded correctly is in the list, and nothing else is.
 **On hosted machines**, by hand, never by a change: the workflow
 `Function check` runs it on Linux on x64 and on Arm64 and on macOS on
 Arm, each another processor and another C compiler. Run it after any
-change to a port, and after porting a function.
+change to a port, and after porting a function. Given `spread-blocks`,
+it holds each port over that many blocks of each kind of number as
+well: 700 is some 320 million numbers a function, and a few minutes.
 
 **On a machine with a C compiler, `git` and `bash`**, from the
 repository's root, with a folder to work in that is outside the tree:
@@ -62,6 +83,8 @@ repository's root, with a folder to work in that is outside the tree:
     tool="dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --"
     $tool list | bash tools/function-porting/native/values.sh <folder>
     $tool check <folder>
+    $tool list | bash tools/function-porting/native/spread.sh <folder> <blocks>
+    $tool spread <folder>
 
 To write a source's tables, with a file of the original's on the
 machine:

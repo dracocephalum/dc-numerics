@@ -17,6 +17,10 @@ on:
         description: The functions to hold, by the original's names with spaces between; all of them where empty
         type: string
         default: ''
+      spread-blocks:
+        description: How many blocks of 65,536 numbers of each of seven kinds each function is held over against the original and against LLVM's C library; none where 0
+        type: string
+        default: '0'
 
 # Two runs of one branch would tell the same thing twice.
 concurrency:
@@ -58,4 +62,20 @@ jobs:
       - name: Hold each port against them
         run: |
           dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --no-build -- check "$RUNNER_TEMP/values" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"
+      # Over numbers of every kind, many more than the lists hold: two
+      # libraries written in C write a fingerprint of each block of what
+      # they give, and the port is to give the same of every block.
+      - name: Have the original and LLVM's C library write their fingerprints
+        if: inputs.spread-blocks != '' && inputs.spread-blocks != '0'
+        env:
+          FUNCTIONS: ${{ inputs.functions }}
+          BLOCKS: ${{ inputs.spread-blocks }}
+        run: |
+          tool="dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --no-build --"
+          $tool list | bash tools/function-porting/native/spread.sh "$RUNNER_TEMP/values" "$BLOCKS" $FUNCTIONS
+      - name: Hold each port against them
+        if: inputs.spread-blocks != '' && inputs.spread-blocks != '0'
+        run: |
+          dotnet run --project tools/function-porting/src/Dracocephalum.Numerics.FunctionPorting -c Release --no-build -- spread "$RUNNER_TEMP/values" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"

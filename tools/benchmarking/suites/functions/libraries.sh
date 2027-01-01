@@ -79,7 +79,16 @@ fi
 
 # A path as the system's own programs read it.
 where=$(cd "$work" && pwd -W 2> /dev/null || pwd)
-variables="\"core-math\": \"$where/core-math\", \"openlibm\": \"$where/openlibm\", \"llvm-libc\": \"$where/llvm-libc\""
+variables="\"core-math\": \"$where/core-math\", \"openlibm\": \"$where/openlibm\""
+
+# LLVM's, where the compiler builds its headers as it is: the contender's
+# one line builds the shim in C and the wrapper in C++ together, and can
+# name no version of either language.
+if ${CC:-gcc} -fsyntax-only -DLIBC_NAMESPACE=llvm_libc_contender -I "$work/llvm-libc/libc" "$here/shims/c/llvm.cpp" 2> /dev/null; then
+  variables="$variables, \"llvm-libc\": \"$where/llvm-libc\""
+else
+  echo "LLVM's C library is left out: the compiler does not build its headers as it is."
+fi
 
 # Arm's are functions of two numbers at once for its own kind of
 # processor, so they are fetched where the C compiler builds for one.
