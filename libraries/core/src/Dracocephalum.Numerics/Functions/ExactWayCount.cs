@@ -7,7 +7,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Dracocephalum.Numerics;
+namespace Dracocephalum.Numerics.Functions;
 
 /// <summary>
 /// How many times the functions rounded correctly have taken their slow,

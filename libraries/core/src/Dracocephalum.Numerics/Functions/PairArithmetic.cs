@@ -30,7 +30,7 @@
 using System;
 using System.Runtime.CompilerServices;
 
-namespace Dracocephalum.Numerics;
+namespace Dracocephalum.Numerics.Functions;
 
 /// <summary>
 /// The arithmetic of a number held as two doubles, a high one that is the

@@ -3,6 +3,8 @@
 
 #nullable enable
 
+using Dracocephalum.Numerics.Functions;
+
 namespace Dracocephalum.Numerics;
 
 /// <summary>

@@ -1,3 +1,4 @@
+using Dracocephalum.Numerics.Functions;
 using Shouldly;
 
 namespace Dracocephalum.Numerics.Tests;

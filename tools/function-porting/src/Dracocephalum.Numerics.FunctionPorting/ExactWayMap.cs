@@ -1,5 +1,6 @@
 #if CHECKED
 using System.Globalization;
+using Dracocephalum.Numerics.Functions;
 
 namespace Dracocephalum.Numerics.FunctionPorting;
 

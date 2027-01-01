@@ -1,4 +1,5 @@
 using Shouldly;
+using UInt128 = Dracocephalum.Numerics.Functions.UInt128;
 
 namespace Dracocephalum.Numerics.Tests;
 
