@@ -885,7 +885,7 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SettleCosine(x);
+            return SettleCosine(x, j);
         }
 
         // The quick way to the cosine of a number of two to the 31st and
@@ -925,7 +925,7 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SettleCosine(x);
+            return SettleCosine(x, -1);
         }
 
         // The quick way to both of a number between two to the minus 27th
@@ -978,7 +978,7 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SinCosAgain(x, sine, isSineRight, cosine, isCosineRight);
+            return SinCosAgain(x, sine, isSineRight, cosine, isCosineRight, j);
         }
 
         // The quick way to both of a number of two to the 31st and over.
@@ -1026,13 +1026,13 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SinCosAgain(x, sine, isSineRight, cosine, isCosineRight);
+            return SinCosAgain(x, sine, isSineRight, cosine, isCosineRight, -1);
         }
 
         // Both of a number, of which the quick way has one at most: each it
         // has not is worked out the slow way.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-        private static (double Sin, double Cos) SinCosAgain(double x, double sine, bool isSineRight, double cosine, bool isCosineRight)
+        private static (double Sin, double Cos) SinCosAgain(double x, double sine, bool isSineRight, double cosine, bool isCosineRight, long j)
         {
             // Neither, where the number is next to a multiple of pi over
             // two and the quick way was not tried: what is left after the
@@ -1042,7 +1042,7 @@ public static partial class ElementaryFunctions
             // sign the multiple gives it, the sine the number's as well.
             if (!isSineRight & !isCosineRight)
             {
-                if (TryReduceNearMultiple(Math.Abs(x), out var high, out var low, out var unknown, out var n))
+                if (TryReduceNearMultiple(Math.Abs(x), j, out var high, out var low, out var unknown, out var n))
                 {
                     var small = GiveSineOfRest(high, low, unknown, out var smallUpper);
                     var large = GiveCosineOfRest(high, out var largeUpper);
@@ -1065,10 +1065,10 @@ public static partial class ElementaryFunctions
 
             if (!isSineRight)
             {
-                sine = SettleSine(x);
+                sine = SettleSine(x, j);
             }
 
-            return (sine, isCosineRight ? cosine : SettleCosine(x));
+            return (sine, isCosineRight ? cosine : SettleCosine(x, j));
         }
 
         // The sine and the cosine of two indexes together, each in two
@@ -1144,7 +1144,7 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SettleSine(x);
+            return SettleSine(x, j);
         }
 
         // The quick way to the sine of a number between two to the minus
@@ -1226,7 +1226,7 @@ public static partial class ElementaryFunctions
         // The sine: next to a multiple of pi, it is the sine of what is
         // left, with the sign the multiple and the number give it.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-        private static double SettleSine(double x)
+        private static double SettleSine(double x, long j)
         {
             var ax = Math.Abs(x);
             if (ax < TwoToMinus16)
@@ -1234,7 +1234,7 @@ public static partial class ElementaryFunctions
                 return SinOfSmallAgain(x);
             }
 
-            if (TryReduceNearMultiple(ax, out var high, out var low, out var unknown, out var n) && (n & 1) == 0)
+            if (TryReduceNearMultiple(ax, j, out var high, out var low, out var unknown, out var n) && (n & 1) == 0)
             {
                 var turned = 1.0 - (2.0 * ((x < 0 ? 1 : 0) ^ ((int)(n >> 1) & 1)));
                 var lower = GiveSineOfRest(turned * high, turned * low, unknown, out var upper);
@@ -1250,10 +1250,10 @@ public static partial class ElementaryFunctions
         // The cosine: next to an odd multiple of pi over two, it is the
         // sine of what is left, with the sign the multiple gives it.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-        private static double SettleCosine(double x)
+        private static double SettleCosine(double x, long j)
         {
             var ax = Math.Abs(x);
-            if (TryReduceNearMultiple(ax, out var high, out var low, out var unknown, out var n) && (n & 1) == 1)
+            if (TryReduceNearMultiple(ax, j, out var high, out var low, out var unknown, out var n) && (n & 1) == 1)
             {
                 var turned = 1.0 - (2.0 * ((int)((n + 1) >> 1) & 1));
                 var lower = GiveSineOfRest(turned * high, turned * low, unknown, out var upper);
@@ -1269,16 +1269,21 @@ public static partial class ElementaryFunctions
         // What is left of a number that is not below nothing after the
         // multiple of pi over two it is next to, in two doubles, with how
         // far the two may be from what is truly left and which multiple it
-        // is, as far as its last two bits; or that it is next to none.
+        // is, as far as its last two bits; or that it is next to none. The
+        // index is the one the quick way found for a number below two to
+        // the 31st, and is below nothing for a number of that size and
+        // over, whose own index says too little.
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static bool TryReduceNearMultiple(double x, out double high, out double low, out double unknown, out long quarters)
+        private static bool TryReduceNearMultiple(double x, long j, out double high, out double low, out double unknown, out long quarters)
         {
-            if (x >= TwoToThe31)
+            if (j < 0)
             {
-                return TryReduceNearLargeMultiple(x, out high, out low, out unknown, out quarters);
+                // What the other gives comes back by value, so that nothing
+                // here has to be kept where an address can reach it.
+                (high, low, unknown, quarters) = ReduceNearLargeMultiple(x);
+                return quarters >= 0;
             }
 
-            var j = double.ConvertToIntegerNative<long>(Math.Round(InvPi * x));
             quarters = (j + 4096) >> 13;
             if ((ulong)(j - (quarters << 13) + NearSteps) > 2 * NearSteps)
             {
@@ -1307,15 +1312,14 @@ public static partial class ElementaryFunctions
         // leave out of two pi, and two to the minus 125th for what the
         // reduction leaves unknown.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-        private static bool TryReduceNearLargeMultiple(double x, out double high, out double low, out double unknown, out long quarters)
+        private static (double High, double Low, double Unknown, long Quarters) ReduceNearLargeMultiple(double x)
         {
             var k = (long)ReduceLargeAgain(x, out var rest, out var isBelow);
-            quarters = (k + 1024) >> 11;
+            var quarters = (k + 1024) >> 11;
             var steps = k - (quarters << 11);
-            (high, low, unknown) = (0, 0, 0);
             if ((ulong)(steps + LargeNearSteps) > 2 * LargeNearSteps)
             {
-                return false;
+                return (0, 0, 0, -1);
             }
 
             // The steps are whole numbers of two to the 115th, and what is
@@ -1326,7 +1330,7 @@ public static partial class ElementaryFunctions
             if (size.High == 0)
             {
                 // Nearer a multiple than two doubles of this make can say.
-                return false;
+                return (0, 0, 0, -1);
             }
 
             var shift = BitOperations.LeadingZeroCount(size.High);
@@ -1343,9 +1347,8 @@ public static partial class ElementaryFunctions
                 scale = -scale;
             }
 
-            high = MultiplyPairs(first * scale, second * scale * TwoToMinus53, TwoPiHigh, TwoPiLow, out low);
-            unknown = (Math.Abs(high) * TwoToMinus100) + TwoToMinus124;
-            return true;
+            var high = MultiplyPairs(first * scale, second * scale * TwoToMinus53, TwoPiHigh, TwoPiLow, out var low);
+            return (high, low, (Math.Abs(high) * TwoToMinus100) + TwoToMinus124, quarters);
         }
 
         // What is left of a number that is not below nothing after the
@@ -1458,7 +1461,7 @@ public static partial class ElementaryFunctions
             }
 
         Settle:
-            return SettleSine(x);
+            return SettleSine(x, -1);
         }
 
         // Brings a number of two to the 31st and over, taken as positive,
