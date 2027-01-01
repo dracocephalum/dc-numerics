@@ -75,6 +75,8 @@ public class SpreadCheckTests
     [InlineData(4, 0.0, 1686629714.0)]
     [InlineData(5, 2147483648.0, double.MaxValue)]
     [InlineData(6, 3373259426.0, 110534464865599.0)]
+    [InlineData(7, 0.0, 184.0)]
+    [InlineData(8, 0.0, 184.125)]
     public void Make_WhenGivenAKind_ShouldGiveNumbersOfThatKindAndTheSameEachTime(int kind, double least, double most)
     {
         // Arrange
@@ -88,7 +90,10 @@ public class SpreadCheckTests
         // but where the kind has one, and no two runs differ.
         numbers.ShouldAllBe(number => double.IsFinite(number) && Math.Abs(number) >= least && Math.Abs(number) <= most);
         numbers.Any(number => number < 0).ShouldBe(kind != 6);
-        numbers.Distinct().Count().ShouldBeGreaterThan(4000);
+
+        // A number so near a whole one that no double lies between is
+        // that whole one, so the kind next to whole numbers has fewer.
+        numbers.Distinct().Count().ShouldBeGreaterThan(3900);
         again.ShouldBe(numbers);
     }
 
@@ -103,6 +108,37 @@ public class SpreadCheckTests
 
         // Assert: what is left after the nearest quarter turn is small.
         numbers.ShouldAllBe(number => Math.Abs(Math.IEEERemainder(number, Math.PI / 2)) < 1.0 / 32);
+    }
+
+    [Fact]
+    public void Make_WhenTheKindIsNextToAWholeNumber_ShouldGiveNumbersWithinAnEighthOfOneEitherSide()
+    {
+        // Arrange
+        var state = SpreadNumbers.Seed(kind: 8, block: 0);
+
+        // Act
+        var numbers = Enumerable.Range(0, 4096).Select(_ => SpreadNumbers.Make(8, SpreadNumbers.Draw(ref state))).ToArray();
+
+        // Assert: above and below, and the whole numbers from minus 184
+        // to 171, where the gamma function is past neither end.
+        numbers.ShouldAllBe(number => Math.Abs(number - Math.Round(number)) < 0.25 && Math.Round(number) >= -184 && Math.Round(number) <= 171);
+        numbers.Count(number => number > Math.Round(number)).ShouldBeInRange(1500, 2600);
+        numbers.Select(number => Math.Round(number)).Distinct().Count().ShouldBeGreaterThan(340);
+    }
+
+    [Fact]
+    public void GiveFingerprint_WhenAResultIsNoNumber_ShouldTakeItInAsOneValueWhateverItsBits()
+    {
+        // Arrange: nothing over nothing is no number with its sign set on
+        // one processor and clear on another.
+        var clear = new PortedFunction("Clear", "clear", 1, 1, (_, outputs) => outputs[0] = BitConverter.UInt64BitsToDouble(0x7ff8000000000000));
+        var set = new PortedFunction("Set", "set", 1, 1, (_, outputs) => outputs[0] = BitConverter.UInt64BitsToDouble(0xfff8000000000000));
+
+        // Act
+        var (ofClear, ofSet) = (SpreadCheck.GiveFingerprint(clear, kind: 1, block: 0), SpreadCheck.GiveFingerprint(set, kind: 1, block: 0));
+
+        // Assert
+        ofSet.ShouldBe(ofClear);
     }
 
     // The fingerprints a function gives, as the other library's program

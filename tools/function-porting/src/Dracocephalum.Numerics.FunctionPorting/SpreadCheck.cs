@@ -69,7 +69,12 @@ internal static class SpreadCheck
             function.Evaluate(input, outputs);
             foreach (var output in outputs)
             {
-                fingerprint = (fingerprint ^ BitConverter.DoubleToUInt64Bits(output)) * 0x9E3779B97F4A7C15;
+                // A value that is no number is taken in as one value,
+                // whatever its bits: where the original divides nothing
+                // by nothing the processor sets its sign, one way on x64
+                // and the other on Arm, and the library gives one on both.
+                var bits = double.IsNaN(output) ? 0x7ff8000000000000UL : BitConverter.DoubleToUInt64Bits(output);
+                fingerprint = (fingerprint ^ bits) * 0x9E3779B97F4A7C15;
             }
         }
 

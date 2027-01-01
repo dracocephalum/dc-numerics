@@ -29,7 +29,7 @@ extern void FUNCTION (double, double *, double *);
 #error "SHAPE is 11 or 12"
 #endif
 
-#define KINDS 7
+#define KINDS 9
 #define BLOCK 65536
 #define MANTISSA ((1ULL << 52) - 1)
 
@@ -76,15 +76,30 @@ static double make (int kind, uint64_t drawn)
       }
     case 5:
       return of_bits (((drawn & 1) << 63) | ((1054 + ((drawn >> 53) % 992)) << 52) | ((drawn >> 1) & MANTISSA));
-    default:
+    case 6:
       return (double) ((1ULL << 31) + (drawn & ((1ULL << 46) - 1))) * quarter_turn;
+    case 7:
+      {
+        volatile double across = (double) (drawn >> 11) * (356.0 * 0x1p-53);
+        return -184.0 + across;
+      }
+    default:
+      {
+        double away = of_bits (((drawn >> 63) << 63) | ((1020 - ((drawn >> 20) % 50)) << 52) | (((drawn >> 26) << 14) & MANTISSA));
+        volatile double whole = (double) ((int64_t) ((drawn & 0xFFFF) % 356) - 184);
+        return whole + away;
+      }
     }
 }
 
+/* A value that is no number is taken in as one value, whatever its bits:
+   a processor sets the sign of nothing over nothing, one way on x64 and
+   the other on Arm. */
 static uint64_t take (uint64_t fingerprint, double value)
 {
   uint64_t bits;
   memcpy (&bits, &value, 8);
+  if ((bits << 1) > (0x7ffULL << 53)) bits = 0x7ff8000000000000ULL;
   return (fingerprint ^ bits) * 0x9E3779B97F4A7C15ULL;
 }
 

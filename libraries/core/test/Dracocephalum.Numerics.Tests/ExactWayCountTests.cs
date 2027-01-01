@@ -4,8 +4,8 @@ using Shouldly;
 namespace Dracocephalum.Numerics.Tests;
 
 /// <summary>
-/// How often the sine and the cosine take their slow, exact way, by the
-/// kind of number: seldom, of every kind. A change that sent a kind to
+/// How often the sine, the cosine and the gamma function take their slow,
+/// exact way, by the kind of number: seldom, of every kind. A change that sent a kind to
 /// the exact way would give the same bits and pass every other test, and
 /// take several times as long.
 /// </summary>
@@ -42,6 +42,34 @@ public class ExactWayCountTests
         // is asked for. A kind left to the exact way takes it for one in
         // two of them.
         taken.ShouldBeLessThan(4 * Count / 100);
+    }
+
+    [Theory]
+    [InlineData("below a quarter in size")]
+    [InlineData("small, of sizes spread evenly")]
+    [InlineData("between minus three and four")]
+    [InlineData("between four and eleven and a half")]
+    [InlineData("between eleven and a half and 171")]
+    [InlineData("between minus 170 and minus three")]
+    [InlineData("between minus 184 and minus 170")]
+    [InlineData("next to a whole number")]
+    [InlineData("half way between two whole numbers")]
+    public void Gamma_WhenGivenNumbersOfAKind_ShouldSeldomTakeTheExactWay(string kind)
+    {
+        // Arrange
+        var inputs = MakeForGamma(kind);
+        var before = ExactWayCount.OnThisThread;
+
+        // Act
+        foreach (var input in inputs)
+        {
+            SpecialFunctions.Gamma(input);
+        }
+
+        var taken = ExactWayCount.OnThisThread - before;
+
+        // Assert: under one in a hundred.
+        taken.ShouldBeLessThan(Count / 100);
     }
 
     [Fact]
@@ -86,6 +114,35 @@ public class ExactWayCountTests
                 "the doubles nearest whole quarter turns" => sign * Math.Round(unit * 1_000_000) * QuarterTurn,
                 "of two to the 31st and over, of sizes spread evenly" => sign * Math.ScaleB(1 + unit, 31 + (index % 990)),
                 "the doubles nearest whole quarter turns of two to the 31st and over" => sign * Math.Round(Math.ScaleB(1 + unit, 31 + (index % 14))) * QuarterTurn,
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of number."),
+            };
+        }
+
+        return inputs;
+    }
+
+    // Numbers of one kind for the gamma function, whose stretches are
+    // others: it has a way for each, and a pole at nothing and at each
+    // whole number below.
+    private static double[] MakeForGamma(string kind)
+    {
+        var state = 13UL;
+        var inputs = new double[Count];
+        for (var index = 0; index < Count; index++)
+        {
+            var (unit, other) = (Draw(ref state), Draw(ref state));
+            var sign = (index & 1) == 0 ? 1 : -1;
+            inputs[index] = kind switch
+            {
+                "below a quarter in size" => (unit * 0.5) - 0.25,
+                "small, of sizes spread evenly" => sign * Math.ScaleB(1 + unit, -110 + (index % 107)),
+                "between minus three and four" => (unit * 7) - 3,
+                "between four and eleven and a half" => 4 + (unit * 7.5),
+                "between eleven and a half and 171" => 11.5 + (unit * 159.5),
+                "between minus 170 and minus three" => -170 + (unit * 167),
+                "between minus 184 and minus 170" => -184 + (unit * 14),
+                "next to a whole number" => Math.Round((other * 340) - 170) + (sign * Math.ScaleB(1 + unit, -4 - (index % 40))),
+                "half way between two whole numbers" => Math.Floor((other * 340) - 170) + 0.5,
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of number."),
             };
         }

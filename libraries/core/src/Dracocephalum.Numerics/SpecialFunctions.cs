@@ -3,6 +3,8 @@
 
 #nullable enable
 
+using System.Runtime.CompilerServices;
+
 namespace Dracocephalum.Numerics;
 
 /// <summary>
@@ -63,6 +65,31 @@ public static partial class SpecialFunctions
         var none = default(NullFloatingPointStatusFlagSink);
         return ErrorFunctionSingle.Erfc(x, ref none);
     }
+
+    /// <summary>Gives the gamma function of a number, rounded correctly: the product of the whole numbers below a whole number, and what joins those for every other.</summary>
+    /// <param name="x">The number.</param>
+    /// <returns>
+    /// The number nearest gamma(x) that the type can hold. Infinity for a
+    /// number from a little over 171, and of its sign for nothing; not a
+    /// number for a whole number below nothing, for the infinity below
+    /// nothing, and where <paramref name="x"/> is not one.
+    /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static double Gamma(double x)
+    {
+        // Compiled in full at its first call, as every function of one
+        // number rounded correctly is: docs/rules/porting-a-function.md.
+        var none = default(NullFloatingPointStatusFlagSink);
+        return GammaDouble.Gamma(x, ref none);
+    }
+
+    /// <summary>Gives the gamma function of a number, rounded correctly, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number whose gamma a double does not hold in full; overflow where it is past the largest number; underflow where it is too small to hold in full; division by nothing for nothing; and invalid for a whole number below nothing, for the infinity below nothing and for a signaling value that is not a number.</param>
+    /// <returns>gamma(x), as <see cref="Gamma(double)"/> gives it.</returns>
+    internal static double Gamma<TFlags>(double x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointStatusFlagSink => GammaDouble.Gamma(x, ref flags);
 
     /// <summary>Gives the error function of a number, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>

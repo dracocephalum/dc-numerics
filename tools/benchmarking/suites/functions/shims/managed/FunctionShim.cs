@@ -57,7 +57,7 @@ internal static class FunctionShim
     private static (double[] Inputs, double[] Outputs) Evaluate<TFunctions>(ShimCase asked)
         where TFunctions : struct, IFunctions
     {
-        if (asked.Type != "double" || asked.Kind is not ("sin" or "cos" or "sincos"))
+        if (asked.Type != "double" || asked.Kind is not ("sin" or "cos" or "sincos" or "gamma"))
         {
             throw new ShimException("the function is not one this shim has");
         }
@@ -65,9 +65,10 @@ internal static class FunctionShim
         var isInQuarterTurns = asked.Parameters is [_, _, _, 1];
         var isInPowersOfTwo = asked.Parameters is [_, >= -1000, <= 1000, 2];
         var isNextToQuarterTurns = asked.Parameters is [_, _, _, 3];
-        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo || isNextToQuarterTurns ? 4 : 3) || high <= low)
+        var isWhole = asked.Parameters is [_, _, _, 4];
+        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo || isNextToQuarterTurns || isWhole ? 4 : 3) || high <= low)
         {
-            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns, a two where they count powers of two, or a three where the numbers are next to quarter turns");
+            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns, a two where they count powers of two, a three where the numbers are next to quarter turns, or a four where they are whole");
         }
 
         var generator = new LehmerGenerator(asked.Seed);
@@ -105,6 +106,12 @@ internal static class FunctionShim
                 var part = scaled - whole;
                 inputs[index] = Math.ScaleB((index & 1) == 0 ? 1.0 + part : -1.0 - part, (int)(low + whole));
             }
+            else if (isWhole)
+            {
+                // The whole number the draw falls on, as a program that
+                // asks for the product of the whole numbers below one.
+                inputs[index] = low + whole;
+            }
             else
             {
                 inputs[index] = low + scaled;
@@ -127,6 +134,9 @@ internal static class FunctionShim
                 break;
             case "cos":
                 TFunctions.Cos(inputs, outputs);
+                break;
+            case "gamma":
+                TFunctions.Gamma(inputs, outputs);
                 break;
             default:
                 TFunctions.SinCos(inputs, outputs);

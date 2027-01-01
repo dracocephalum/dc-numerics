@@ -33,6 +33,8 @@ internal static class SpreadNumbers
         "the doubles nearest whole quarter turns",
         "of two to the 31st and over, of sizes spread evenly",
         "the doubles nearest whole quarter turns of two to the 31st and over",
+        "spread evenly between -184 and 172",
+        "next to a whole number between -184 and 171",
     ];
 
     /// <summary>Gives what a block's numbers are drawn from: the first state of its generator.</summary>
@@ -93,6 +95,21 @@ internal static class SpreadNumbers
                 return BitConverter.UInt64BitsToDouble(((drawn & 1) << 63) | ((1054 + ((drawn >> 53) % 992)) << 52) | ((drawn >> 1) & Mantissa));
             case 6:
                 return ((1UL << 31) + (drawn & ((1UL << 46) - 1))) * QuarterTurn;
+            case 7:
+                // Where the gamma function is neither past the largest
+                // number nor nothing: a whole number of 53 bits, times
+                // 356 over two to the 53rd, from minus 184 up.
+                return -184.0 + ((drawn >> 11) * (356.0 / (1UL << 53)));
+            case 8:
+            {
+                // A whole number there, and away from it by from two to
+                // the minus 3rd down to two to the minus 52nd, either
+                // side: the gamma function has a pole at nothing and at
+                // each whole number below it.
+                var away = BitConverter.UInt64BitsToDouble(((drawn >> 63) << 63) | ((1020 - ((drawn >> 20) % 50)) << 52) | (((drawn >> 26) << 14) & Mantissa));
+                return ((long)((drawn & 0xFFFF) % 356) - 184) + away;
+            }
+
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of number.");
         }

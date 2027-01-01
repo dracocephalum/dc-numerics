@@ -1,0 +1,31 @@
+using System.Runtime.InteropServices;
+
+namespace Dracocephalum.Numerics.Benchmarking.Shims.Functions;
+
+/// <summary>
+/// The gamma function of the system's C library, which the platform has
+/// no function for: found once in whichever library the system keeps
+/// its functions of one number in, and called with nothing between.
+/// </summary>
+internal static unsafe class SystemGamma
+{
+    /// <summary>Gets the function.</summary>
+    /// <exception cref="ShimException">No library of the system's that is known here has one.</exception>
+    internal static delegate* unmanaged[Cdecl, SuppressGCTransition]<double, double> Function { get; } = Find();
+
+    // The library is the C runtime's on Windows, the mathematics
+    // library on Linux and FreeBSD, and the system's one library on
+    // macOS.
+    private static delegate* unmanaged[Cdecl, SuppressGCTransition]<double, double> Find()
+    {
+        foreach (var library in (string[])["ucrtbase", "libm.so.6", "libm.so.5", "libSystem.B.dylib", "libm"])
+        {
+            if (NativeLibrary.TryLoad(library, out var handle) && NativeLibrary.TryGetExport(handle, "tgamma", out var address))
+            {
+                return (delegate* unmanaged[Cdecl, SuppressGCTransition]<double, double>)address;
+            }
+        }
+
+        throw new ShimException("the system's C library has no gamma function where this shim looks for one");
+    }
+}

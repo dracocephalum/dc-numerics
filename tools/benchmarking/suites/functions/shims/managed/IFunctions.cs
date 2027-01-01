@@ -23,4 +23,10 @@ internal interface IFunctions
     /// <param name="x">The numbers, angles in radians.</param>
     /// <param name="both">Is given the sine of each and then its cosine, in order: twice as many as the numbers.</param>
     static abstract void SinCos(ReadOnlySpan<double> x, Span<double> both);
+
+    /// <summary>Gives the gamma function of each number.</summary>
+    /// <param name="x">The numbers.</param>
+    /// <param name="gammas">Is given the gamma of each, in order.</param>
+    /// <exception cref="ShimException">The contender has no gamma function.</exception>
+    static abstract void Gamma(ReadOnlySpan<double> x, Span<double> gammas);
 }

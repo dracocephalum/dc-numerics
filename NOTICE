@@ -46,11 +46,20 @@ terms, which the file that holds it states in its first lines:
     cos.c: Copyright (c) 2026 Paul Zimmermann
     sincos.c: Copyright (c) 2026 Alexei Sibidanov <sibid@uvic.ca> and Paul Zimmermann
 
-  libraries/core/src/Dracocephalum.Numerics/PairArithmetic.cs
-    From the CORE-MATH project's src/binary64/sin/sin.c, under the MIT
-    licence, whose text the file holds in full.
+  libraries/core/src/Dracocephalum.Numerics/SpecialFunctions.GammaDouble.cs
+    From the CORE-MATH project's src/binary64/tgamma/tgamma.c
+    (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
+    whose text the file holds in full.
 
-    Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
+    Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
+
+  libraries/core/src/Dracocephalum.Numerics/PairArithmetic.cs
+    From the CORE-MATH project's src/binary64/sin/sin.c and
+    tgamma/tgamma.c, under the MIT licence, whose text the file holds in
+    full.
+
+    sin.c: Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
+    tgamma.c: Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
 
   libraries/core/src/Dracocephalum.Numerics/UInt128.cs
     From the CORE-MATH project's src/binary64/sin/sin.c, under the MIT

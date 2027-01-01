@@ -29,4 +29,15 @@ internal readonly struct SystemFunctions : IFunctions
             (both[2 * index], both[(2 * index) + 1]) = Math.SinCos(x[index]);
         }
     }
+
+    /// <inheritdoc/>
+    /// <remarks>The platform has no gamma function, so this is the system's C library's, called as a program that wants one has to call it.</remarks>
+    public static unsafe void Gamma(ReadOnlySpan<double> x, Span<double> gammas)
+    {
+        var gamma = SystemGamma.Function;
+        for (var index = 0; index < x.Length; index++)
+        {
+            gammas[index] = gamma(x[index]);
+        }
+    }
 }
