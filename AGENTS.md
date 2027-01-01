@@ -79,6 +79,7 @@ makes it selectable from a plain-language request.
 | Starting any source-control action, or asked what this repository's settings and defaults are | [`.agentics.yaml`](.agentics.yaml) — the mode the agent works in (`auto`, `local`, `manual`) and every choice made at initialization |
 | Leaving something unfinished, blocked, or undecided — or asked what is still open | [`TODO.md`](TODO.md) — add it there; a remark in a conversation is lost |
 | Porting a function of one number from the source that rounds correctly, changing such a port, or making one faster | [`docs/rules/porting-a-function.md`](docs/rules/porting-a-function.md) — the steps of a port, what holds it to its original, and what was found to make one fast |
+| Adding to a library something that is for the repository's own checks and for no caller, or building a package for release | [`docs/rules/checked-builds.md`](docs/rules/checked-builds.md) — what is in a checked build alone, how it is written, and how both builds are kept building |
 
 The documents above are the substance, for every tool. In Claude Code some
 are also invocable through a shim in `.claude/skills/` — `/new`, `/review`,

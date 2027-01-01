@@ -145,6 +145,19 @@
   </ItemGroup>
 
   <!--
+    Checked builds. A checked build holds what the repository's own checks
+    need and no caller does: a count the tests and the tools read, and the
+    tools' sight of a library's internals. It is compiled only where the
+    symbol CHECKED is defined, and every build is checked unless it is told
+    otherwise, -p:Checked=false, which is how a package for release is to
+    be built: docs/rules/checked-builds.md.
+  -->
+  <PropertyGroup>
+    <Checked Condition="'$(Checked)' == ''">true</Checked>
+    <DefineConstants Condition="'$(Checked)' == 'true'">$(DefineConstants);CHECKED</DefineConstants>
+  </PropertyGroup>
+
+  <!--
     Deliberately NOT set here:
 
     TargetFramework - varies per project; set it in each .csproj.

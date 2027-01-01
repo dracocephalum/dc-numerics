@@ -29,6 +29,13 @@ undecided adds it here rather than mentioning it once in a conversation.
 
 ## Decisions pending
 
+- [ ] **A package for release is not yet built unchecked.** Every build
+      is a checked one, the pipeline's among them, and the pipeline packs
+      what it built and tested. A release is to be built with
+      `-p:Checked=false` and tested as so built before it is packed,
+      which is a change to the pipeline's template and the toolkit's to
+      make: `docs/rules/checked-builds.md`. Until then a ci package
+      holds what only the repository's own checks need.
 - [ ] **What the library's exponential costs beside the platform's is
       measured only roughly.** `ElementaryFunctions.Exp` is a port, taken
       so that a result has the same bits on every machine. Timed once in

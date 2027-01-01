@@ -268,6 +268,78 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     could not tell the two apart, and it is no whole replacement: it
     has what the exact way asks for and nothing else.
 
+### Where the sine and the cosine in double precision stand
+
+The two, and the two at once, are held to be done: what is left is
+named under the trade-offs below, and each is a way of its own to
+come and no mending of these.
+
+- **A number goes one of five ways**, by its size and by how near a
+  multiple of pi over two it is:
+
+  | A number | Goes | Whose |
+  |---|---|---|
+  | below two to the minus 26th | given outright | the original's |
+  | below two to the minus 5th | a few terms of the series | the library's |
+  | next to a multiple of pi over two, of any size | the series of what is left, kept in two doubles | the library's |
+  | any other below two to the 31st | two tables and two terms of a series | the original's |
+  | any other of two to the 31st and over | the same, brought into range by a table of one over two pi | the original's |
+
+  and what none of them settles, a few in a thousand, goes to the
+  original's exact way, which settles every number there is.
+- **How often the exact way is taken is counted**, by the library
+  itself where the exact way begins, for each thread. The porting
+  tool's `map` draws it: one or two in a thousand next to a multiple
+  at every size from two to the minus 4th to two to the 44th, where it
+  was one in two; three to five in a thousand of numbers of any size
+  spread evenly, up to two to the 1,000th; and fifteen in a thousand
+  just outside the reach of the way for a number next to a multiple,
+  a sixty-fourth to a thirty-second of a radian from one, which is
+  left. A test holds each kind under one in a hundred.
+- **The bits are held three ways**: the original's lists of the
+  hardest cases, 6.3 million; exact arithmetic, for each of the
+  library's own ways; and two libraries rounded correctly, the
+  original and LLVM's C library, over 321 million numbers of seven
+  kinds a function, on three hosted machines, in which no block of
+  numbers differs from either.
+- **Against every other library the suite has**, on hosted machines:
+  the quickest of numbers spread evenly of every size and of small
+  numbers, and of whole multiples of a quarter turn; level with LLVM's
+  C library next to one for the two at once, and behind it for one of
+  the two alone in a case where every other number is next to a
+  multiple; and behind it, half as long again, of a number of two to
+  the 31st and over next to a multiple.
+
+- **In nanoseconds a call**, on three hosted machines, 50,000 numbers a
+  case and the fastest of several rounds, each function compiled in
+  full. The tables elsewhere give each library over the system's own,
+  and the systems' own differ: Linux's takes twice as long as Windows'
+  over a very large number, so the same time reads as a smaller share
+  there. Each cell is the system's own, the library's, LLVM's C
+  library's and the original's, in that order.
+
+  | The sine of | Linux on Arm64 | Linux on x64 | Windows on x64 |
+  |---|---|---|---|
+  | numbers spread evenly, -10 to 10 | 15.0, 12.2, 12.9, 9.6 | 15.0, 6.6, 9.7, 6.9 | 12.9, 8.6, 11.3, 8.1 |
+  | the same, to a million | 16.0, 12.1, 17.6, 9.4 | 15.5, 6.5, 14.0, 6.8 | 13.2, 8.6, 16.1, 8.2 |
+  | numbers of two to the 32nd and over | 60.5, 17.5, 17.5, 11.5 | 47.2, 10.8, 14.2, 9.4 | 26.4, 14.0, 16.1, 10.8 |
+  | small numbers, sizes spread evenly | 4.5, 3.4, 4.1, 26.0 | 3.1, 1.8, 2.7, 23.8 | 7.2, 2.3, 2.4, 28.4 |
+  | whole multiples of a quarter turn | 13.0, 15.4, 17.8, 28.9 | 12.6, 11.5, 14.9, 30.7 | 13.2, 15.4, 17.4, 37.2 |
+  | numbers next to one | 11.3, 15.3, 12.9, 29.7 | 12.6, 11.4, 9.7, 31.6 | 13.0, 15.5, 11.3, 38.4 |
+  | quarter turns of two billion and over | 55.5, 26.6, 17.8, 32.8 | 42.8, 21.4, 14.1, 33.8 | 23.5, 27.7, 16.0, 39.6 |
+
+  The cosine takes what the sine takes, to within a nanosecond, but of
+  small numbers, where the original's was never slow: 8.9, 6.2 and 7.6
+  on the three. The two at once take 18.7, 11.5 and 15.2 of numbers
+  spread evenly, against 19.9, 19.5 and 19.4 for the systems' own, and
+  18.2, 14.3 and 18.8 next to a multiple, against LLVM's 18.3, 14.3
+  and 16.6.
+- **What is the platform's compiler and what is the routine** shows in
+  the first row: the library over the original is 1.27 on Arm64 and
+  0.96 and 1.06 on x64. The routine is the original's there; the rest
+  is what the platform's compiler makes of it on a processor of the
+  Arm kind.
+
 ### Trade-offs taken with a function rounded correctly
 
 - **A result next to nothing of a number of two to the 31st and over

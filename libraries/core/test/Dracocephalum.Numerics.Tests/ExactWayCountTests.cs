@@ -1,0 +1,104 @@
+#if CHECKED
+using Shouldly;
+
+namespace Dracocephalum.Numerics.Tests;
+
+/// <summary>
+/// How often the sine and the cosine take their slow, exact way, by the
+/// kind of number: seldom, of every kind. A change that sent a kind to
+/// the exact way would give the same bits and pass every other test, and
+/// take several times as long.
+/// </summary>
+public class ExactWayCountTests
+{
+    private const double QuarterTurn = 1.5707963267948966;
+    private const int Count = 20_000;
+
+    [Theory]
+    [InlineData("spread evenly between -10 and 10")]
+    [InlineData("small, of sizes spread evenly")]
+    [InlineData("next to a multiple of a quarter turn")]
+    [InlineData("the doubles nearest whole quarter turns")]
+    [InlineData("of two to the 31st and over, of sizes spread evenly")]
+    [InlineData("the doubles nearest whole quarter turns of two to the 31st and over")]
+    public void SinAndCos_WhenGivenNumbersOfAKind_ShouldSeldomTakeTheExactWay(string kind)
+    {
+        // Arrange
+        var inputs = Make(kind);
+        var before = ExactWayCount.OnThisThread;
+
+        // Act: the count is this thread's own, so nothing run beside this
+        // counts into it.
+        foreach (var input in inputs)
+        {
+            ElementaryFunctions.Sin(input);
+            ElementaryFunctions.Cos(input);
+            ElementaryFunctions.SinCos(input);
+        }
+
+        var taken = ExactWayCount.OnThisThread - before;
+
+        // Assert: under one in a hundred of the four results each number
+        // is asked for. A kind left to the exact way takes it for one in
+        // two of them.
+        taken.ShouldBeLessThan(4 * Count / 100);
+    }
+
+    [Fact]
+    public void Add_WhenTheExactWayIsTaken_ShouldCountItOnThisThreadAlone()
+    {
+        // Arrange: of numbers spread evenly a few in a thousand are so
+        // near half way between two doubles that no quick way settles
+        // them, and the count is of those.
+        var inputs = Make("spread evenly between -10 and 10");
+        var before = ExactWayCount.OnThisThread;
+        long elsewhere = -1;
+
+        // Act
+        foreach (var input in inputs)
+        {
+            ElementaryFunctions.Sin(input);
+        }
+
+        var other = new Thread(() => elsewhere = ExactWayCount.OnThisThread);
+        other.Start();
+        other.Join();
+
+        // Assert
+        (ExactWayCount.OnThisThread - before).ShouldBeInRange(1, Count / 100);
+        elsewhere.ShouldBe(0);
+    }
+
+    // Numbers of one kind, made from whole numbers drawn one after another.
+    private static double[] Make(string kind)
+    {
+        var state = 11UL;
+        var inputs = new double[Count];
+        for (var index = 0; index < Count; index++)
+        {
+            var (unit, other) = (Draw(ref state), Draw(ref state));
+            var sign = (index & 1) == 0 ? 1 : -1;
+            inputs[index] = kind switch
+            {
+                "spread evenly between -10 and 10" => (unit * 20) - 10,
+                "small, of sizes spread evenly" => sign * Math.ScaleB(1 + unit, -27 + (index % 22)),
+                "next to a multiple of a quarter turn" => (Math.Round(other * 100_000) * QuarterTurn) + (sign * Math.ScaleB(1 + unit, -8 - (index % 40))),
+                "the doubles nearest whole quarter turns" => sign * Math.Round(unit * 1_000_000) * QuarterTurn,
+                "of two to the 31st and over, of sizes spread evenly" => sign * Math.ScaleB(1 + unit, 31 + (index % 990)),
+                "the doubles nearest whole quarter turns of two to the 31st and over" => sign * Math.Round(Math.ScaleB(1 + unit, 31 + (index % 14))) * QuarterTurn,
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of number."),
+            };
+        }
+
+        return inputs;
+    }
+
+    private static double Draw(ref ulong state)
+    {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        return (state >> 11) * (1.0 / (1UL << 53));
+    }
+}
+#endif

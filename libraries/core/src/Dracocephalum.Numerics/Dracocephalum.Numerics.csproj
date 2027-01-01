@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Dracocephalum.Numerics.Tests" />
+    <InternalsVisibleTo Include="Dracocephalum.Numerics.FunctionPorting" Condition="'$(Checked)' == 'true'" />
   </ItemGroup>
 
 </Project>

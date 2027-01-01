@@ -87,7 +87,7 @@ public static partial class ElementaryFunctions
     /// fused only where the original writes it so.
     /// </para>
     /// </remarks>
-    internal static class TrigonometricDouble
+    internal static partial class TrigonometricDouble
     {
         // Pi over two to the 14th, less in sign, in two parts: the first
         // exact to a double, the second what is left of it.
@@ -1502,12 +1502,18 @@ public static partial class ElementaryFunctions
             return high >> 49;
         }
 
+        // Counts one taking of the exact way, in a checked build. In any
+        // other it has no body, and the compiler leaves out it and every
+        // call of it.
+        static partial void CountExactWay();
+
         // The sine of a number of two to the minus 16th and over, or the
         // cosine of one of two to the minus 27th and over, worked out
         // again in whole numbers of 128 bits.
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static double WorkOutAgain(double x, bool isCosine)
         {
+            CountExactWay();
             var k = ReduceLargeAgain(x, out var r, out var isBelow);
 
             // Eight times what is left, and its second and fourth powers.
@@ -1583,8 +1589,11 @@ public static partial class ElementaryFunctions
             // The cosine of an index of 32 and over is below nothing.
             var cosine = ToDouble(cosineOfIndex, turn ^ (i1 >= 32 ? 1 : 0));
 
-            // So near half way between two doubles that 128 bits do not
-            // settle it: the four numbers this is so of are known.
+            // So near a double that 128 bits do not say which side of it
+            // the cosine lies: the four numbers this is so of are known.
+            // It decides the ways of rounding the original has that the
+            // platform has not; to nearest, the double is the answer
+            // either way.
             return cosineOfIndex.Low + 5 <= 3 ? GiveHardCosine(x, cosine) : cosine;
         }
 
@@ -1646,6 +1655,7 @@ public static partial class ElementaryFunctions
         // again: three terms of its series in pairs of doubles.
         private static double SinOfSmallAgain(double x)
         {
+            CountExactWay();
             var x2h = x * x;
             var x2l = Math.FusedMultiplyAdd(x, x, -x2h);
             var h = A5 * x2h;
