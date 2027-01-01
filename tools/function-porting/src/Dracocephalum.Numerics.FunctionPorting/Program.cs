@@ -9,6 +9,9 @@
 //                    <folder>/<original's name>.spread-original.bin and
 //                    .spread-llvm.bin, the fingerprints native/spread.sh
 //                    has two libraries write of numbers of every kind
+//   map              draws how often the sine and the cosine take their
+//                    exact way, by the size of a number and how far it is
+//                    from the nearest multiple of pi over two
 //   tables <file>    writes the tables and the named numbers of a C source
 //                    as members of a C# class, each number to the bit
 using System.Globalization;
@@ -81,6 +84,14 @@ switch (args)
         // A run that held nothing has shown nothing.
         return isEverySame && heldCount > 0 ? 0 : 1;
 
+    case ["map"]:
+        foreach (var line in ExactWayMap.Draw(count: 20000))
+        {
+            Console.WriteLine(line);
+        }
+
+        return 0;
+
     case ["tables", var file]:
         foreach (var table in CSource.ReadTables(await File.ReadAllTextAsync(file).ConfigureAwait(false)))
         {
@@ -90,6 +101,6 @@ switch (args)
         return 0;
 
     default:
-        await Console.Error.WriteLineAsync("Usage: Dracocephalum.Numerics.FunctionPorting list | check <folder> | spread <folder> | tables <file>").ConfigureAwait(false);
+        await Console.Error.WriteLineAsync("Usage: Dracocephalum.Numerics.FunctionPorting list | check <folder> | spread <folder> | map | tables <file>").ConfigureAwait(false);
         return 2;
 }

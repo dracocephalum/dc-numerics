@@ -268,6 +268,48 @@ taken from it: [`PLANNED.md`](../../PLANNED.md) has the rest.
     could not tell the two apart, and it is no whole replacement: it
     has what the exact way asks for and nothing else.
 
+### Where the sine and the cosine in double precision stand
+
+The two, and the two at once, are held to be done: what is left is
+named under the trade-offs below, and each is a way of its own to
+come and no mending of these.
+
+- **A number goes one of five ways**, by its size and by how near a
+  multiple of pi over two it is:
+
+  | A number | Goes | Whose |
+  |---|---|---|
+  | below two to the minus 26th | given outright | the original's |
+  | below two to the minus 5th | a few terms of the series | the library's |
+  | next to a multiple of pi over two, of any size | the series of what is left, kept in two doubles | the library's |
+  | any other below two to the 31st | two tables and two terms of a series | the original's |
+  | any other of two to the 31st and over | the same, brought into range by a table of one over two pi | the original's |
+
+  and what none of them settles, a few in a thousand, goes to the
+  original's exact way, which settles every number there is.
+- **How often the exact way is taken is counted**, by the library
+  itself where the exact way begins, for each thread. The porting
+  tool's `map` draws it: one or two in a thousand next to a multiple
+  at every size from two to the minus 4th to two to the 44th, where it
+  was one in two; three to five in a thousand of numbers of any size
+  spread evenly, up to two to the 1,000th; and fifteen in a thousand
+  just outside the reach of the way for a number next to a multiple,
+  a sixty-fourth to a thirty-second of a radian from one, which is
+  left. A test holds each kind under one in a hundred.
+- **The bits are held three ways**: the original's lists of the
+  hardest cases, 6.3 million; exact arithmetic, for each of the
+  library's own ways; and two libraries rounded correctly, the
+  original and LLVM's C library, over 321 million numbers of seven
+  kinds a function, on three hosted machines, in which no block of
+  numbers differs from either.
+- **Against every other library the suite has**, on hosted machines:
+  the quickest of numbers spread evenly of every size and of small
+  numbers, and of whole multiples of a quarter turn; level with LLVM's
+  C library next to one for the two at once, and behind it for one of
+  the two alone in a case where every other number is next to a
+  multiple; and behind it, half as long again, of a number of two to
+  the 31st and over next to a multiple.
+
 ### Trade-offs taken with a function rounded correctly
 
 - **A result next to nothing of a number of two to the 31st and over

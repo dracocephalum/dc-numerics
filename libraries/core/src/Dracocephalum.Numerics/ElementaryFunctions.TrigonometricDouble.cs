@@ -1508,6 +1508,7 @@ public static partial class ElementaryFunctions
         [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
         private static double WorkOutAgain(double x, bool isCosine)
         {
+            ExactWayCount.Add();
             var k = ReduceLargeAgain(x, out var r, out var isBelow);
 
             // Eight times what is left, and its second and fourth powers.
@@ -1583,8 +1584,11 @@ public static partial class ElementaryFunctions
             // The cosine of an index of 32 and over is below nothing.
             var cosine = ToDouble(cosineOfIndex, turn ^ (i1 >= 32 ? 1 : 0));
 
-            // So near half way between two doubles that 128 bits do not
-            // settle it: the four numbers this is so of are known.
+            // So near a double that 128 bits do not say which side of it
+            // the cosine lies: the four numbers this is so of are known.
+            // It decides the ways of rounding the original has that the
+            // platform has not; to nearest, the double is the answer
+            // either way.
             return cosineOfIndex.Low + 5 <= 3 ? GiveHardCosine(x, cosine) : cosine;
         }
 
@@ -1646,6 +1650,7 @@ public static partial class ElementaryFunctions
         // again: three terms of its series in pairs of doubles.
         private static double SinOfSmallAgain(double x)
         {
+            ExactWayCount.Add();
             var x2h = x * x;
             var x2l = Math.FusedMultiplyAdd(x, x, -x2h);
             var h = A5 * x2h;

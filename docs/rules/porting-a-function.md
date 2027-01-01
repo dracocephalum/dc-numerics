@@ -122,9 +122,14 @@ width of the bound over that step.
 - **So, of each function: read which kind its bound is, and list its
   noughts.** Then count how often the quick way gives up, over a grid
   of the size of the number against how far it is from the nearest
-  nought, with a counter put in the exact way for the count and taken
-  out again. The count shows the ridge the two foretell, and anything
+  nought: the exact way of a port counts itself,
+  `ExactWayCount.Add()` where it begins, and the porting tool's `map`
+  draws the count. It shows the ridge the two foretell, and anything
   else it shows was missed.
+- **A test holds the count**, of each kind of number the function has
+  a way of its own for: under one in a hundred. A change that sent a
+  kind to the exact way would give the same bits and pass every other
+  test.
 - **Another library rounded correctly is read beside it**, where its
   licence lets it be: how it treats the same places says what is known
   to work. LLVM's C library is one, and is a contender in the suite.

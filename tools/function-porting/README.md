@@ -57,6 +57,13 @@ number, none of them has one wrong that the others have right.
   the same of numbers too large to be brought into range in doubles.
   LLVM's library is fetched as it was at one commit, its C library's
   folder alone, and is kept nowhere else.
+- **`map`** draws how often the sine and the cosine take their slow,
+  exact way, by the size of a number and how far it is from the nearest
+  multiple of pi over two: the library counts each time it does,
+  `ExactWayCount`. A routine whose quick way cannot settle a kind of
+  number shows as a ridge there; where every quick way does its part
+  the drawing is flat, at a few in a thousand. Run it after any change
+  to a quick way.
 - **`spread <folder>`** works the library's function out of the same
   blocks, side by side, and says how many blocks differ from each of
   the two, and which kind and block the first few are.
