@@ -34,11 +34,14 @@ give one. It is the platform's own way, `Math` beside `MathF`.
 
 ## A function is the routine of a C library in long use, ported as it stands
 
-The exponential is ported from FreeBSD's `lib/msun/src/e_exp.c` and
-`e_expf.c`. They are Sun's routines, the ones most C libraries descend
-from. The error function was ported so too, from `s_erf.c` and
-`s_erff.c`, and is now the routine rounded correctly in both
-precisions, [below](#the-error-function-and-its-complement-in-double-precision-are-rounded-correctly-ported-from-the-core-math-project).
+The exponential in double precision is ported from FreeBSD's
+`lib/msun/src/e_exp.c`. It is Sun's routine, the one most C libraries
+descend from. The exponential in single precision and the error
+function in both were ported so too, and are now the routines rounded
+correctly:
+[the exponential](#the-exponential-and-the-logarithm-in-single-precision-are-worked-out-in-double-and-rounded-once)
+and
+[the error function](#the-error-function-and-its-complement-in-double-precision-are-rounded-correctly-ported-from-the-core-math-project).
 
 - **Why a port and not our own**: such a routine is a set of fitted
   polynomials whose every coefficient was chosen with its error in mind.
@@ -420,6 +423,68 @@ cosine's turned by a quarter.
   library does. The check of every number takes a function of two
   results for it: both are taken in, the first before the second.
 
+### The exponential and the logarithm in single precision are worked out in double and rounded once
+
+`Exp` and `Log` of a number of single precision are the routines of
+the project's `expf.c` and `logf.c`, each a class of its own,
+`ExponentialF` and `LogarithmF`: the two sources share no table.
+
+- **What the exponential does.** The number over the logarithm of two
+  is rounded to a whole number of 64ths by adding a large number and
+  taking it away, and the bits of the sum hold that whole number. Two
+  to the 64ths is read from a table of 64, as bits, and the whole part
+  is added to its power; two to what is left is a polynomial of degree
+  three.
+- **What the logarithm does.** A number is a power of two times a
+  number between one and two, which is multiplied by one over the 64th
+  nearest it, from a table of 65, leaving one and a little. The result
+  is the power times the logarithm of two, the logarithm of the 64th
+  from a second table, and a polynomial of degree three in the little.
+  A number too small to hold in full has its bits moved up first, and
+  its power taken down by as much.
+- **Each has a second way, still in double precision**, and no exact
+  way behind that. The quick result has a bound on its error, a share
+  of the result for the exponential and a fixed size for the logarithm;
+  where the two ends of the bound round to one number, that is the
+  result.
+  - *The exponential, where they do not*, works what is left out
+    again from one over the logarithm of two in two parts, and takes a
+    polynomial of degree five: 654,345 numbers of the four thousand
+    million, and for 136,860 of them the result is another than the
+    quick one.
+  - *The logarithm, where they do not*, takes a polynomial of degree
+    seven and adds the parts smallest first: 762,499 numbers, and for
+    317,372 the result is another. Within two to the minus tenth of
+    one, the power and the 64th are nothing and the polynomial is all.
+  - *Eight numbers of the logarithm have a closer sum that a double
+    holds as midway between two numbers of single precision.* What the
+    last addition lost is then made large enough to be seen and added,
+    which moves the sum to its side: for five of the eight the result
+    is another for it. The tests name all eight.
+- **A bound of fixed size does not make the logarithm slow next to
+  one**, as it would a routine of double precision: the second way
+  costs a few more products, where an exact way costs many times the
+  quick one.
+- **The exponential far below nothing falls along a line.** Below
+  minus 103.28 the result is the smallest number there is or nothing,
+  and a line through where the one becomes the other, rounded, gives
+  which.
+- **Every step is the original's, none fused**, as with the other
+  routines of single precision.
+- **Neither keeps a number apart**: the originals have no table of
+  exceptions.
+- **Held on every number of single precision there is**,
+  4,294,967,296 of each, against the original: none differs.
+- **The flags are the original's**, read from the processor after the C
+  routine ran, of each number that is no ordinary case: inexact for
+  every result but one that is exact, underflow from minus 87.34 down,
+  overflow above 88.72, division by nothing for the logarithm of
+  nothing, invalid for the logarithm of a number below nothing.
+- **Tried by breaking it**: the second way of each taken out, the low
+  part of one over the logarithm of two, the floor of the line, the
+  way next to one, the mending of the midway sums and the excess of
+  the logarithm of two, each in turn. A test failed for each.
+
 ### Trade-offs taken with a function rounded correctly
 
 - **A result next to nothing of a number of two to the 31st and over
@@ -459,9 +524,17 @@ cosine's turned by a quarter.
   translation checked against the reference compiler's build among them,
   differs from it in the last place of about one sine in a thousand on
   Linux, unless that build is linked with the original's C.
-- **The exponential is still the older port**, within one unit in the
-  last place and not rounded correctly, until it is taken from the same
-  source.
+- **The exponential in double precision is still the older port**,
+  within one unit in the last place and not rounded correctly, until
+  it is taken from the same source.
+- **The exponential in single precision no longer gives what the older
+  library gives.** It was that library's routine for single precision,
+  for a caller that was to match a program built with it; it is now
+  the nearest number, as every other function is to be, and differs
+  from the older one in the last place of some results.
+- **The exponential and the logarithm in single precision are not yet
+  timed.** The suite of benchmarks has no function of single
+  precision.
 
 ## The gamma function in double precision is rounded correctly, ported from the CORE-MATH project
 
@@ -968,25 +1041,6 @@ are the same on every row.
   `tools/function-porting/native/scaling.h` in place of the system's:
   one product, one rounding. It changes what the original is held by,
   and nothing of the library.
-
-## A function in single precision is the routine for single precision
-
-`Exp(float)` is a port of the older library's own routine for single
-precision, every step taken in it, with polynomials fitted for it.
-`Erf(float)` and `Erfc(float)` were so too, and are now rounded
-correctly.
-
-- **Why both**: what a program built with that library gets is one
-  thing, and the nearest value is another. A caller that wants the
-  nearest takes the function in double precision and converts its
-  result: measured against quadruple precision over 800,000 numbers,
-  that gave the correctly rounded value every time.
-- **Why not the conversion alone**: a caller that is to give what a
-  compiled program gives, a translation of one among them, needs the
-  routine such a program calls.
-- **A function with no routine of its own for single precision** in the
-  library computes in double precision and converts, as the library
-  does.
 
 ## A routine is a class of the namespace `Functions`, which no caller sees
 

@@ -100,13 +100,13 @@ as such is never taken for a number of single precision.
 
 | Function | Name | Double | Single | IEEE 754-2019 |
 |---|---|---|---|---|
-| e to a number | `Exp` | within one unit | within one unit | `exp` |
+| e to a number | `Exp` | within one unit | rounded correctly | `exp` |
 | Two to a number | `Exp2` | planned | planned | `exp2` |
 | Ten to a number | `Exp10` | planned | planned | `exp10` |
 | e to a number, less one | `ExpM1` | planned | planned | `expm1` |
 | Two to a number, less one | `Exp2M1` | planned | planned | `exp2m1` |
 | Ten to a number, less one | `Exp10M1` | planned | planned | `exp10m1` |
-| Natural logarithm | `Log` | planned | planned | `log` |
+| Natural logarithm | `Log` | planned | rounded correctly | `log` |
 | Logarithm to base two | `Log2` | planned | planned | `log2` |
 | Logarithm to base ten | `Log10` | planned | planned | `log10` |
 | Natural logarithm of one and a number | `LogP1` | planned | planned | `logp1` |

@@ -13,8 +13,8 @@ precision: the exponentials and the logarithms, the inverse
 trigonometric and the hyperbolic functions and their inverses, the
 tangent, the power, the cube root and the hypotenuse, and of the special
 functions the error function, its complement, the gamma function and its
-logarithm. The exponential and the error function, ported earlier from
-another C library, are then replaced by those rounded correctly.
+logarithm. The exponential in double precision, ported earlier from
+another C library, is then replaced by the one rounded correctly.
 
 - **In this order:**
   1. The sine, the cosine and the two at once, tuned until what is left
@@ -26,16 +26,17 @@ another C library, are then replaced by those rounded correctly.
      exponential, what is not yet rounded correctly: each in double
      and in single precision. The gamma function and its logarithm
      are built, in both, and so are the error function and its
-     complement. The exponential is what is left of the older source.
+     complement. The exponential in double precision is what is left
+     of the older source.
   3. The rest by family, and in each family single precision first:
      its routines are short and held on every number there is, and the
      one of double precision then has a finished one to be laid
      beside. In this order:
      - the sine, the cosine, the two at once and the tangent in single
-       precision;
+       precision. Built;
      - the exponential and the logarithm, which programs ask for most
        after those, the exponential being the last function of the
-       older source;
+       older source. Built in single precision;
      - the tangent in double precision;
      - the inverse trigonometric functions;
      - the hyperbolic functions and their inverses;

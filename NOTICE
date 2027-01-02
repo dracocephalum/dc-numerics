@@ -16,15 +16,6 @@ the License.
 The library holds routines ported from other works, each under its own
 terms, which the file that holds it states in its first lines:
 
-  libraries/core/src/Dracocephalum.Numerics/Functions/ExponentialF.cs
-    From FreeBSD's lib/msun/src/e_expf.c.
-
-    Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
-
-    Developed at SunPro, a Sun Microsystems, Inc. business.
-    Permission to use, copy, modify, and distribute this
-    software is freely granted, provided that this notice
-    is preserved.
 
   libraries/core/src/Dracocephalum.Numerics/Functions/Exponential.cs
     From FreeBSD's lib/msun/src/e_exp.c.
@@ -85,6 +76,20 @@ terms, which the file that holds it states in its first lines:
     cosf.c: Copyright (c) 2022-2023 Alexei Sibidanov.
     sincosf.c: Copyright (c) 2024-2025 Alexei Sibidanov
     tanf.c: Copyright (c) 2022-2025 Alexei Sibidanov.
+
+  libraries/core/src/Dracocephalum.Numerics/Functions/ExponentialF.cs
+    From the CORE-MATH project's src/binary32/exp/expf.c
+    (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
+    whose text the file holds in full.
+
+    Copyright (c) 2023-2025 Alexei Sibidanov.
+
+  libraries/core/src/Dracocephalum.Numerics/Functions/LogarithmF.cs
+    From the CORE-MATH project's src/binary32/log/logf.c
+    (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
+    whose text the file holds in full.
+
+    Copyright (c) 2023-2026 Alexei Sibidanov and Paul Zimmermann.
 
   libraries/core/src/Dracocephalum.Numerics/Functions/PairLogarithm.cs
     From the CORE-MATH project's src/binary64/tgamma/tgamma.c and
