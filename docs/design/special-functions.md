@@ -649,7 +649,9 @@ to nine times a system's own.
   of this one; and a kind of number of its own in the check over many
   numbers, next to one and to two.
 - **How often the exact way is taken there now**: 4 in a thousand,
-  where it was one in two. A test holds it under one in a hundred.
+  where it was one in two. A test holds it under one in a hundred. On
+  the hosted machines a call there takes 16 to 27 nanoseconds, a third
+  of the original's time, and the bits are the original's.
 - **When the original changes**, this is laid beside its bound for the
   stretches about one and about two, `MiddleBoundShare` and
   `MiddleBoundFixed`: if its authors bring the fixed part down with
