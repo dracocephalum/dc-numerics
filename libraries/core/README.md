@@ -130,8 +130,8 @@ as such is never taken for a number of single precision.
 | Error function | `Erf` | within one unit | within one unit | not listed |
 | Complement of the error function | `Erfc` | within one unit | within one unit | not listed |
 | Gamma function | `Gamma` | rounded correctly | rounded correctly | not listed |
-| Logarithm of the gamma function | `LogGamma` | rounded correctly | planned | not listed |
-| The same, with the sign of gamma | `LogGammaWithSign` | rounded correctly | planned | not listed |
+| Logarithm of the gamma function | `LogGamma` | rounded correctly | rounded correctly | not listed |
+| The same, with the sign of gamma | `LogGammaWithSign` | rounded correctly | rounded correctly | not listed |
 
 Three functions of the standard's list are not planned: a number to a
 whole power and a root of a whole degree, `pown` and `rootn`, and the
