@@ -34,7 +34,9 @@
     // Math.NET Numerics', release 5.0.0: the gamma function and its
     // logarithm as a program of the platform has them without this
     // library, by an approximation that is not rounded correctly. It has
-    // no sine of its own, and is left out of those sets.
+    // no sine of its own, and is left out of those sets. Its logarithm
+    // gives no number where gamma is below nothing, so its time for
+    // numbers below nothing is of less work than the others'.
     "mathnet": {
       "command": "dotnet",
       "arguments": [ "shims/managed/bin/Release/net10.0/functions-managed.dll", "mathnet" ]
