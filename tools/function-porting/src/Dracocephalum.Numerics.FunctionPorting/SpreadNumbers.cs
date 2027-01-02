@@ -35,6 +35,7 @@ internal static class SpreadNumbers
         "the doubles nearest whole quarter turns of two to the 31st and over",
         "spread evenly between -184 and 172",
         "next to a whole number between -184 and 171",
+        "next to one and to two",
     ];
 
     /// <summary>Gives what a block's numbers are drawn from: the first state of its generator.</summary>
@@ -108,6 +109,15 @@ internal static class SpreadNumbers
                 // each whole number below it.
                 var away = BitConverter.UInt64BitsToDouble(((drawn >> 63) << 63) | ((1020 - ((drawn >> 20) % 50)) << 52) | (((drawn >> 26) << 14) & Mantissa));
                 return ((long)((drawn & 0xFFFF) % 356) - 184) + away;
+            }
+
+            case 9:
+            {
+                // One or two, and away from it by from two to the minus
+                // 3rd down to two to the minus 52nd, either side: the
+                // logarithm of the gamma function is nothing at both.
+                var away = BitConverter.UInt64BitsToDouble(((drawn >> 63) << 63) | ((1020 - ((drawn >> 20) % 50)) << 52) | (((drawn >> 26) << 14) & Mantissa));
+                return (1 + (long)(drawn & 1)) + away;
             }
 
             default:

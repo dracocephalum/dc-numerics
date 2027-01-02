@@ -29,7 +29,7 @@ extern void FUNCTION (double, double *, double *);
 #error "SHAPE is 11 or 12"
 #endif
 
-#define KINDS 9
+#define KINDS 10
 #define BLOCK 65536
 #define MANTISSA ((1ULL << 52) - 1)
 
@@ -83,10 +83,16 @@ static double make (int kind, uint64_t drawn)
         volatile double across = (double) (drawn >> 11) * (356.0 * 0x1p-53);
         return -184.0 + across;
       }
-    default:
+    case 8:
       {
         double away = of_bits (((drawn >> 63) << 63) | ((1020 - ((drawn >> 20) % 50)) << 52) | (((drawn >> 26) << 14) & MANTISSA));
         volatile double whole = (double) ((int64_t) ((drawn & 0xFFFF) % 356) - 184);
+        return whole + away;
+      }
+    default:
+      {
+        double away = of_bits (((drawn >> 63) << 63) | ((1020 - ((drawn >> 20) % 50)) << 52) | (((drawn >> 26) << 14) & MANTISSA));
+        volatile double whole = (double) (1 + (int64_t) (drawn & 1));
         return whole + away;
       }
     }

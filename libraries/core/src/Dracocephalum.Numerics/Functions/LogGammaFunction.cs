@@ -1066,6 +1066,10 @@ internal static partial class LogGammaFunction
         5.559578661352867E-13, -3.555566279974889E-29,
     ];
 
+    // How near one or two a number is for the bound on its error to be a
+    // share of its result alone: two to the minus 12th.
+    private const double NearANought = 1.0 / 4096;
+
     /// <summary>Gives the logarithm of the size of gamma of a number, rounded correctly, with the sign of gamma, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
     /// <param name="x">The number.</param>
@@ -1197,17 +1201,33 @@ internal static partial class LogGammaFunction
                 // at two it is of the function over the distance.
                 var j = FindRegion(leading);
                 (fh, fl) = EvaluateRegion(j, size - RegionCentres[j]);
+                var away = 1.0;
                 if (j == 4)
                 {
-                    fh = MultiplyPairByDouble(1 - size, fh, fl, out fl);
+                    away = 1 - size;
+                    fh = MultiplyPairByDouble(away, fh, fl, out fl);
                 }
 
                 if (j == 10)
                 {
-                    fh = MultiplyPairByDouble(size - 2, fh, fl, out fl);
+                    away = size - 2;
+                    fh = MultiplyPairByDouble(away, fh, fl, out fl);
                 }
 
-                bound = Math.FusedMultiplyAdd(Math.Abs(fh), MiddleBoundShare, MiddleBoundFixed);
+                // The original's bound is a share of the result and a
+                // part that is no share of it, which a result next to
+                // nothing never gets under: within two to the minus
+                // 27th of one or of two its quick way settled nothing.
+                // That part is for the polynomial, and the polynomial is
+                // then multiplied by the distance, which brings its
+                // error down as it brings the result down. So within
+                // two to the minus 12th of either the bound here is a
+                // share of the result alone, four times the original's
+                // share. This is the library's and not the original's:
+                // docs/design/special-functions.md has what it rests on.
+                bound = Math.Abs(away) < NearANought && (long)bits >= 0
+                    ? Math.Abs(fh) * (4 * MiddleBoundShare)
+                    : Math.FusedMultiplyAdd(Math.Abs(fh), MiddleBoundShare, MiddleBoundFixed);
             }
 
             if ((long)bits < 0)

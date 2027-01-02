@@ -60,7 +60,8 @@ number, none of them has one wrong that the others have right.
   same of numbers too large to be brought into range in doubles, and,
   for the gamma function, numbers spread over where it is neither past
   the largest number nor nothing, and numbers next to a whole one
-  there. LLVM's library is fetched as it was at one commit, its C
+  there; and, for its logarithm, numbers next to one and to two, where
+  it is nothing. LLVM's library is fetched as it was at one commit, its C
   library's folder alone, and is kept nowhere else. A function it has
   none of is held against the original alone.
 - **`native/every.sh`** and **`every <folder>`** hold a port of single

@@ -603,24 +603,66 @@ number nearest the logarithm of the size of gamma, for every number.
     8.7 times Linux's own and 2.5 times Windows'.
 - **Where it is slow was told beforehand in part.** Counted over 20,000
   numbers of a kind, the exact way is taken for at most 4 in a thousand
-  of every ordinary kind. Two kinds are otherwise:
+  of every ordinary kind. Two kinds were otherwise in the original:
   - *Next to a nought below nothing*, every number within some two to
     the minus 16th of it: what was foretold, since the result there is
-    what is left of two that all but cancel.
+    what is left of two that all but cancel. It is left so.
   - *Next to one and next to two*, where the function is nothing too:
     every number within some two to the minus 27th, and half of those
     from an eighth down to two to the minus 50th. That was not
     foretold: the original's bound there has a part that is no share
-    of the result.
+    of the result. The library has a bound of its own there, below.
+
+### Next to one and to two the bound on the error is the library's own
+
+The function is nothing at one and at two. About each, the routine
+works out a polynomial of the function over the distance from the
+nought, in two doubles, and multiplies it by the distance, which is
+exact. The original's bound on the error of the product is a share of
+the result and a part that is no share of it, which a result next to
+nothing never gets under: such a number went the slow, exact way every
+time, 59 to 107 nanoseconds where another number takes 13 to 23, and up
+to nine times a system's own.
+
+- **What the library does.** Within two to the minus 12th of one or of
+  two, for a number above nothing, the bound is a share of the result
+  alone: four times the share the original's bound has. Everything
+  else is the original's, the polynomial, the product and the exact
+  way a doubtful result goes to.
+- **What it rests on.** The part of the original's bound that is no
+  share of the result is for the polynomial, which is then multiplied
+  by the distance: its error comes down with the result.
+  - *This is an argument and a measurement, and no proof*, which the
+    bounds of the sine next to nothing are: the polynomial's own error
+    is not published with it, so what it is was measured.
+  - *Measured against the exact way's result in three doubles*, over
+    48 million numbers within two to the minus 12th of one and of two,
+    of every distance down to two to the minus 52nd and up to the edge:
+    the largest error seen is a fiftieth of the bound about one, and a
+    thirteenth of it about two.
+  - *Further out than two to the minus 12th the original's bound is
+    kept*: its authors set it with little to spare, the error seen
+    there being four fifths of it, and it settles such a number well
+    enough.
+- **Held to the original where it acts**: a fingerprint of 50,000
+  numbers next to each nought, which fails with a bound a thousandth
+  of this one; and a kind of number of its own in the check over many
+  numbers, next to one and to two.
+- **How often the exact way is taken there now**: 4 in a thousand,
+  where it was one in two. A test holds it under one in a hundred. On
+  the hosted machines a call there takes 16 to 27 nanoseconds, a third
+  of the original's time, and the bits are the original's.
+- **When the original changes**, this is laid beside its bound for the
+  stretches about one and about two, `MiddleBoundShare` and
+  `MiddleBoundFixed`: if its authors bring the fixed part down with
+  the distance themselves, theirs is taken and this goes.
 
 ### Trade-offs taken with the gamma function
 
-- **The logarithm of gamma next to one and next to two is worked out
-  the slow way**, as the original works it out: some 60 to 110
-  nanoseconds where another number takes 13 to 23, and up to nine
-  times a system's own. A quick way there would be the library's own,
-  and is not taken. A test holds how often the slow way is taken
-  there, so that it is changed on purpose when one is.
+- **The bound next to one and to two is the library's to keep, and
+  rests on a measurement.** A result there is the original's so long
+  as the bound holds, and what holds the bound is named above; a proof
+  of it wants the polynomial's error, which its source does not give.
 - **The original's table of numbers its exact way cannot settle is
   kept, and is not read.** Rounding to nearest, none of its nineteen
   numbers reaches it, and with the table left out none of the 3,236,318
