@@ -78,7 +78,7 @@
           "{openlibm}/src/k_sin.c", "{openlibm}/src/k_cos.c", "{openlibm}/src/e_rem_pio2.c", "{openlibm}/src/k_rem_pio2.c",
           "{openlibm}/src/s_scalbn.c", "{openlibm}/src/s_floor.c", "{openlibm}/src/s_copysign.c",
           "{openlibm}/src/e_lgamma.c", "{openlibm}/src/e_lgamma_r.c", "{openlibm}/src/s_signgam.c", "{openlibm}/src/s_isfinite.c",
-          "{openlibm}/src/e_log.c", "{openlibm}/src/e_exp.c",
+          "{openlibm}/src/e_log.c", "{openlibm}/src/e_exp.c", "{openlibm}/src/s_fabs.c", "{openlibm}/src/s_ceil.c", "{openlibm}/src/s_logb.c",
           "{openlibm}/bsdsrc/b_tgamma.c", "{openlibm}/bsdsrc/b_exp.c", "{openlibm}/bsdsrc/b_log.c"
         ]
       }
