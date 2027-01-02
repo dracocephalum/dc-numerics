@@ -578,9 +578,29 @@ number nearest the logarithm of the size of gamma, for every number.
   from minus two down, and the original's exact way has a series about
   each of seventeen, written out seventeen times with other numbers.
   The numbers are tables here, lifted from the source by a script.
-- **Held to the original** on its 3,236,318 hardest cases, of which
-  none differs, and on numbers of nine kinds. LLVM's C library has no
-  such function of a double.
+- **Held to the original** on three hosted machines, Linux on x64 and
+  on Arm64 and macOS on Arm: its 3,236,318 hardest cases, of which none
+  differs, and 412,876,800 numbers of nine kinds, in 6,300 blocks of
+  which none differs. LLVM's C library has no such function of a
+  double.
+- **How fast it is**, by the suite `functions` on hosted machines: the
+  nanoseconds one call takes, and that over the original's. The bits
+  are the original's in every case.
+
+  | Numbers | Linux x64 | Linux Arm64 | Windows x64 |
+  |---|---|---|---|
+  | between one and eight | 13, 1.24 | 23, 1.41 | 13, 1.09 |
+  | between eight and a thousand | 9, 1.06 | 22, 1.21 | 10, 0.87 |
+  | large, of sizes spread evenly | 7, 1.22 | 13, 1.28 | 11, 2.07 |
+  | between minus a hundred and nothing | 31, 1.22 | 55, 1.27 | 27, 1.18 |
+  | small, of sizes spread evenly | 8, 1.20 | 17, 1.23 | 9, 1.25 |
+  | next to one and to two | 64, 1.25 | 107, 1.42 | 59, 1.17 |
+
+  - *Against each system's own C library*, which is rounded correctly
+    nowhere: from 0.34 to 1.8 of its time for every kind but the last,
+    quicker than Windows' everywhere and slower than Linux's for a
+    number past eight. Next to one and to two the library takes 8.3 to
+    8.7 times Linux's own and 2.5 times Windows'.
 - **Where it is slow was told beforehand in part.** Counted over 20,000
   numbers of a kind, the exact way is taken for at most 4 in a thousand
   of every ordinary kind. Two kinds are otherwise:
@@ -596,8 +616,9 @@ number nearest the logarithm of the size of gamma, for every number.
 ### Trade-offs taken with the gamma function
 
 - **The logarithm of gamma next to one and next to two is worked out
-  the slow way**, as the original works it out; the hosted figures
-  have what that costs. A quick way there would be the library's own,
+  the slow way**, as the original works it out: some 60 to 110
+  nanoseconds where another number takes 13 to 23, and up to nine
+  times a system's own. A quick way there would be the library's own,
   and is not taken. A test holds how often the slow way is taken
   there, so that it is changed on purpose when one is.
 - **The original's table of numbers its exact way cannot settle is
