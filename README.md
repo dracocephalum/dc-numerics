@@ -35,10 +35,10 @@ family are:
 | Trigonometric | 7 | 3 of 7 | 4 of 7 |
 | Inverse trigonometric | 8 | 0 of 8 | 0 of 8 |
 | Hyperbolic | 6 | 0 of 6 | 0 of 6 |
-| Exponential and logarithm | 12 | 0 of 12 | 0 of 12 |
+| Exponential and logarithm | 12 | 0 of 12 | 2 of 12 |
 | Powers and roots | 5 | 0 of 4 | 0 of 5 |
 | Special | 5 | 5 of 5 | 5 of 5 |
-| **All** | **43** | **8 of 42** | **9 of 43** |
+| **All** | **43** | **8 of 42** | **11 of 43** |
 
 A function the source has none of in a precision is left out of that
 precision's count. Which function is which, and how each is named, is

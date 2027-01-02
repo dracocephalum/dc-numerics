@@ -22,5 +22,7 @@ internal sealed record PortedSingleFunction(string Name, string OriginalName, Fu
         new("Cos", "cos", x => ElementaryFunctionsF.Cos(x)),
         new("SinCos", "sincos", x => ElementaryFunctionsF.SinCos(x).Sin, x => ElementaryFunctionsF.SinCos(x).Cos),
         new("Tan", "tan", x => ElementaryFunctionsF.Tan(x)),
+        new("Exp", "exp", x => ElementaryFunctionsF.Exp(x)),
+        new("Log", "log", x => ElementaryFunctionsF.Log(x)),
     ];
 }

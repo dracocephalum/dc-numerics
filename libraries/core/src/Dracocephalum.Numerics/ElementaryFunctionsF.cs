@@ -10,9 +10,9 @@ namespace Dracocephalum.Numerics;
 
 /// <summary>
 /// The elementary functions of mathematics of a number in single
-/// precision, with the same result on every machine: today the
-/// exponential. <see cref="ElementaryFunctions"/> has those of a number
-/// in double precision.
+/// precision, each rounded correctly and so with the same result on
+/// every machine. <see cref="ElementaryFunctions"/> has those of a
+/// number in double precision.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -23,9 +23,9 @@ namespace Dracocephalum.Numerics;
 /// single precision, and its result would have the digits of one.
 /// </para>
 /// <para>
-/// The exponential is the routine of a C library in long and wide use
-/// for single precision, ported as it stands, every step taken in single
-/// precision.
+/// Each is worked out in double precision and rounded once, as the
+/// routine it is ported from does, and is held to that routine on every
+/// number of single precision there is.
 /// </para>
 /// </remarks>
 public static partial class ElementaryFunctionsF
@@ -50,13 +50,24 @@ public static partial class ElementaryFunctionsF
         return TrigonometricF.Cos(x, ref none);
     }
 
-    /// <summary>Gives e raised to a number in single precision, every step taken in single precision.</summary>
+    /// <summary>Gives e raised to a number in single precision, rounded correctly.</summary>
     /// <param name="x">The number.</param>
-    /// <returns>exp(x); infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
+    /// <returns>The number nearest exp(x) that the type can hold; infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static float Exp(float x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
         return ExponentialF.Exp(x, ref none);
+    }
+
+    /// <summary>Gives the natural logarithm of a number in single precision, rounded correctly.</summary>
+    /// <param name="x">The number.</param>
+    /// <returns>The number nearest log(x) that the type can hold; the infinity below nothing where <paramref name="x"/> is nothing, and not a number where it is below nothing or is not one.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static float Log(float x)
+    {
+        var none = default(NullFloatingPointStatusFlagSink);
+        return LogarithmF.Log(x, ref none);
     }
 
     /// <summary>Gives the sine and the cosine of a number in single precision at once, each rounded correctly, for less than the two apart.</summary>
@@ -111,7 +122,15 @@ public static partial class ElementaryFunctionsF
     internal static float Cos<TFlags>(float x, ref TFlags flags)
         where TFlags : struct, IFloatingPointStatusFlagSink => TrigonometricF.Cos(x, ref flags);
 
-    /// <summary>Gives e raised to a number in single precision, and tells the flags it raises.</summary>
+    /// <summary>Gives the natural logarithm of a number in single precision, rounded correctly, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number above nothing but one, division by nothing for nothing, and invalid for a number below nothing and for a signaling value that is not a number.</param>
+    /// <returns>log(x), as <see cref="Log(float)"/> gives it.</returns>
+    internal static float Log<TFlags>(float x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointStatusFlagSink => LogarithmF.Log(x, ref flags);
+
+    /// <summary>Gives e raised to a number in single precision, rounded correctly, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
     /// <param name="x">The number.</param>
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, with overflow or underflow where the result is too large or too small to hold, and invalid for a signaling value that is not a number.</param>
