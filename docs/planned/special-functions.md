@@ -25,8 +25,8 @@ another C library, are then replaced by those rounded correctly.
      complement, which are the library's from an older source and, with the
      exponential, what is not yet rounded correctly: each in double
      and in single precision. The gamma function and its logarithm
-     are built, in both, and the error function and its complement in
-     double precision.
+     are built, in both, and so are the error function and its
+     complement. The exponential is what is left of the older source.
   3. The rest in double precision by family, each ported, held against
      the original on its hardest numbers and timed, and tuned no
      further than that way gives: exponentials and logarithms; the

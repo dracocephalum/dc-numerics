@@ -35,10 +35,10 @@ give one. It is the platform's own way, `Math` beside `MathF`.
 ## A function is the routine of a C library in long use, ported as it stands
 
 The exponential is ported from FreeBSD's `lib/msun/src/e_exp.c` and
-`e_expf.c`, and the error function in single precision from
-`s_erff.c`. They are Sun's routines, the ones most C libraries descend
-from. The error function in double precision was ported so too, from
-`s_erf.c`, and is now the routine rounded correctly, [below](#the-error-function-and-its-complement-in-double-precision-are-rounded-correctly-ported-from-the-core-math-project).
+`e_expf.c`. They are Sun's routines, the ones most C libraries descend
+from. The error function was ported so too, from `s_erf.c` and
+`s_erff.c`, and is now the routine rounded correctly in both
+precisions, [below](#the-error-function-and-its-complement-in-double-precision-are-rounded-correctly-ported-from-the-core-math-project).
 
 - **Why a port and not our own**: such a routine is a set of fitted
   polynomials whose every coefficient was chosen with its error in mind.
@@ -50,10 +50,7 @@ from. The error function in double precision was ported so too, from
   numbers for each function in each precision, across every stretch and
   on either side of every place the formula changes, no result differed
   in any bit.
-- **How near it is**: against values worked out in quadruple precision,
-  the error function in single precision is within one unit in the
-  last place everywhere; its complement is within one for all but two
-  numbers in a thousand, and within three for those. That is the
+- **How near it is**: within one unit in the last place, which is the
   routine's own error, the same in the C.
 - **The notice is kept**: each ported file opens with the notice of its
   source, and `NOTICE` at the root names the files, since the terms ask
@@ -845,6 +842,37 @@ the tests held that one to, 13 had a result one unit from the nearest.
   - *Between two and three*, where the exact way is taken often, 27,
     42 and 39: less than far out.
 
+### The error function and its complement in single precision are worked out in double and rounded once
+
+`Erf` and `Erfc` of a number of single precision are the routines of
+the project's `erff.c` and `erfcf.c`. They took the place of the
+older library's routines for single precision: of 69 numbers the tests
+held those to, 12 had a result one unit from the nearest. The flags
+are the same on every row.
+
+- **What the error function does.** Below seven sixteenths a
+  polynomial about nothing; from there one of degree seven about the
+  middle of each sixteenth, 56 of them; past 3.92 it rounds to one.
+- **What the complement does.** Next to nothing it is one less a
+  polynomial. Elsewhere it is the exponential of minus the square,
+  which is the routine's own by a table of two to each 128th, times a
+  polynomial in a quotient of the number, one up to 2.08 and another
+  past it; below nothing that is taken from two. Past 10.05 it is
+  nothing.
+- **Neither has an exact way**, as the gamma function in single
+  precision has none: a double has 29 bits more than the result. So
+  every step is the original's, none fused.
+  - *One number of the complement is kept apart*, which the double
+    cannot settle. It was tried without: the result is then the
+    neighbour of the nearest, so it is kept.
+- **Held on every number of single precision there is**,
+  4,294,967,296 of each, against the original: none differs.
+- **No level of accuracy chooses between two routines any longer.** A
+  caller that was to give what a compiled program gives had the older
+  routine, and one that wanted the nearest converted the function of
+  double precision. There is now one result, the nearest, and a
+  translation has no choice to make.
+
 ### Trade-offs taken with the error function
 
 - **Between two and 2.88 the complement takes its exact way often**:
@@ -887,9 +915,10 @@ the tests held that one to, 13 had a result one unit from the nearest.
 
 ## A function in single precision is the routine for single precision
 
-`Erf(float)`, `Erfc(float)` and `Exp(float)` are ports of the library's
-own routines for single precision, every step taken in it, with
-polynomials fitted for it.
+`Exp(float)` is a port of the older library's own routine for single
+precision, every step taken in it, with polynomials fitted for it.
+`Erf(float)` and `Erfc(float)` were so too, and are now rounded
+correctly.
 
 - **Why both**: what a program built with that library gets is one
   thing, and the nearest value is another. A caller that wants the

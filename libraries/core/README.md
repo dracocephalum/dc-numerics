@@ -127,8 +127,8 @@ as such is never taken for a number of single precision.
 
 | Function | Name | Double | Single | IEEE 754-2019 |
 |---|---|---|---|---|
-| Error function | `Erf` | rounded correctly | within one unit | not listed |
-| Complement of the error function | `Erfc` | rounded correctly | within one unit | not listed |
+| Error function | `Erf` | rounded correctly | rounded correctly | not listed |
+| Complement of the error function | `Erfc` | rounded correctly | rounded correctly | not listed |
 | Gamma function | `Gamma` | rounded correctly | rounded correctly | not listed |
 | Logarithm of the gamma function | `LogGamma` | rounded correctly | rounded correctly | not listed |
 | The same, with the sign of gamma | `LogGammaWithSign` | rounded correctly | rounded correctly | not listed |
