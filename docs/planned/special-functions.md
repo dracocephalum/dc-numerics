@@ -25,14 +25,26 @@ another C library, are then replaced by those rounded correctly.
      complement, which are the library's from an older source and, with the
      exponential, what is not yet rounded correctly: each in double
      and in single precision. The gamma function and its logarithm
-     are built, in both, and the error function and its complement in
-     double precision.
-  3. The rest in double precision by family, each ported, held against
-     the original on its hardest numbers and timed, and tuned no
-     further than that way gives: exponentials and logarithms; the
-     inverse trigonometric and the hyperbolic functions; the tangent,
-     the power, the cube root and the hypotenuse.
-  4. Single precision, all of it.
+     are built, in both, and so are the error function and its
+     complement. The exponential is what is left of the older source.
+  3. The rest by family, and in each family single precision first:
+     its routines are short and held on every number there is, and the
+     one of double precision then has a finished one to be laid
+     beside. In this order:
+     - the sine, the cosine, the two at once and the tangent in single
+       precision;
+     - the exponential and the logarithm, which programs ask for most
+       after those, the exponential being the last function of the
+       older source;
+     - the tangent in double precision;
+     - the inverse trigonometric functions;
+     - the hyperbolic functions and their inverses;
+     - the power, the largest of them, which is built as the
+       exponential and the logarithm are;
+     - the other exponentials and logarithms, the cube root, the
+       hypotenuse and one over the square root.
+  4. The functions of a multiple of pi and the others the standard
+     lists that Fortran has no name for, last.
   5. A round of tuning, the functions ranked by how far each is from
      the original and from the systems' own.
 - **Built for it:** the tables of a source and the check of a port

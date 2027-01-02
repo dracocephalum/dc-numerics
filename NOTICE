@@ -16,9 +16,8 @@ the License.
 The library holds routines ported from other works, each under its own
 terms, which the file that holds it states in its first lines:
 
-  libraries/core/src/Dracocephalum.Numerics/Functions/ErrorFunctionF.cs
   libraries/core/src/Dracocephalum.Numerics/Functions/ExponentialF.cs
-    From FreeBSD's lib/msun/src/s_erff.c and e_expf.c.
+    From FreeBSD's lib/msun/src/e_expf.c.
 
     Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
 
@@ -67,6 +66,14 @@ terms, which the file that holds it states in its first lines:
     erf.c: Copyright (c) 2023-2025 Paul Zimmermann
     erfc.c: Copyright (c) 2022-2026 Alexei Sibidanov, Paul Zimmermann,
     Tom Hubrecht and Claude-Pierre Jeannerod.
+
+  libraries/core/src/Dracocephalum.Numerics/Functions/ErrorFunctionF.cs
+    From the CORE-MATH project's src/binary32/erf/erff.c and
+    erfc/erfcf.c (https://core-math.gitlabpages.inria.fr/), under the
+    MIT licence, whose text the file holds in full.
+
+    erff.c: Copyright (c) 2022-2025 Alexei Sibidanov.
+    erfcf.c: Copyright (c) 2023-2025 Alexei Sibidanov.
 
   libraries/core/src/Dracocephalum.Numerics/Functions/PairLogarithm.cs
     From the CORE-MATH project's src/binary64/tgamma/tgamma.c and

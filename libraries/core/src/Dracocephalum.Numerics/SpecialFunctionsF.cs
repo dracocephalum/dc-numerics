@@ -11,7 +11,8 @@ namespace Dracocephalum.Numerics;
 /// <summary>
 /// The special functions of mathematics of a number in single precision,
 /// which the platform's own <see cref="System.MathF"/> does not have: the
-/// error function, its complement and the gamma function.
+/// error function, its complement, the gamma function and its
+/// logarithm.
 /// <see cref="SpecialFunctions"/> has those of a number in double
 /// precision.
 /// </summary>
@@ -24,30 +25,26 @@ namespace Dracocephalum.Numerics;
 /// that of single precision, which is past the largest number it holds.
 /// </para>
 /// <para>
-/// The gamma function is rounded correctly: the number of single
-/// precision nearest the true value, for every number. The error
-/// function and its complement are each the routine of a C library in
-/// long and wide use for single precision, ported as it stands, every
-/// step taken in single precision. A caller that wants the nearest
-/// single-precision value of those two takes the function in double
-/// precision and converts its result, which is nearer than the routine
-/// for single precision is.
+/// Each is rounded correctly: the number of single precision nearest
+/// the true value, for every number.
 /// </para>
 /// </remarks>
 public static partial class SpecialFunctionsF
 {
-    /// <summary>Gives the error function of a number in single precision, every step taken in single precision.</summary>
+    /// <summary>Gives the error function of a number in single precision, rounded correctly.</summary>
     /// <param name="x">The number.</param>
-    /// <returns>erf(x), between minus one and one; not a number where <paramref name="x"/> is not one.</returns>
+    /// <returns>The number nearest erf(x) that the type can hold, between minus one and one; not a number where <paramref name="x"/> is not one.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static float Erf(float x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
         return ErrorFunctionF.Erf(x, ref none);
     }
 
-    /// <summary>Gives the complement of the error function of a number in single precision, every step taken in single precision.</summary>
+    /// <summary>Gives the complement of the error function of a number in single precision, rounded correctly.</summary>
     /// <param name="x">The number.</param>
-    /// <returns>erfc(x), between nothing and two; not a number where <paramref name="x"/> is not one.</returns>
+    /// <returns>The number nearest erfc(x) that the type can hold, between nothing and two; not a number where <paramref name="x"/> is not one.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static float Erfc(float x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
