@@ -22,6 +22,7 @@ public class FunctionShimTests
     [InlineData("case 1 double lgamma lehmer 5 1 3 64 1 8", "1070173926.436873219", "1248634866.1949762734")]
     [InlineData("case 1 double lgamma lehmer 9 1 4 64 1 3 5", "433870312.647305309", "1689620666.1396805645")] // next to whole numbers
     [InlineData("case 1 double lgamma lehmer 9 1 3 64 -100 0", "599412534.537178473", "1278122132.985485232")] // below nothing
+    [InlineData("case 1 double lgamma lehmer 9 1 4 64 0 17 6", "1274726273.1905038878", "1691416972.683552657")] // next to the noughts below nothing
     public void Run_OfTheLibrarysFunctions_ShouldWorkOnTheOriginalsNumbersAndGiveItsBits(string line, string checksumOfNumbers, string checksumOfResults)
     {
         // Act

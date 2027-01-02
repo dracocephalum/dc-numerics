@@ -67,9 +67,10 @@ internal static class FunctionShim
         var isNextToQuarterTurns = asked.Parameters is [_, _, _, 3];
         var isWhole = asked.Parameters is [_, _, _, 4];
         var isNextToWhole = asked.Parameters is [_, _, _, 5];
-        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo || isNextToQuarterTurns || isWhole || isNextToWhole ? 4 : 3) || high <= low)
+        var isNextToNoughts = asked.Parameters is [_, >= 0, _, 6];
+        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo || isNextToQuarterTurns || isWhole || isNextToWhole || isNextToNoughts ? 4 : 3) || high <= low)
         {
-            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns, a two where they count powers of two, a three where the numbers are next to quarter turns, a four where they are whole, or a five where they are next to whole ones");
+            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns, a two where they count powers of two, a three where the numbers are next to quarter turns, a four where they are whole, a five where they are next to whole ones, or a six where they are next to the noughts of the logarithm of the gamma function below nothing");
         }
 
         var generator = new LehmerGenerator(asked.Seed);
@@ -107,6 +108,17 @@ internal static class FunctionShim
                 var part = scaled - whole;
                 inputs[index] = Math.ScaleB((index & 1) == 0 ? 1.0 + part : -1.0 - part, (int)(low + whole));
             }
+            else if (isNextToNoughts)
+            {
+                // Next to the nought the draw falls on, of the seventeen
+                // the logarithm of the gamma function has between minus
+                // two and minus ten and a half: away from it by a size
+                // that goes from two to the minus 8th down to two to the
+                // minus 47th and round again, either side in turn.
+                var away = Math.ScaleB(1.0 + (scaled - whole), -8 - (index % 40));
+                var nought = NoughtsBelowNothing[(int)((low + whole) % 17)];
+                inputs[index] = (index & 1) == 0 ? nought + away : nought - away;
+            }
             else if (isNextToWhole)
             {
                 // Next to the whole number the draw falls on: away from
@@ -132,6 +144,17 @@ internal static class FunctionShim
         Evaluate<TFunctions>(asked.Kind, inputs, outputs);
         return (inputs, outputs);
     }
+
+    // The doubles nearest the seventeen noughts the logarithm of the gamma
+    // function has between minus two and minus ten and a half.
+    private static ReadOnlySpan<double> NoughtsBelowNothing =>
+    [
+        -2.4570247382208006, -2.7476826467274127, -3.14358088834998, -3.955294284858598,
+        -4.039361839740537, -4.991544640560048, -5.0082181683225935, -5.998607480080875,
+        -6.001385294453155, -6.999801507890638, -7.000198333407325, -7.999975197095821,
+        -8.000024800270682, -8.999997244250977, -9.000002755714823, -9.99999972442663,
+        -10.000000275573013,
+    ];
 
     // The function of each number, each result kept.
     private static void Evaluate<TFunctions>(string kind, double[] inputs, double[] outputs)

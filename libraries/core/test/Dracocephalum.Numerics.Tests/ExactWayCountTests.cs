@@ -128,6 +128,35 @@ public class ExactWayCountTests
         taken.ShouldBeLessThan(Count / 100);
     }
 
+    [Theory]
+    [InlineData(-2.4570247382208006)]
+    [InlineData(-2.7476826467274127)]
+    [InlineData(-3.955294284858598)]
+    [InlineData(-5.998607480080875)]
+    public void LogGamma_WhenTheNumberIsNextToANoughtBelowNothing_ShouldSeldomWorkItOutInThreeDoubles(double nought)
+    {
+        // Arrange: numbers away from a nought of the function below
+        // nothing by from two to the minus 8th down to two to the minus
+        // 47th. The quick way settles none of the nearer ones, and the
+        // original worked each out in three doubles before it took the
+        // series about the nought; the library takes the series at once,
+        // which is not counted.
+        var state = 37UL;
+        var before = ExactWayCount.OnThisThread;
+
+        // Act
+        for (var index = 0; index < Count; index++)
+        {
+            var away = Math.ScaleB(1 + Draw(ref state), -8 - (index % 40));
+            SpecialFunctions.LogGamma(nought + ((index & 1) == 0 ? away : -away));
+        }
+
+        var taken = ExactWayCount.OnThisThread - before;
+
+        // Assert: under one in a hundred.
+        taken.ShouldBeLessThan(Count / 100);
+    }
+
     [Fact]
     public void Add_WhenTheExactWayIsTaken_ShouldCountItOnThisThreadAlone()
     {

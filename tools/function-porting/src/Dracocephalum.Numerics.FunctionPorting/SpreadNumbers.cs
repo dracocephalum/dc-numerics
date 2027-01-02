@@ -36,6 +36,19 @@ internal static class SpreadNumbers
         "spread evenly between -184 and 172",
         "next to a whole number between -184 and 171",
         "next to one and to two",
+        "next to a nought of the logarithm of gamma below nothing",
+    ];
+
+    // The doubles nearest the seventeen noughts the logarithm of the gamma
+    // function has between minus two and minus ten and a half, as the
+    // original's source has them.
+    private static ReadOnlySpan<double> NoughtsBelowNothing =>
+    [
+        -2.4570247382208006, -2.7476826467274127, -3.14358088834998, -3.955294284858598,
+        -4.039361839740537, -4.991544640560048, -5.0082181683225935, -5.998607480080875,
+        -6.001385294453155, -6.999801507890638, -7.000198333407325, -7.999975197095821,
+        -8.000024800270682, -8.999997244250977, -9.000002755714823, -9.99999972442663,
+        -10.000000275573013,
     ];
 
     /// <summary>Gives what a block's numbers are drawn from: the first state of its generator.</summary>
@@ -118,6 +131,15 @@ internal static class SpreadNumbers
                 // logarithm of the gamma function is nothing at both.
                 var away = BitConverter.UInt64BitsToDouble(((drawn >> 63) << 63) | ((1020 - ((drawn >> 20) % 50)) << 52) | (((drawn >> 26) << 14) & Mantissa));
                 return (1 + (long)(drawn & 1)) + away;
+            }
+
+            case 10:
+            {
+                // One of the seventeen noughts, and away from it by from
+                // two to the minus 8th down to two to the minus 52nd,
+                // either side.
+                var away = BitConverter.UInt64BitsToDouble(((drawn >> 63) << 63) | ((1015 - ((drawn >> 20) % 45)) << 52) | (((drawn >> 26) << 14) & Mantissa));
+                return NoughtsBelowNothing[(int)((drawn & 0xFFFF) % 17)] + away;
             }
 
             default:

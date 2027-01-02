@@ -25,7 +25,10 @@
    number the whole number its draw falls on, and a five has it next to
    that whole number: away from it by a size that goes from two to the
    minus 3rd down to two to the minus 50th and round again, either side
-   in turn. */
+   in turn. A six has it next to a nought of the logarithm of the gamma
+   function below nothing, the one of seventeen that its draw falls on:
+   away by a size that goes from two to the minus 8th down to two to the
+   minus 47th and round again, either side in turn. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -71,6 +74,11 @@ extern double LGAMMA (double);
 #endif
 
 #define MODULUS 2147483647LL
+
+/* The doubles nearest the seventeen noughts the logarithm of the gamma
+   function has between minus two and minus ten and a half. */
+static const double noughts[17] = {
+  -0x1.3a7fc9600f86cp+1, -0x1.5fb410a1bd901p+1, -0x1.9260dbc9e59afp+1, -0x1.fa471547c2fe5p+1, -0x1.0284e78599581p+2, -0x1.3f7577a6eeafdp+2, -0x1.4086a57f0b6d9p+2, -0x1.7fe92f591f40dp+2, -0x1.8016b25897c8dp+2, -0x1.bffcbf76b86fp+2, -0x1.c0033fdedfe1fp+2, -0x1.ffff97f8159cfp+2, -0x1.000034028b3f9p+3, -0x1.1ffffa3884bdp+3, -0x1.200005c7768fbp+3, -0x1.3fffff6c0d7cp+3, -0x1.40000093f2777p+3};
 #define BATCHES 5
 
 static long long now (void)
@@ -147,9 +155,9 @@ int main (void)
                          word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high, &turns);
       int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2
                      : HAS_GAMMA && !strcmp (kind, "gamma") ? 3 : HAS_LGAMMA && !strcmp (kind, "lgamma") ? 4 : -1;
-      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns < 1 || turns > 5)) || strcmp (word, "case") != 0
+      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns < 1 || turns > 6)) || strcmp (word, "case") != 0
           || (turns == 2 && (low < -1000 || high > 1000)))
-        printf ("error %d the line is no case of three numbers, or of three and a number from one to five, that this shim times\n", number);
+        printf ("error %d the line is no case of three numbers, or of three and a number from one to six, that this shim times\n", number);
       else if (strcmp (generator, "lehmer") != 0)
         printf ("error %d the generator is not one this shim has\n", number);
       else if (strcmp (type, "double") != 0 || function < 0)
@@ -194,6 +202,16 @@ int main (void)
                 }
               else if (parameters == 4 && turns == 4)
                 x[i] = whole;
+              else if (parameters == 4 && turns == 6)
+                {
+                  uint64_t bits = (uint64_t) (1023 - 8 - (i % 40)) << 52;
+                  double power;
+                  volatile double part = scaled - (double) (long long) scaled;
+                  memcpy (&power, &bits, 8);
+                  volatile double away = (1.0 + part) * power;
+                  volatile double nought = noughts[(unsigned long long) (low + (long long) scaled) % 17];
+                  x[i] = (i & 1) == 0 ? nought + away : nought - away;
+                }
               else if (parameters == 4 && turns == 5)
                 {
                   uint64_t bits = (uint64_t) (1023 - 3 - (i % 48)) << 52;

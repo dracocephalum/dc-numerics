@@ -65,6 +65,41 @@ public class SpecialFunctionsLogGammaTests
         fingerprint.ShouldBe(expected);
     }
 
+    [Fact]
+    public void LogGamma_WhenGivenFiftyThousandNumbersNextToTheNoughtsBelowNothing_ShouldGiveTheBitsTheOriginalGave()
+    {
+        // Arrange: numbers away from each of the seventeen noughts in
+        // turn by from two to the minus 8th down to two to the minus
+        // 47th, either side. There the quick way gives up, and the
+        // result is the series about the nought: taken at once, where
+        // the original first works out in three doubles a result it
+        // then sets aside.
+        ReadOnlySpan<double> noughts =
+        [
+            -2.4570247382208006, -2.7476826467274127, -3.14358088834998, -3.955294284858598,
+            -4.039361839740537, -4.991544640560048, -5.0082181683225935, -5.998607480080875,
+            -6.001385294453155, -6.999801507890638, -7.000198333407325, -7.999975197095821,
+            -8.000024800270682, -8.999997244250977, -9.000002755714823, -9.99999972442663,
+            -10.000000275573013,
+        ];
+        var state = unchecked(31UL * 0x9E3779B97F4A7C15UL) | 1;
+        var fingerprint = 14695981039346656037UL;
+
+        // Act
+        for (var index = 0; index < 50_000; index++)
+        {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            var away = Math.ScaleB(1 + ((state >> 11) * (1.0 / (1UL << 53))), -8 - (index % 40));
+            var nought = noughts[index % 17];
+            fingerprint = (fingerprint ^ BitsOf(SpecialFunctions.LogGamma((index & 1) == 0 ? nought + away : nought - away))) * 1099511628211UL;
+        }
+
+        // Assert
+        fingerprint.ShouldBe(0x9cd4a6b0c88d1ae5UL);
+    }
+
     [Theory]
     [InlineData(7UL, 1e-300, 0.5, 0xdba74fc095dc5af0UL)] // small, down to where the series adds nothing
     [InlineData(8UL, 1e3, 1e300, 0xbf92181836a7a327UL)] // large, up to where no number is not whole
