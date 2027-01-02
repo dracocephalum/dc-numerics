@@ -827,6 +827,23 @@ the tests held that one to, 13 had a result one unit from the nearest.
   than one number in 20,000, of every size.
 - **The flags are those the older routine raised**, on every number
   the tests held it to.
+- **How fast**, on hosted machines, a call in nanoseconds on Linux on
+  x64, on Linux on Arm64 and on Windows, with the same bits as the
+  original in every case:
+  - *The error function* takes 8, 16 and 11 for a number between minus
+    six and six, which is 1.1 to 1.2 of the original's time and 0.7 to
+    1.1 of each system's own. For a number between minus one and one
+    the systems' own take three to four tenths of that: they have a
+    short way there, and rounding correctly has none.
+  - *The complement up to two* takes 14, 23 and 19, and 10, 18 and 15
+    below nothing: 1.0 to 1.4 of the original's, and from 0.9 to 1.9
+    of each system's own.
+  - *The complement far out* takes 34, 58 and 54, which is 1.2 to 1.5
+    of the original's on Linux and 0.6 of it on Windows, and two to
+    four times each system's own: the exponential in two doubles and
+    a polynomial of degree 23 are what rounding correctly costs there.
+  - *Between two and three*, where the exact way is taken often, 27,
+    42 and 39: less than far out.
 
 ### Trade-offs taken with the error function
 
@@ -849,6 +866,20 @@ the tests held that one to, 13 had a result one unit from the nearest.
   The sine's and the gamma function's were fused further, as a C
   compiler makes of them; whether that pays here is the round of
   tuning's.
+- **The port takes up to half as long again as the original on
+  Arm64**, and up to two fifths on x64: the round of tuning's, as of
+  the gamma function.
+- **The complement far out takes two to four times a system's own**,
+  which is not rounded correctly. Most of it is the original's.
+- **The original as the macOS machine's compiler builds it gives four
+  results of the complement that are not the nearest**, of the
+  237,272 cases, each too small to hold in full; as the Linux
+  machines' compiler builds it, it gives the nearest, and so does the
+  library on every machine. The four were worked out in 120 digits
+  apart from both. Building the original there with no step fused
+  changes nothing, so it is not the compiler's fusing; what it is has
+  not been found. So the check of the complement on that machine reads
+  four that differ, which are the original's there.
 
 ## A function in single precision is the routine for single precision
 
