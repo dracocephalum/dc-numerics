@@ -21,7 +21,8 @@ source=$work/core-math
 [ -d "$source/src/binary32" ] || { echo "Run values.sh first: it fetches the original into $work." >&2; exit 1; }
 
 # A line may end as Windows ends one, where the tool ran there.
-tr -d '\r' | while read -r name; do
+# A name with a two after it is of a function that gives two results.
+tr -d '\r' | while read -r name results; do
   [ -n "$name" ] || continue
   if [ $# -gt 0 ] && [[ " $* " != *" $name "* ]]; then
     continue
@@ -29,6 +30,6 @@ tr -d '\r' | while read -r name; do
   folder=$source/src/binary32/$name
   # Built for the processor it runs on, as its authors build it.
   ${CC:-cc} -O3 -march=native -include "$here/scaling.h" -I "$source/src/generic/support" -I "$folder" \
-    "-DFUNCTION=cr_${name}f" "$here/every.c" "$folder/${name}f.c" -lm -o "$work/every-$name"
+    "-DFUNCTION=cr_${name}f" ${results:+-DPAIR} "$here/every.c" "$folder/${name}f.c" -lm -o "$work/every-$name"
   echo "$name, in single precision: $("$work/every-$name" "$work/$name.every.bin")"
 done

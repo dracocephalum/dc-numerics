@@ -91,9 +91,10 @@ switch (args)
         return isEverySame && heldCount > 0 ? 0 : 1;
 
     case ["list", "single"]:
+        // A function that gives two results has a two after its name.
         foreach (var function in PortedSingleFunction.All)
         {
-            Console.WriteLine(function.OriginalName);
+            Console.WriteLine(function.EvaluateSecond is null ? function.OriginalName : function.OriginalName + " 2");
         }
 
         return 0;
