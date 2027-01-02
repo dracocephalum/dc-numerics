@@ -23,6 +23,31 @@ arithmetic recommends, where the systems' own libraries each round
 their own way: the table of them, built and planned, is in
 [`libraries/core/README.md`](libraries/core/README.md#the-functions-of-one-number).
 
+## The functions of one number, and how far they are
+
+Each function is to be rounded correctly in double and in single
+precision: the number the type holds that is nearest the true value,
+for every number, and so the same on every machine. How many of each
+family are:
+
+| Family | Functions | Double, rounded correctly | Single, rounded correctly |
+|---|---|---|---|
+| Trigonometric | 7 | 3 of 7 | 4 of 7 |
+| Inverse trigonometric | 8 | 0 of 8 | 0 of 8 |
+| Hyperbolic | 6 | 0 of 6 | 0 of 6 |
+| Exponential and logarithm | 12 | 0 of 12 | 0 of 12 |
+| Powers and roots | 5 | 0 of 4 | 0 of 5 |
+| Special | 5 | 5 of 5 | 5 of 5 |
+| **All** | **43** | **8 of 42** | **9 of 43** |
+
+A function the source has none of in a precision is left out of that
+precision's count. Which function is which, and how each is named, is
+the table of
+[`libraries/core/README.md`](libraries/core/README.md#the-functions-of-one-number),
+which this one is counted from: a test holds the two to each other.
+The order of what is left is in
+[`docs/planned/special-functions.md`](docs/planned/special-functions.md).
+
 ## What the kernel does, and how it stands
 
 **One routine of the kernel is built, the product of two matrices, and

@@ -75,6 +75,59 @@ public class PortedFunctionTests
     }
 
     [Fact]
+    public void Readme_WhenItsCountsAreReadBesideTheLibrarysTable_ShouldCountWhatTheTableHolds()
+    {
+        // Arrange: the table of the repository's README, which says of
+        // each family how many functions are rounded correctly, and the
+        // same counted from the library's own tables.
+        var root = FindRoot();
+        var counted = new List<string>();
+        var (functions, doubles, doublesOf, singles, singlesOf) = (0, 0, 0, 0, 0);
+        string? family = null;
+        var (rows, built, builtOf, single, singleOf) = (0, 0, 0, 0, 0);
+        foreach (var line in File.ReadLines(Path.Combine(root, "libraries", "core", "README.md")).Append("## The end"))
+        {
+            if (line.StartsWith('#'))
+            {
+                if (family is not null && rows > 0)
+                {
+                    counted.Add($"{family}|{rows}|{built} of {builtOf}|{single} of {singleOf}");
+                    (functions, doubles, doublesOf, singles, singlesOf) = (functions + rows, doubles + built, doublesOf + builtOf, singles + single, singlesOf + singleOf);
+                }
+
+                family = line.StartsWith("### ", StringComparison.Ordinal) ? line[4..] : null;
+                (rows, built, builtOf, single, singleOf) = (0, 0, 0, 0, 0);
+                continue;
+            }
+
+            var cells = line.Split('|', StringSplitOptions.TrimEntries);
+            if (family is null || cells.Length < 5 || cells[1] == "Function" || cells[1].StartsWith("---", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            rows++;
+            builtOf += cells[3] == "none" ? 0 : 1;
+            singleOf += cells[4] == "none" ? 0 : 1;
+            built += cells[3] == "rounded correctly" ? 1 : 0;
+            single += cells[4] == "rounded correctly" ? 1 : 0;
+        }
+
+        counted.Add($"**All**|**{functions}**|**{doubles} of {doublesOf}**|**{singles} of {singlesOf}**");
+
+        // Act
+        var said = File.ReadLines(Path.Combine(root, "README.md"))
+            .SkipWhile(line => !line.StartsWith("| Family | Functions |", StringComparison.Ordinal))
+            .Skip(2)
+            .TakeWhile(line => line.StartsWith('|'))
+            .Select(line => string.Join('|', line.Split('|', StringSplitOptions.TrimEntries)[1..^1]))
+            .ToList();
+
+        // Assert
+        said.ShouldBe(counted, "The README's counts are those of the library's table: a function built changes its row there and its family's count here.");
+    }
+
+    [Fact]
     public void All_WhenListed_ShouldNameEachOriginalOnce()
     {
         // Arrange
@@ -87,10 +140,8 @@ public class PortedFunctionTests
         distinct.ShouldBe(names);
     }
 
-    // The names the tables of functions in the library's README give as
-    // rounded correctly in one precision: the third column is double
-    // precision and the fourth single.
-    private static List<string> ReadRoundedCorrectly(int column)
+    // The repository's root, which has the library's README under it.
+    private static string FindRoot()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "libraries", "core", "README.md")))
@@ -98,10 +149,17 @@ public class PortedFunctionTests
             folder = folder.Parent;
         }
 
-        folder.ShouldNotBeNull("the repository's root, which has the library's README under it, is above the tests");
+        return folder.ShouldNotBeNull("the repository's root, which has the library's README under it, is above the tests").FullName;
+    }
+
+    // The names the tables of functions in the library's README give as
+    // rounded correctly in one precision: the third column is double
+    // precision and the fourth single.
+    private static List<string> ReadRoundedCorrectly(int column)
+    {
         return
         [
-            .. File.ReadLines(Path.Combine(folder.FullName, "libraries", "core", "README.md"))
+            .. File.ReadLines(Path.Combine(FindRoot(), "libraries", "core", "README.md"))
                 .Where(line => line.StartsWith('|'))
                 .Select(line => line.Split('|', StringSplitOptions.TrimEntries))
                 .Where(cells => cells.Length > 4 && cells[column] == "rounded correctly")
