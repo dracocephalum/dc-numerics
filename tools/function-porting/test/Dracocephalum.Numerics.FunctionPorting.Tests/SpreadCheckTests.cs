@@ -78,6 +78,7 @@ public class SpreadCheckTests
     [InlineData(7, 0.0, 184.0)]
     [InlineData(8, 0.0, 184.25)]
     [InlineData(9, 0.75, 2.25)]
+    [InlineData(10, 2.44, 10.01)]
     public void Make_WhenGivenAKind_ShouldGiveNumbersOfThatKindAndTheSameEachTime(int kind, double least, double most)
     {
         // Arrange
@@ -91,12 +92,13 @@ public class SpreadCheckTests
         // but where the kind has one, and no two runs differ.
         numbers.ShouldAllBe(number => double.IsFinite(number) && Math.Abs(number) >= least && Math.Abs(number) <= most);
         numbers.Any(number => number < 0).ShouldBe(kind != 6 && kind != 9);
+        numbers.Any(number => number > 0).ShouldBe(kind != 10);
 
         // A number so near a whole one that no double lies between is
         // that whole one, so the kinds next to whole numbers have fewer,
         // and the kind next to one and to two, which has two of them,
         // fewest.
-        numbers.Distinct().Count().ShouldBeGreaterThan(kind == 9 ? 3500 : 3900);
+        numbers.Distinct().Count().ShouldBeGreaterThan(kind >= 9 ? 3500 : 3900);
         again.ShouldBe(numbers);
     }
 

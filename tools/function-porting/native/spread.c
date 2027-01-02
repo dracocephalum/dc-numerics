@@ -29,11 +29,16 @@ extern void FUNCTION (double, double *, double *);
 #error "SHAPE is 11 or 12"
 #endif
 
-#define KINDS 10
+#define KINDS 11
 #define BLOCK 65536
 #define MANTISSA ((1ULL << 52) - 1)
 
 static const double quarter_turn = 0x1.921fb54442d18p+0;
+
+/* The doubles nearest the seventeen noughts the logarithm of the gamma
+   function has between minus two and minus ten and a half. */
+static const double noughts[17] = {
+  -0x1.3a7fc9600f86cp+1, -0x1.5fb410a1bd901p+1, -0x1.9260dbc9e59afp+1, -0x1.fa471547c2fe5p+1, -0x1.0284e78599581p+2, -0x1.3f7577a6eeafdp+2, -0x1.4086a57f0b6d9p+2, -0x1.7fe92f591f40dp+2, -0x1.8016b25897c8dp+2, -0x1.bffcbf76b86fp+2, -0x1.c0033fdedfe1fp+2, -0x1.ffff97f8159cfp+2, -0x1.000034028b3f9p+3, -0x1.1ffffa3884bdp+3, -0x1.200005c7768fbp+3, -0x1.3fffff6c0d7cp+3, -0x1.40000093f2777p+3};
 
 static uint64_t draw (uint64_t *state)
 {
@@ -89,11 +94,17 @@ static double make (int kind, uint64_t drawn)
         volatile double whole = (double) ((int64_t) ((drawn & 0xFFFF) % 356) - 184);
         return whole + away;
       }
-    default:
+    case 9:
       {
         double away = of_bits (((drawn >> 63) << 63) | ((1020 - ((drawn >> 20) % 50)) << 52) | (((drawn >> 26) << 14) & MANTISSA));
         volatile double whole = (double) (1 + (int64_t) (drawn & 1));
         return whole + away;
+      }
+    default:
+      {
+        double away = of_bits (((drawn >> 63) << 63) | ((1015 - ((drawn >> 20) % 45)) << 52) | (((drawn >> 26) << 14) & MANTISSA));
+        volatile double nought = noughts[(drawn & 0xFFFF) % 17];
+        return nought + away;
       }
     }
 }

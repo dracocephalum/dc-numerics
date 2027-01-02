@@ -605,8 +605,9 @@ number nearest the logarithm of the size of gamma, for every number.
   numbers of a kind, the exact way is taken for at most 4 in a thousand
   of every ordinary kind. Two kinds were otherwise in the original:
   - *Next to a nought below nothing*, every number within some two to
-    the minus 16th of it: what was foretold, since the result there is
-    what is left of two that all but cancel. It is left so.
+    the minus 10th of it: what was foretold, since the result there is
+    what is left of two that all but cancel. The quick way still gives
+    such a number up, and what it goes to is shorter, below.
   - *Next to one and next to two*, where the function is nothing too:
     every number within some two to the minus 27th, and half of those
     from an eighth down to two to the minus 50th. That was not
@@ -657,7 +658,48 @@ to nine times a system's own.
   `MiddleBoundFixed`: if its authors bring the fixed part down with
   the distance themselves, theirs is taken and this goes.
 
+### Next to a nought below nothing the series about it is taken at once
+
+Below nothing the function is nothing twice between each two whole
+numbers from minus two down. The quick way cannot settle a number next
+to such a nought, and the original's exact way then does two things: it
+works the result out in three doubles, with three logarithms and a
+sine to as many; finds the result small; and works it out afresh from
+the number's distance from the nought and a series about it, for the
+seventeen noughts it has such a series for. The first is then for
+nothing, and is most of the time.
+
+- **What the library does.** The quick way's result, with all it may
+  be out by, says already whether the exact way would find the result
+  under the size that sends it to the series. Where it does, the
+  series is taken at once.
+- **It is the original's result to the bit, by what it is**: the same
+  series, of the same number, with the same table looked in after.
+  Nothing new is worked out and no bound is the library's; the quick
+  way's own bound, which is the original's, says which way the exact
+  way would go. The quick result is taken a little larger than it is,
+  so that a number at the very edge of that size goes the long way
+  round, as it always did.
+- **Held to the original where it acts**: a fingerprint of 50,000
+  numbers next to the seventeen noughts, the doubles nearest each and
+  their neighbours, and a kind of number of its own in the check over
+  many numbers. With the series taken for numbers it is not for, 39
+  tests fail.
+- **Tried first, and not enough**: the gamma function's own result in
+  two doubles, whose size is next to one where its logarithm is next
+  to nothing. It is good to two to the minus 66th, which is less than
+  the quick way here has already.
+- **What is left**: a nought below minus ten and a half has no series,
+  in the original or here. There the function is so steep that few
+  doubles, or none, have a small result.
+
 ### Trade-offs taken with the gamma function
+
+- **Next to a nought below nothing a call still takes several times
+  an ordinary one**: the quick way, which gives up, and then a series
+  of some twenty-five terms in two doubles. A quick way that settled
+  such a number outright would want a shorter series of its own about
+  each nought, which is the library's to write and is not written.
 
 - **The bound next to one and to two is the library's to keep, and
   rests on a measurement.** A result there is the original's so long

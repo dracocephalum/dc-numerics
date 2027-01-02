@@ -244,7 +244,9 @@ function for the product of the whole numbers below one.
 
 A five, as `50000x1x3x5`, has it next to that whole number: away by a
 size that goes from two to the minus 3rd down to two to the minus 50th
-and round again, as a number next to a nought of a function is.
+and round again, as a number next to a nought of a function is. A six,
+as `50000x0x17x6`, has it next to one of the seventeen noughts the
+logarithm of the gamma function has below nothing.
 
 A contender that has no such function says so and is left out of the
 set: the gamma function and its logarithm are the library's, the

@@ -1251,7 +1251,7 @@ internal static partial class LogGammaFunction
         }
 
         var upper = fh + (fl + bound);
-        return upper != fh + (fl - bound) ? WorkOutAgain(x) : upper;
+        return upper != fh + (fl - bound) ? WorkOutAgain(x, upper, bound) : upper;
     }
 
     // Past the largest number whose logarithm of gamma is a number;
@@ -1398,8 +1398,37 @@ internal static partial class LogGammaFunction
     // The exact way: the same result in three doubles, which settles
     // every number but the few in the table of those it cannot.
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.AggressiveOptimization)]
-    private static double WorkOutAgain(double signed)
+    private static double WorkOutAgain(double signed, double quick, double bound)
     {
+        // Next to a nought of the function below nothing the exact way
+        // works the result out in three doubles, finds it small, and
+        // works it out afresh from the series about the nought: the
+        // first is then for nothing. Where what the quick way gave,
+        // with all it may be out by, is already under the size that
+        // sends the exact way to the series, the series is taken at
+        // once. It is what the exact way would give, to the bit, since
+        // it is the same series of the same number; only the time
+        // differs, some ten times. The quick result is taken a little
+        // larger than it is, so that a number at the very edge of that
+        // size goes the long way round, as it always did.
+        if (signed < 0)
+        {
+            var most = (Math.Abs(quick) * (1 + 1e-9)) + bound;
+            if (most < RootZone)
+            {
+                var thresholds = RootThresholds;
+                var lower = RootLower;
+                var upper = RootUpper;
+                for (var region = 0; region < thresholds.Length; region++)
+                {
+                    if (most < thresholds[region] && signed > lower[region] && signed < upper[region])
+                    {
+                        return GiveNextToANought(signed, region);
+                    }
+                }
+            }
+        }
+
         CountExactWay();
         var x = Math.Abs(signed);
         double fh;
@@ -1536,31 +1565,45 @@ internal static partial class LogGammaFunction
             {
                 if (Math.Abs(fh) < thresholds[region] && signed > lower[region] && signed < upper[region])
                 {
-                    var roots = Roots;
-                    var zh = AddQuickly(roots[3 * region] + signed, roots[(3 * region) + 1], out var zl);
-                    zl += roots[(3 * region) + 2];
-                    var scale = RootScales[region];
-                    var sh = zh * scale;
-                    var sl = zl * scale;
-                    var count = RootCounts[region];
-                    var heads = RootHeads[region];
-                    var series = RootSeries.Slice(2 * RootStarts[region], 2 * count);
-                    var tail = series[2 * (count - 1)];
-                    for (var i = count - 2; i >= count - heads; i--)
-                    {
-                        tail = series[2 * i] + (sh * tail);
-                    }
-
-                    fl = sh * tail;
-                    fh = EvaluatePairsAtPair(sh, sl, series[..(2 * (count - heads))], ref fl);
-                    fh = MultiplyPairs(zh, zl, fh, fl, out fl);
-                    break;
+                    return GiveNextToANought(signed, region);
                 }
             }
         }
 
-        // Where the low part is within a step or two of half a step of
-        // the high one, the number may be one the table has.
+        return Settle(signed, fh, fl);
+    }
+
+    // The result next to one of the seventeen noughts below nothing: the
+    // number's distance from the nought, which is kept to three doubles,
+    // times a series about it.
+    private static double GiveNextToANought(double signed, int region)
+    {
+        var roots = Roots;
+        var zh = AddQuickly(roots[3 * region] + signed, roots[(3 * region) + 1], out var zl);
+        zl += roots[(3 * region) + 2];
+        var scale = RootScales[region];
+        var sh = zh * scale;
+        var sl = zl * scale;
+        var count = RootCounts[region];
+        var heads = RootHeads[region];
+        var series = RootSeries.Slice(2 * RootStarts[region], 2 * count);
+        var tail = series[2 * (count - 1)];
+        for (var i = count - 2; i >= count - heads; i--)
+        {
+            tail = series[2 * i] + (sh * tail);
+        }
+
+        var fl = sh * tail;
+        var fh = EvaluatePairsAtPair(sh, sl, series[..(2 * (count - heads))], ref fl);
+        fh = MultiplyPairs(zh, zl, fh, fl, out fl);
+        return Settle(signed, fh, fl);
+    }
+
+    // The two doubles of the exact way as one. Where the low part is
+    // within a step or two of half a step of the high one, the number
+    // may be one the table has.
+    private static double Settle(double signed, double fh, double fl)
+    {
         var result = fh + fl;
         return (uint)((BitConverter.DoubleToUInt64Bits(fl) + 2) & (~0UL >> 12)) <= 2 ? FindHardCase(signed, result) : result;
     }
