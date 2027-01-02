@@ -3,6 +3,7 @@
 
 #nullable enable
 
+using System.Runtime.CompilerServices;
 using Dracocephalum.Numerics.Functions;
 
 namespace Dracocephalum.Numerics;
@@ -29,6 +30,26 @@ namespace Dracocephalum.Numerics;
 /// </remarks>
 public static partial class ElementaryFunctionsF
 {
+    /// <summary>Gives the sine of a number in single precision, rounded correctly.</summary>
+    /// <param name="x">The number, an angle in radians.</param>
+    /// <returns>The number nearest sin(x) that the type can hold; not a number where <paramref name="x"/> is an infinity or is not one.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static float Sin(float x)
+    {
+        var none = default(NullFloatingPointStatusFlagSink);
+        return TrigonometricF.Sin(x, ref none);
+    }
+
+    /// <summary>Gives the cosine of a number in single precision, rounded correctly.</summary>
+    /// <param name="x">The number, an angle in radians.</param>
+    /// <returns>The number nearest cos(x) that the type can hold; not a number where <paramref name="x"/> is an infinity or is not one.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static float Cos(float x)
+    {
+        var none = default(NullFloatingPointStatusFlagSink);
+        return TrigonometricF.Cos(x, ref none);
+    }
+
     /// <summary>Gives e raised to a number in single precision, every step taken in single precision.</summary>
     /// <param name="x">The number.</param>
     /// <returns>exp(x); infinity where it is too large to hold, nothing where it is too small, and not a number where <paramref name="x"/> is not one.</returns>
@@ -37,6 +58,22 @@ public static partial class ElementaryFunctionsF
         var none = default(NullFloatingPointStatusFlagSink);
         return ExponentialF.Exp(x, ref none);
     }
+
+    /// <summary>Gives the sine of a number in single precision, rounded correctly, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number, an angle in radians.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number but nothing, underflow where the result is too small to hold in full, and invalid for an infinity and for a signaling value that is not a number.</param>
+    /// <returns>sin(x), as <see cref="Sin(float)"/> gives it.</returns>
+    internal static float Sin<TFlags>(float x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointStatusFlagSink => TrigonometricF.Sin(x, ref flags);
+
+    /// <summary>Gives the cosine of a number in single precision, rounded correctly, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number, an angle in radians.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number but nothing, and invalid for an infinity and for a signaling value that is not a number.</param>
+    /// <returns>cos(x), as <see cref="Cos(float)"/> gives it.</returns>
+    internal static float Cos<TFlags>(float x, ref TFlags flags)
+        where TFlags : struct, IFloatingPointStatusFlagSink => TrigonometricF.Cos(x, ref flags);
 
     /// <summary>Gives e raised to a number in single precision, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>

@@ -18,5 +18,7 @@ internal sealed record PortedSingleFunction(string Name, string OriginalName, Fu
         new("LogGamma", "lgamma", x => SpecialFunctionsF.LogGamma(x)),
         new("Erf", "erf", x => SpecialFunctionsF.Erf(x)),
         new("Erfc", "erfc", x => SpecialFunctionsF.Erfc(x)),
+        new("Sin", "sin", x => ElementaryFunctionsF.Sin(x)),
+        new("Cos", "cos", x => ElementaryFunctionsF.Cos(x)),
     ];
 }

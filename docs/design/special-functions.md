@@ -364,6 +364,44 @@ come and no mending of these.
   is what the platform's compiler makes of it on a processor of the
   Arm kind.
 
+### The sine and the cosine in single precision are worked out in double and rounded once
+
+`Sin` and `Cos` of a number of single precision are the routines of
+the project's `sinf.c` and `cosf.c`, in one class, `TrigonometricF`:
+the two sources hold the same polynomials and the same table, the
+cosine's turned by a quarter.
+
+- **What the routine does.** The number is taken in sixteenths of a
+  half turn. The whole sixteenths choose a sine and a cosine from a
+  table of 32; what is left, below half a sixteenth, goes into two
+  polynomials of four terms. All of it is in double precision, and the
+  result is that double rounded once.
+- **Three ways to the sixteenths, by the size of the number.** Up to
+  nine and a half for the sine and thirteen for the cosine, one
+  product with 32 over pi. Up to two to the
+  26th, that constant in two parts, the product with the first exact.
+  Past it, the number's 24 bits times 256 bits of one over pi in whole
+  numbers, of which the whole turns fall away: the platform's product
+  of two numbers of 64 bits, and the carries added by hand.
+- **A very small number has a formula of its own in single
+  precision**: the number less a sixth of its cube, and below two to
+  the minus 25th the number less the smallest part; for the cosine,
+  one less half the square.
+- **No exact way**, as the other routines of single precision have
+  none; so every step is the original's, none fused but the two it
+  writes so.
+  - *The original keeps eight numbers apart, and the library four.*
+    Each was tried without: one of the sine's three and three of the
+    cosine's five give the neighbour of the nearest, and are kept; the
+    other four give the same, and are there for the other ways of
+    rounding. Leaving them out takes three comparisons off every call.
+- **Held on every number of single precision there is**,
+  4,294,967,296 of each, against the original: none differs, with the
+  eight kept apart and again with the four.
+- **The two at once and the tangent follow**: the original of the two
+  at once writes its sums another way, and the check of every number
+  is to take a function of two results first.
+
 ### Trade-offs taken with a function rounded correctly
 
 - **A result next to nothing of a number of two to the 31st and over

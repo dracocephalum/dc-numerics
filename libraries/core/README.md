@@ -64,8 +64,8 @@ as such is never taken for a number of single precision.
 
 | Function | Name | Double | Single | IEEE 754-2019 |
 |---|---|---|---|---|
-| Sine | `Sin` | rounded correctly | planned | `sin` |
-| Cosine | `Cos` | rounded correctly | planned | `cos` |
+| Sine | `Sin` | rounded correctly | rounded correctly | `sin` |
+| Cosine | `Cos` | rounded correctly | rounded correctly | `cos` |
 | Sine and cosine at once | `SinCos` | rounded correctly | planned | not listed; each of the two is |
 | Tangent | `Tan` | planned | planned | `tan` |
 | Sine of pi times a number | `SinPi` | planned | planned | `sinPi` |
