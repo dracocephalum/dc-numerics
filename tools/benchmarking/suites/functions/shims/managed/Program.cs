@@ -10,7 +10,9 @@ switch (args)
         return FunctionShim.Run<LibraryFunctions>(Console.In, Console.Out);
     case ["system-vector"]:
         return FunctionShim.Run<SystemVectorFunctions>(Console.In, Console.Out);
+    case ["mathnet"]:
+        return FunctionShim.Run<MathNetFunctions>(Console.In, Console.Out);
     default:
-        await Console.Error.WriteLineAsync("Usage: functions-managed system | library | system-vector").ConfigureAwait(false);
+        await Console.Error.WriteLineAsync("Usage: functions-managed system | library | system-vector | mathnet").ConfigureAwait(false);
         return 2;
 }
