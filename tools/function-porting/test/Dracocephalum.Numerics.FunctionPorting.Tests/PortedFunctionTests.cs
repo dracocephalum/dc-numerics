@@ -27,8 +27,10 @@ public class PortedFunctionTests
     [Fact]
     public void All_OfSinglePrecisionWhenReadBesideTheLibrarysTable_ShouldBeTheFunctionsSaidToBeRoundedCorrectly()
     {
-        // Arrange
-        var said = ReadRoundedCorrectly(column: 4);
+        // Arrange: as in double precision, a function that gives what
+        // another gives and something beside it is held by the other's
+        // line.
+        var said = ReadRoundedCorrectly(column: 4).Where(name => name != "LogGammaWithSign").ToList();
 
         // Act
         var listed = PortedSingleFunction.All.Select(function => function.Name).ToList();

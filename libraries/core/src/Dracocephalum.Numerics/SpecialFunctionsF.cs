@@ -71,6 +71,43 @@ public static partial class SpecialFunctionsF
         return GammaFunctionF.Gamma(x, ref none);
     }
 
+    /// <summary>Gives the logarithm of the size of the gamma function of a number in single precision, rounded correctly.</summary>
+    /// <param name="x">The number.</param>
+    /// <returns>
+    /// The number nearest the logarithm of the size of gamma(x) that the
+    /// type can hold. Infinity for nothing and for a whole number below
+    /// it, where gamma has no number to give, and for a number so large
+    /// that the logarithm is past the largest number; not a number where
+    /// <paramref name="x"/> is not one.
+    /// </returns>
+    /// <remarks>Gamma is below nothing between some whole numbers below nothing, and its size alone has a logarithm: <see cref="LogGammaWithSign(float)"/> gives the sign too.</remarks>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static float LogGamma(float x)
+    {
+        var none = default(NullFloatingPointStatusFlagSink);
+        return LogGammaFunctionF.LogGamma(x, out _, ref none);
+    }
+
+    /// <summary>Gives the logarithm of the size of the gamma function of a number in single precision, rounded correctly, and the sign of gamma.</summary>
+    /// <param name="x">The number.</param>
+    /// <returns>What <see cref="LogGamma(float)"/> gives; and one where gamma(x) is above nothing, or one below nothing where it is below. The sign is one where <paramref name="x"/> is not a number or is a whole number below nothing, and that of <paramref name="x"/> where it is nothing.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
+    public static (float LogGamma, int Sign) LogGammaWithSign(float x)
+    {
+        var none = default(NullFloatingPointStatusFlagSink);
+        var result = LogGammaFunctionF.LogGamma(x, out var sign, ref none);
+        return (result, sign);
+    }
+
+    /// <summary>Gives the logarithm of the size of the gamma function of a number in single precision, rounded correctly, with the sign of gamma, and tells the flags it raises.</summary>
+    /// <typeparam name="TFlags">What is told the flags.</typeparam>
+    /// <param name="x">The number.</param>
+    /// <param name="sign">One where gamma is above nothing, and one below nothing where it is below.</param>
+    /// <param name="flags">Is told each flag raised: inexact for every number but one and two, where the logarithm is nothing; overflow where it is past the largest number; division by nothing for nothing and for a whole number below it; and invalid for a signaling value that is not a number.</param>
+    /// <returns>The logarithm, as <see cref="LogGamma(float)"/> gives it.</returns>
+    internal static float LogGamma<TFlags>(float x, out int sign, ref TFlags flags)
+        where TFlags : struct, IFloatingPointStatusFlagSink => LogGammaFunctionF.LogGamma(x, out sign, ref flags);
+
     /// <summary>Gives the error function of a number in single precision, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
     /// <param name="x">The number.</param>

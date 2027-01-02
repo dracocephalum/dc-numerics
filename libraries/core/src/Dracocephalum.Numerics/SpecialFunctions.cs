@@ -90,7 +90,7 @@ public static partial class SpecialFunctions
 
     /// <summary>Gives the logarithm of the size of the gamma function of a number, rounded correctly, and the sign of gamma.</summary>
     /// <param name="x">The number.</param>
-    /// <returns>What <see cref="LogGamma(double)"/> gives; and one where gamma(x) is above nothing, or one below nothing where it is below. The sign is one where <paramref name="x"/> is not a number, and that of <paramref name="x"/> where it is nothing.</returns>
+    /// <returns>What <see cref="LogGamma(double)"/> gives; and one where gamma(x) is above nothing, or one below nothing where it is below. The sign is one where <paramref name="x"/> is not a number or is a whole number below nothing, and that of <paramref name="x"/> where it is nothing.</returns>
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static (double LogGamma, int Sign) LogGammaWithSign(double x)
     {

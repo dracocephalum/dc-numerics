@@ -693,7 +693,53 @@ nothing, and is most of the time.
   in the original or here. There the function is so steep that few
   doubles, or none, have a small result.
 
+### The logarithm of the gamma function in single precision is worked out in double and rounded once
+
+`LogGamma` and `LogGammaWithSign` of a number of single precision are
+the routine of the project's `lgammaf.c`.
+
+- **What the routine does.** Below a little under two thirds in size
+  it is a quotient of two products less the logarithm of the number;
+  from there to a little over three and a third, a quotient of two
+  products times the distances from one and from two, where the
+  function is nothing; past that, the formula for a number far out
+  with up to eight terms of its series. Below nothing it is that of
+  the number's size, less the logarithm of the size times the sine of
+  pi times it. The logarithm and the sine in it are the routine's own,
+  in double precision: it calls nothing of the library's.
+- **It has no exact way**, as the gamma function in single precision
+  has none, and for the same reason; so every step is the original's,
+  none fused.
+  - *The original's table holds 27 numbers, and the library's three.*
+    Each was tried with the table taken out: 24 give the same without
+    it, and are there for the ways of rounding that are not to
+    nearest.
+- **Held on every number of single precision there is**,
+  4,294,967,296 of them, against the original: none differs, with the
+  table of three as with the table of 27.
+- **Next to three noughts between minus two and a little below minus
+  three** the original has a series about each, and the library has
+  them as it does. A test holds every number each is used for, some
+  86,000 in all.
+
 ### Trade-offs taken with the gamma function
+
+- **The sign given for a whole number below nothing is one, which in
+  double precision is not the original's.** Gamma has no number there
+  and so no sign. The original in single precision gives one, as musl's
+  library does; the original in double precision gives one
+  below nothing, but one again for such a number past where the result
+  is a number. The library gives one in both precisions. No result is
+  other for it, and the checks against the original hold results and
+  not signs.
+- **Parts of the routine in single precision change no result.** Over
+  every number they are used for, the result is the same with the
+  series about the third nought left out, with what the size of each
+  nought leaves out dropped, and with the last term of a series
+  dropped: double precision has enough to spare there. They are kept,
+  the routine being the original's step for step; so a test cannot
+  tell whether they are right, and what holds them is that they are
+  read against the source.
 
 - **Next to a nought below nothing a call still takes several times
   an ordinary one**: the quick way, which gives up, and then a series

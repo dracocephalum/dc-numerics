@@ -1305,7 +1305,12 @@ internal static partial class LogGammaFunction
 
         if (x <= 0.0)
         {
-            sign = 1 - (2 * (int)(bits >> 63));
+            // Nothing has the sign it is written with. A whole number
+            // below nothing has one: gamma has no sign there, and one is
+            // what the routine in single precision gives, and musl's
+            // library. The original gives one below nothing, but
+            // one for such a number past where the result is a number.
+            sign = magnitude == 0 ? 1 - (2 * (int)(bits >> 63)) : 1;
             flags.Raise(FloatingPointStatusFlags.DivideByZero);
             return double.PositiveInfinity;
         }

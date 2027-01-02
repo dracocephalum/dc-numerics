@@ -15,5 +15,6 @@ internal sealed record PortedSingleFunction(string Name, string OriginalName, Fu
     internal static IReadOnlyList<PortedSingleFunction> All { get; } =
     [
         new("Gamma", "tgamma", x => SpecialFunctionsF.Gamma(x)),
+        new("LogGamma", "lgamma", x => SpecialFunctionsF.LogGamma(x)),
     ];
 }
