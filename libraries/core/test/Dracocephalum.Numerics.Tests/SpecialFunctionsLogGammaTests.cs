@@ -131,8 +131,9 @@ public class SpecialFunctionsLogGammaTests
     [InlineData(0xBFE0000000000000UL, 0x3FF43F89A3F0EDD6UL, -1)] // minus a half, where gamma is below nothing
     [InlineData(0xBFF8000000000000UL, 0x3FEB858151820F86UL, 1)] // minus one and a half, where it is above
     [InlineData(0xC004000000000000UL, 0xBFACCBF9F5ED0F16UL, -1)] // minus two and a half
-    [InlineData(0xBFF0000000000000UL, 0x7FF0000000000000UL, -1)] // a whole number below nothing
-    [InlineData(0xC059000000000000UL, 0x7FF0000000000000UL, -1)]
+    [InlineData(0xBFF0000000000000UL, 0x7FF0000000000000UL, 1)] // a whole number below nothing, whose sign is given as one
+    [InlineData(0xC000000000000000UL, 0x7FF0000000000000UL, 1)]
+    [InlineData(0xC059000000000000UL, 0x7FF0000000000000UL, 1)]
     [InlineData(0x7F5754D9278B51A6UL, 0x7FEFFFFFFFFFFFFEUL, 1)] // the last two numbers whose result is a number
     [InlineData(0x7F5754D9278B51A7UL, 0x7FEFFFFFFFFFFFFFUL, 1)]
     [InlineData(0x7F5754D9278B51A8UL, 0x7FF0000000000000UL, 1)] // and the first past them

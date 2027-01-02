@@ -724,11 +724,14 @@ the routine of the project's `lgammaf.c`.
 
 ### Trade-offs taken with the gamma function
 
-- **The sign given for a whole number below nothing is not the same in
-  the two precisions**: one below nothing in double precision, one in
-  single. Gamma has no number there and so no sign; each routine gives
-  what its original gives, and the two originals differ. A caller is
-  to take no meaning from it.
+- **The sign given for a whole number below nothing is one, which in
+  double precision is not the original's.** Gamma has no number there
+  and so no sign. The original in single precision gives one, as musl's
+  library does; the original in double precision gives one
+  below nothing, but one again for such a number past where the result
+  is a number. The library gives one in both precisions. No result is
+  other for it, and the checks against the original hold results and
+  not signs.
 - **Parts of the routine in single precision change no result.** Over
   every number they are used for, the result is the same with the
   series about the third nought left out, with what the size of each
