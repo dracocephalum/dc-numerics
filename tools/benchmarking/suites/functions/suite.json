@@ -48,7 +48,7 @@
           "-O3", "-march=native", "-I", "{core-math}/src/generic/support",
           "-o", "shims/c/functions-original", "shims/c/functions.c",
           "{core-math}/src/binary64/sin/sin.c", "{core-math}/src/binary64/cos/cos.c", "{core-math}/src/binary64/sincos/sincos.c",
-          "{core-math}/src/binary64/tgamma/tgamma.c",
+          "{core-math}/src/binary64/tgamma/tgamma.c", "{core-math}/src/binary64/lgamma/lgamma.c",
           "-lm"
         ]
       }
@@ -99,7 +99,7 @@
       "build": {
         "command": "{musl-gcc}",
         "arguments": [
-          "-O3", "-static", "-fno-builtin", "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos", "-DGAMMA=tgamma",
+          "-O3", "-static", "-fno-builtin", "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos", "-DGAMMA=tgamma", "-DLGAMMA=lgamma",
           "-o", "shims/c/functions-musl", "shims/c/functions.c"
         ]
       }
@@ -127,7 +127,7 @@
   },
   "presets": {
     // After a change: a few seconds.
-    "quick": { "sets": [ "sin", "cos", "sincos", "gamma" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
-    "full": { "sets": [ "sin", "cos", "sincos", "gamma" ], "rounds": 9, "minimumRounds": 5, "minimumMilliseconds": 50, "settleWithin": 0.02 }
+    "quick": { "sets": [ "sin", "cos", "sincos", "gamma", "lgamma" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
+    "full": { "sets": [ "sin", "cos", "sincos", "gamma", "lgamma" ], "rounds": 9, "minimumRounds": 5, "minimumMilliseconds": 50, "settleWithin": 0.02 }
   }
 }

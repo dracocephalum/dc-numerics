@@ -242,9 +242,13 @@ brought into range the quick way. A four, as `50000x1x171x4`, has each
 number the whole number its draw falls on, as a program asks the gamma
 function for the product of the whole numbers below one.
 
+A five, as `50000x1x3x5`, has it next to that whole number: away by a
+size that goes from two to the minus 3rd down to two to the minus 50th
+and round again, as a number next to a nought of a function is.
+
 A contender that has no such function says so and is left out of the
-set: the gamma function is the library's, the original's, the system's
-and musl's.
+set: the gamma function and its logarithm are the library's, the
+original's, the system's and musl's.
 
 - **The library's against the original's is the port's cost.** With
   `--reference original` each time is over the original's, and what is

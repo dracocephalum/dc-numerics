@@ -1,0 +1,20 @@
+{
+  // The logarithm of the gamma function, a case for each stretch its
+  // routine has a way of its own for: of numbers between one and eight,
+  // where programs most ask and the nineteen polynomials are; from
+  // eight to a thousand, by the formula for a number far out; of large
+  // numbers of sizes spread evenly, a two after the three; below
+  // nothing down to minus a hundred, by the sine; of small numbers of
+  // sizes spread evenly; and of numbers next to one and to two, a five
+  // after the three, where the function is next to nothing and a
+  // routine rounded correctly may have to take its slow way.
+  // A contender with no such function is left out of the set.
+  "generator": "lehmer",
+  "kind": "lgamma",
+  "types": [ "double" ],
+  "seed": 1,
+  "cases": [
+    [ 50000, 1, 8 ], [ 50000, 8, 1000 ], [ 50000, 10, 1000, 2 ], [ 50000, -100, 0 ],
+    [ 50000, -300, -2, 2 ], [ 50000, 1, 3, 5 ]
+  ]
+}

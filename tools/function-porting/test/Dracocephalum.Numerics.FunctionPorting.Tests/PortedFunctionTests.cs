@@ -12,8 +12,9 @@ public class PortedFunctionTests
     [Fact]
     public void All_WhenReadBesideTheLibrarysTable_ShouldBeTheFunctionsSaidToBeRoundedCorrectly()
     {
-        // Arrange
-        var said = ReadRoundedCorrectly(column: 3);
+        // Arrange: a function that gives what another gives and
+        // something beside it is held by the other's line.
+        var said = ReadRoundedCorrectly(column: 3).Where(name => name != "LogGammaWithSign").ToList();
 
         // Act
         var listed = PortedFunction.All.Select(function => function.Name).ToList();
@@ -67,6 +68,8 @@ public class PortedFunctionTests
         given["Cos"].ShouldBe([ElementaryFunctions.Cos(X)]);
         given["SinCos"].ShouldBe([ElementaryFunctions.Sin(X), ElementaryFunctions.Cos(X)]);
         given["Gamma"].ShouldBe([SpecialFunctions.Gamma(X)]);
+        given["LogGamma"].ShouldBe([SpecialFunctions.LogGamma(X)]);
+        given["LogGamma"].ShouldBe([SpecialFunctions.LogGammaWithSign(X).LogGamma]);
     }
 
     [Fact]

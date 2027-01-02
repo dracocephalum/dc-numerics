@@ -19,6 +19,9 @@ public class FunctionShimTests
     [InlineData("case 1 double gamma lehmer 5 1 3 64 -3 4", "1254721869.1098672503", "1253371798.1921437842")]
     [InlineData("case 1 double gamma lehmer 9 1 4 64 1 171 4", "629157165.1618082367", "786615441.727412678")] // whole numbers
     [InlineData("case 1 double gamma lehmer 9 1 4 64 -110 -2 2", "98806993.1558708496", "818452600.2120949190")] // small, of sizes spread evenly
+    [InlineData("case 1 double lgamma lehmer 5 1 3 64 1 8", "1070173926.436873219", "1248634866.1949762734")]
+    [InlineData("case 1 double lgamma lehmer 9 1 4 64 1 3 5", "433870312.647305309", "1689620666.1396805645")] // next to whole numbers
+    [InlineData("case 1 double lgamma lehmer 9 1 3 64 -100 0", "599412534.537178473", "1278122132.985485232")] // below nothing
     public void Run_OfTheLibrarysFunctions_ShouldWorkOnTheOriginalsNumbersAndGiveItsBits(string line, string checksumOfNumbers, string checksumOfResults)
     {
         // Act
@@ -35,6 +38,7 @@ public class FunctionShimTests
     [InlineData("case 1 double sin lehmer 1 1 3 64 -10 10", "1111669783.1230645303")]
     [InlineData("case 1 double sincos lehmer 3 1 3 64 4294967296 1099511627776", "1973447710.1655238902")]
     [InlineData("case 1 double gamma lehmer 5 1 3 64 -3 4", "1254721869.1098672503")] // the system's C library's, the platform having none
+    [InlineData("case 1 double lgamma lehmer 5 1 3 64 1 8", "1070173926.436873219")]
     public void Run_OfTheSystemsFunctions_ShouldWorkOnTheSameNumbers(string line, string checksumOfNumbers)
     {
         // Act

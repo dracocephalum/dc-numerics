@@ -63,4 +63,8 @@ internal readonly struct SystemVectorFunctions : IFunctions
     /// <inheritdoc/>
     public static void Gamma(ReadOnlySpan<double> x, Span<double> gammas) =>
         throw new ShimException("the platform has no gamma function of a vector");
+
+    /// <inheritdoc/>
+    public static void LogGamma(ReadOnlySpan<double> x, Span<double> logarithms) =>
+        throw new ShimException("the platform has no gamma function of a vector");
 }

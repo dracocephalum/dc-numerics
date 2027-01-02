@@ -5,8 +5,8 @@ using Shouldly;
 namespace Dracocephalum.Numerics.Tests;
 
 /// <summary>
-/// How often the sine, the cosine and the gamma function take their slow,
-/// exact way, by the kind of number: seldom, of every kind. A change that sent a kind to
+/// How often the sine, the cosine, the gamma function and its logarithm
+/// take their slow, exact way, by the kind of number: seldom, of every kind. A change that sent a kind to
 /// the exact way would give the same bits and pass every other test, and
 /// take several times as long.
 /// </summary>
@@ -71,6 +71,61 @@ public class ExactWayCountTests
 
         // Assert: under one in a hundred.
         taken.ShouldBeLessThan(Count / 100);
+    }
+
+    [Theory]
+    [InlineData("below a half in size")]
+    [InlineData("small, of sizes spread evenly")]
+    [InlineData("between a half and eight")]
+    [InlineData("between eight and a thousand")]
+    [InlineData("large, of sizes spread evenly")]
+    [InlineData("between minus a half and minus ten")]
+    [InlineData("between minus ten and minus a thousand")]
+    [InlineData("next to a whole number below nothing")]
+    public void LogGamma_WhenGivenNumbersOfAKind_ShouldSeldomTakeTheExactWay(string kind)
+    {
+        // Arrange
+        var inputs = MakeForLogGamma(kind);
+        var before = ExactWayCount.OnThisThread;
+
+        // Act
+        foreach (var input in inputs)
+        {
+            SpecialFunctions.LogGamma(input);
+        }
+
+        var taken = ExactWayCount.OnThisThread - before;
+
+        // Assert: under one in a hundred.
+        taken.ShouldBeLessThan(Count / 100);
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(2.0)]
+    public void LogGamma_WhenTheNumberIsNextToANoughtOfTheFunction_IsKnownToTakeTheExactWayOften(double nought)
+    {
+        // Arrange: numbers away from one, or from two, by from an eighth
+        // down to two to the minus 50th. The original's bound on its
+        // error there has a part that is no share of the result, so the
+        // nearer a number is to the nought the less its quick way can
+        // settle, and within two to the minus 27th it settles none. The
+        // library has no quick way of its own there: this holds what is
+        // so, and is to change when it has one.
+        var state = 17UL;
+        var before = ExactWayCount.OnThisThread;
+
+        // Act
+        for (var index = 0; index < Count; index++)
+        {
+            var away = Math.ScaleB(1 + Draw(ref state), -3 - (index % 48));
+            SpecialFunctions.LogGamma(nought + ((index & 1) == 0 ? away : -away));
+        }
+
+        var taken = ExactWayCount.OnThisThread - before;
+
+        // Assert
+        taken.ShouldBeInRange(Count * 4 / 10, Count * 7 / 10);
     }
 
     [Fact]
@@ -144,6 +199,32 @@ public class ExactWayCountTests
                 "between minus 184 and minus 170" => -184 + (unit * 14),
                 "next to a whole number" => Math.Round((other * 340) - 170) + (sign * Math.ScaleB(1 + unit, -4 - (index % 40))),
                 "half way between two whole numbers" => Math.Floor((other * 340) - 170) + 0.5,
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of number."),
+            };
+        }
+
+        return inputs;
+    }
+
+    // Numbers of one kind for the logarithm of the gamma function.
+    private static double[] MakeForLogGamma(string kind)
+    {
+        var state = 19UL;
+        var inputs = new double[Count];
+        for (var index = 0; index < Count; index++)
+        {
+            var unit = Draw(ref state);
+            var sign = (index & 1) == 0 ? 1 : -1;
+            inputs[index] = kind switch
+            {
+                "below a half in size" => unit - 0.5,
+                "small, of sizes spread evenly" => sign * Math.ScaleB(1 + unit, -300 + (index % 298)),
+                "between a half and eight" => 0.5 + (unit * 7.5),
+                "between eight and a thousand" => 8.3 + (unit * 991.7),
+                "large, of sizes spread evenly" => Math.ScaleB(1 + unit, 10 + (index % 1000)),
+                "between minus a half and minus ten" => -0.5 - (unit * 9.5),
+                "between minus ten and minus a thousand" => -10 - (unit * 990),
+                "next to a whole number below nothing" => -Math.Round(1 + (Draw(ref state) * 20)) + (sign * Math.ScaleB(1 + unit, -4 - (index % 40))),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of number."),
             };
         }

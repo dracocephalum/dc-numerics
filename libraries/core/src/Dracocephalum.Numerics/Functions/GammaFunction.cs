@@ -136,12 +136,6 @@ internal static partial class GammaFunction
     // What that leaves out of pi.
     private const double PiLow = 1.2246467991473532E-16;
 
-    // The logarithm of two, its leading bits alone, so that a whole multiple of it is exact.
-    private const double LogOfTwoHigh = 0.6931471805437468;
-
-    // What those leave out of the logarithm of two.
-    private const double LogOfTwoLow = 1.619851018665656E-11;
-
     // What the first term of the series of the cosine leaves out.
     private const double CosineStepLow = -1.912015617779642E-20;
 
@@ -287,141 +281,6 @@ internal static partial class GammaFunction
         0.003493585806965433, 0.0007643285924391368, 0.00015726672146996012, 2.932584201345945E-05,
         5.333080833120325E-06, 8.53270213357404E-07, 1.4507392315157033E-07, 1.881127361607426E-08,
         3.6250749749854202E-09, 2.2005917973816288E-10,
-    ];
-
-    // The logarithm: for each of 32 stretches of the bits after the first, where its row of the two tables begins.
-    private static ReadOnlySpan<int> LogIndexBase =>
-    [
-        301, 7189, 13383, 18923,
-        23845, 28184, 31969, 35231,
-        37996, 40288, 42129, 43542,
-        44546, 45160, 45399, 45281,
-        44821, 44032, 42929, 41522,
-        39825, 37848, 35602, 33097,
-        30341, 27345, 24115, 20661,
-        16989, 13107, 9022, 4740,
-    ];
-
-    // And how that moves across the stretch.
-    private static ReadOnlySpan<int> LogIndexSlope =>
-    [
-        27565, 24786, 22167, 19696,
-        17361, 15150, 13054, 11064,
-        9173, 7372, 5657, 4020,
-        2457, 962, -468, -1838,
-        -3151, -4412, -5622, -6786,
-        -7905, -8982, -10020, -11020,
-        -11985, -12916, -13816, -14685,
-        -15526, -16339, -17126, -17889,
-    ];
-
-    // One over a number near each of 33 coarse steps between one and two.
-    private static ReadOnlySpan<double> LogCoarseReciprocals =>
-    [
-        1.0, 0.97857666015625, 0.9575958251953125, 0.9370880126953125,
-        0.9170074462890625, 0.8973541259765625, 0.8781280517578125, 0.85931396484375,
-        0.8408966064453125, 0.8228759765625, 0.8052520751953125, 0.787994384765625,
-        0.7711029052734375, 0.75457763671875, 0.7384185791015625, 0.72259521484375,
-        0.7071075439453125, 0.69195556640625, 0.6771240234375, 0.6626129150390625,
-        0.6484222412109375, 0.634521484375, 0.6209259033203125, 0.6076202392578125,
-        0.5946044921875, 0.5818634033203125, 0.56939697265625, 0.55718994140625,
-        0.545257568359375, 0.5335693359375, 0.5221405029296875, 0.510955810546875,
-        0.5,
-    ];
-
-    // One over a number near each of 33 fine steps within a coarse one.
-    private static ReadOnlySpan<double> LogFineReciprocals =>
-    [
-        1.0, 0.9993209838867188, 0.9986495971679688, 0.9979705810546875,
-        0.9972991943359375, 0.9966201782226562, 0.9959487915039062, 0.995269775390625,
-        0.994598388671875, 0.993927001953125, 0.993255615234375, 0.992584228515625,
-        0.991912841796875, 0.991241455078125, 0.990570068359375, 0.989898681640625,
-        0.989227294921875, 0.988555908203125, 0.9878921508789062, 0.9872207641601562,
-        0.9865570068359375, 0.9858856201171875, 0.9852218627929688, 0.9845504760742188,
-        0.98388671875, 0.9832229614257812, 0.9825515747070312, 0.9818878173828125,
-        0.9812240600585938, 0.980560302734375, 0.9798965454101562, 0.9792327880859375,
-        0.9785690307617188,
-    ];
-
-    // Less the logarithm of each coarse reciprocal: its low part and then its high one.
-    private static ReadOnlySpan<double> LogCoarse =>
-    [
-        0.0, 0.0,
-        1.1805475025881996E-11, 0.021656150638591498,
-        -9.620459248759583E-12, 0.043329484411515296,
-        2.2381913049988747E-12, 0.06497807084815577,
-        -5.79458410707672E-13, 0.08663968648761511,
-        -2.6624789748145337E-11, 0.10830470558721572,
-        -2.2292260740422744E-11, 0.1299628511769697,
-        9.843703839717895E-12, 0.15162092336686328,
-        -1.7761531107138346E-11, 0.1732865677913651,
-        1.4251836448079743E-11, 0.19494978641159832,
-        2.887893963022136E-11, 0.21659991366323084,
-        1.8461633870186113E-11, 0.23826431506313384,
-        1.1859820251841252E-11, 0.2599334444385022,
-        8.834820147665131E-12, 0.28159710782347247,
-        -7.726273340607149E-12, 0.30324443482095376,
-        1.117916252476488E-11, 0.32490608241641894,
-        -1.98409739147048E-11, 0.3465725115966052,
-        -2.4593969522959916E-11, 0.36823353584622964,
-        2.576514930906998E-11, 0.38990082719828933,
-        -7.87506100249456E-12, 0.41156429785769433,
-        4.488887551075488E-12, 0.43321318802190945,
-        -1.4609868709141755E-12, 0.45488413207931444,
-        -5.6702471219541234E-12, 0.4765435224981047,
-        -2.580584990045347E-11, 0.4982051986735314,
-        -2.2628853941503407E-11, 0.5198588134953752,
-        2.8774315834786872E-11, 0.541519560967572,
-        4.147037585794395E-12, 0.5631774208741263,
-        6.48990635341273E-12, 0.5848490892676637,
-        1.3701873260374077E-11, 0.6064969934523106,
-        1.8042386061707884E-11, 0.6281662523979321,
-        2.619607956389178E-11, 0.6498185645905323,
-        7.639207107015401E-12, 0.6714721689349972,
-        1.619851018665656E-11, 0.6931471805437468,
-    ];
-
-    // Less the logarithm of each fine reciprocal: its low part and then its high one.
-    private static ReadOnlySpan<double> LogFine =>
-    [
-        0.0, 0.0,
-        1.709805765329567E-11, 0.0006792467320337892,
-        -2.231943549566878E-11, 0.0013513154699467123,
-        -3.638348190962335E-12, 0.0020314810099080205,
-        2.740056000223127E-12, 0.0027044594171456993,
-        9.168597520525822E-12, 0.003385546267963946,
-        2.4540440936088917E-11, 0.0040594368474558,
-        1.5009171463582344E-11, 0.004741447512060404,
-        1.2613662256246141E-11, 0.005416252766735852,
-        -2.792506862060493E-11, 0.006091513729188591,
-        -1.4668297352289026E-11, 0.0067672309232875705,
-        -2.905110310849348E-11, 0.00744340504752472,
-        2.336697837618598E-11, 0.00812003662576899,
-        5.45172079262684E-12, 0.008797126414719969,
-        1.4158898442100886E-11, 0.009474674938246608,
-        -2.6915924741535216E-11, 0.010152682894840837,
-        -1.8288002708318293E-11, 0.010831150808371603,
-        2.4381726776653702E-11, 0.011510079319123179,
-        -2.7556004673636035E-11, 0.012181746249552816,
-        2.7786481367291052E-11, 0.012861592636909336,
-        -1.7960528873510352E-11, 0.013534168247133493,
-        -2.580948445313029E-11, 0.014214935072232038,
-        1.0140750530812659E-11, 0.014888421748764813,
-        -1.0241168790061936E-11, 0.01557011145632714,
-        1.8309433726799584E-11, 0.016244511760305613,
-        -1.42875891813086E-11, 0.01691936724819243,
-        -1.1656619771583104E-11, 0.017602443287614733,
-        1.1096525510425294E-12, 0.018278216070029885,
-        3.2313014206992063E-12, 0.018954445840790868,
-        -2.711381937257544E-11, 0.019631133240181953,
-        5.923832621821805E-12, 0.020308278792072088,
-        2.4830589227130413E-11, 0.020985883194953203,
-    ];
-
-    // The series of the logarithm of one and a little, from the square on.
-    private static ReadOnlySpan<double> LogSeries =>
-    [
-        -0.4999999999999975, 0.3333333333330846, -0.2500000406974906, 0.20000154654086305,
     ];
 
     // The sine of each 128th of half pi, from nothing to a quarter turn: its low part and then its high one.
@@ -1318,39 +1177,6 @@ internal static partial class GammaFunction
         return ProductsOfWholeNumbers[whole - 1];
     }
 
-    // The logarithm of a number above nothing, in two doubles: the
-    // number is brought next to one by two reciprocals read from
-    // tables, whose logarithms are read beside them, and what is left
-    // is a short series.
-    private static (double High, double Low) GiveLog(double x)
-    {
-        var bits = BitConverter.DoubleToUInt64Bits(x);
-        var exponent = (int)(bits >> 52) - 0x3ff;
-        bits &= ~0UL >> 12;
-        var i = (int)(bits >> (52 - 5));
-        var d = (long)(bits & (~0UL >> 17));
-        var j = unchecked(bits + ((ulong)LogIndexBase[i] << 33) + (ulong)(LogIndexSlope[i] * (d >> 16))) >> (52 - 10);
-        var fraction = BitConverter.UInt64BitsToDouble(bits | (0x3ffUL << 52));
-        var coarse = (int)(j >> 5);
-        var fine = (int)(j & 0x1f);
-        var r = LogCoarseReciprocals[coarse] * LogFineReciprocals[fine];
-        var o = r * fraction;
-        var dxl = Math.FusedMultiplyAdd(r, fraction, -o);
-        var dxh = o - 1;
-        var series = LogSeries;
-        var dx = Math.FusedMultiplyAdd(r, fraction, -1);
-        var dx2 = dx * dx;
-        var f = dx2 * Math.FusedMultiplyAdd(dx2, Math.FusedMultiplyAdd(dx, series[3], series[2]), Math.FusedMultiplyAdd(dx, series[1], series[0]));
-        var coarseLog = LogCoarse;
-        var fineLog = LogFine;
-        var lt = Math.FusedMultiplyAdd(exponent, LogOfTwoHigh, coarseLog[(2 * coarse) + 1] + fineLog[(2 * fine) + 1]);
-        var high = lt + dxh;
-        var low = (lt - high) + dxh;
-        low += Math.FusedMultiplyAdd(LogOfTwoLow, exponent, coarseLog[2 * coarse] + fineLog[2 * fine]) + dxl;
-        low += f;
-        return (high, low);
-    }
-
     // The sine of pi times a number between nothing and one, in two
     // doubles: of the number's distance from a half, the cosine, from
     // a table of 64 steps to a quarter turn and two short series.
@@ -1422,7 +1248,7 @@ internal static partial class GammaFunction
         var zh = 1.0 / xh;
         var dz = xl * zh;
         var zl = (Math.FusedMultiplyAdd(zh, -xh, 1.0) - dz) * zh;
-        var (lh, ll) = GiveLog(xh);
+        var (lh, ll) = PairLogarithm.Give(xh);
         ll += dz;
         lh = MultiplyPairs(xh - 0.5, xl, lh - 1, ll, out ll);
         var z2h = MultiplyPairs(zh, zl, zh, zl, out var z2l);

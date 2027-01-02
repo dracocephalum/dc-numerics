@@ -57,7 +57,7 @@ internal static class FunctionShim
     private static (double[] Inputs, double[] Outputs) Evaluate<TFunctions>(ShimCase asked)
         where TFunctions : struct, IFunctions
     {
-        if (asked.Type != "double" || asked.Kind is not ("sin" or "cos" or "sincos" or "gamma"))
+        if (asked.Type != "double" || asked.Kind is not ("sin" or "cos" or "sincos" or "gamma" or "lgamma"))
         {
             throw new ShimException("the function is not one this shim has");
         }
@@ -66,9 +66,10 @@ internal static class FunctionShim
         var isInPowersOfTwo = asked.Parameters is [_, >= -1000, <= 1000, 2];
         var isNextToQuarterTurns = asked.Parameters is [_, _, _, 3];
         var isWhole = asked.Parameters is [_, _, _, 4];
-        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo || isNextToQuarterTurns || isWhole ? 4 : 3) || high <= low)
+        var isNextToWhole = asked.Parameters is [_, _, _, 5];
+        if (asked.Parameters is not [var count and >= 1 and <= MostNumbers, var low, var high, ..] || asked.Parameters.Count != (isInQuarterTurns || isInPowersOfTwo || isNextToQuarterTurns || isWhole || isNextToWhole ? 4 : 3) || high <= low)
         {
-            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns, a two where they count powers of two, a three where the numbers are next to quarter turns, or a four where they are whole");
+            throw new ShimException("a case is some numbers, a million at the most, between a lower and a higher, and after them a one where they count quarter turns, a two where they count powers of two, a three where the numbers are next to quarter turns, a four where they are whole, or a five where they are next to whole ones");
         }
 
         var generator = new LehmerGenerator(asked.Seed);
@@ -106,6 +107,15 @@ internal static class FunctionShim
                 var part = scaled - whole;
                 inputs[index] = Math.ScaleB((index & 1) == 0 ? 1.0 + part : -1.0 - part, (int)(low + whole));
             }
+            else if (isNextToWhole)
+            {
+                // Next to the whole number the draw falls on: away from
+                // it by a size that goes from two to the minus 3rd down
+                // to two to the minus 50th and round again, either side
+                // in turn, as a number next to a nought of a function is.
+                var away = Math.ScaleB(1.0 + (scaled - whole), -3 - (index % 48));
+                inputs[index] = (index & 1) == 0 ? (low + whole) + away : (low + whole) - away;
+            }
             else if (isWhole)
             {
                 // The whole number the draw falls on, as a program that
@@ -137,6 +147,9 @@ internal static class FunctionShim
                 break;
             case "gamma":
                 TFunctions.Gamma(inputs, outputs);
+                break;
+            case "lgamma":
+                TFunctions.LogGamma(inputs, outputs);
                 break;
             default:
                 TFunctions.SinCos(inputs, outputs);
