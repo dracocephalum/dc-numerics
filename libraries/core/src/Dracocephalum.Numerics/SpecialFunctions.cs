@@ -17,26 +17,20 @@ namespace Dracocephalum.Numerics;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The gamma function and its logarithm are rounded correctly: the
-/// number the type can hold that is nearest the true value, for every
-/// number.
+/// Each is rounded correctly: the number the type can hold that is
+/// nearest the true value, for every number.
 /// </para>
 /// <para>
-/// The error function and its complement are each the routine of a C
-/// library in long and wide use, ported as it stands, so that a result is
-/// what a program built with that library gets.
-/// </para>
-/// <para>
-/// A result is the same on every machine: where a routine needs an
-/// elementary function it takes that of <see cref="ElementaryFunctions"/>,
-/// and nothing of the system's library.
+/// A result is the same on every machine: a routine takes nothing of
+/// the system's library.
 /// </para>
 /// </remarks>
 public static partial class SpecialFunctions
 {
     /// <summary>Gives the error function of a number: twice the integral of <c>exp(-t*t)</c> from nothing to the number, over the square root of pi.</summary>
     /// <param name="x">The number.</param>
-    /// <returns>erf(x), between minus one and one, with an error below one unit in the last place; not a number where <paramref name="x"/> is not one.</returns>
+    /// <returns>The double nearest erf(x), between minus one and one; not a number where <paramref name="x"/> is not one.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static double Erf(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
@@ -45,7 +39,8 @@ public static partial class SpecialFunctions
 
     /// <summary>Gives the complement of the error function of a number, one less erf, which keeps its digits where erf is near one.</summary>
     /// <param name="x">The number.</param>
-    /// <returns>erfc(x), between nothing and two, with an error below one unit in the last place; not a number where <paramref name="x"/> is not one.</returns>
+    /// <returns>The double nearest erfc(x), between nothing and two; not a number where <paramref name="x"/> is not one.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveOptimization)]
     public static double Erfc(double x)
     {
         var none = default(NullFloatingPointStatusFlagSink);
@@ -116,7 +111,7 @@ public static partial class SpecialFunctions
     internal static double Gamma<TFlags>(double x, ref TFlags flags)
         where TFlags : struct, IFloatingPointStatusFlagSink => GammaFunction.Gamma(x, ref flags);
 
-    /// <summary>Gives the error function of a number, and tells the flags it raises.</summary>
+    /// <summary>Gives the error function of a number, rounded correctly, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
     /// <param name="x">The number.</param>
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, underflow where the result is too small to hold in full, and invalid for a signaling value that is not a number.</param>
@@ -124,7 +119,7 @@ public static partial class SpecialFunctions
     internal static double Erf<TFlags>(double x, ref TFlags flags)
         where TFlags : struct, IFloatingPointStatusFlagSink => ErrorFunction.Erf(x, ref flags);
 
-    /// <summary>Gives the complement of the error function of a number, and tells the flags it raises.</summary>
+    /// <summary>Gives the complement of the error function of a number, rounded correctly, and tells the flags it raises.</summary>
     /// <typeparam name="TFlags">What is told the flags.</typeparam>
     /// <param name="x">The number.</param>
     /// <param name="flags">Is told each flag raised: inexact for every number but nothing, underflow where the result is too small to hold in full, and invalid for a signaling value that is not a number.</param>

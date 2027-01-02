@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0 AND MIT
 // Part of Dracocephalum.Numerics. Ported from the CORE-MATH project's
-// src/binary64/sin/sin.c, tgamma/tgamma.c and lgamma/lgamma.c
-// (https://core-math.gitlabpages.inria.fr/), whose notices follow and are
-// kept with it:
+// src/binary64/sin/sin.c, tgamma/tgamma.c, lgamma/lgamma.c, erf/erf.c and
+// erfc/erfc.c (https://core-math.gitlabpages.inria.fr/), whose notices
+// follow and are kept with it:
 //
 // sin.c: Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
 // tgamma.c: Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
 // lgamma.c: Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
+// erf.c: Copyright (c) 2023-2025 Paul Zimmermann
+// erfc.c: Copyright (c) 2022-2026 Alexei Sibidanov, Paul Zimmermann, Tom Hubrecht and
+// Claude-Pierre Jeannerod.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -74,6 +77,41 @@ internal static class PairArithmetic
         var second = s - x;
         error = (x - (s - second)) + (y - second);
         return s;
+    }
+
+    /// <summary>Gives the product of two doubles and what the product left out, exactly.</summary>
+    /// <param name="x">The first.</param>
+    /// <param name="y">The second.</param>
+    /// <param name="low">What the product left out.</param>
+    /// <returns>The product, rounded.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double Multiply(double x, double y, out double low)
+    {
+        var high = x * y;
+        low = Math.FusedMultiplyAdd(x, y, -high);
+        return high;
+    }
+
+    /// <summary>Gives the product of two numbers each held as two doubles, less the product of the two low parts, each cross product added in its turn.</summary>
+    /// <param name="xh">The high part of the first.</param>
+    /// <param name="xl">The low part of the first.</param>
+    /// <param name="yh">The high part of the second.</param>
+    /// <param name="yl">The low part of the second.</param>
+    /// <param name="low">The low part of the product.</param>
+    /// <returns>The high part of the product.</returns>
+    /// <remarks>
+    /// <see cref="MultiplyPairs"/> adds the two cross products to each
+    /// other first, which gives other bits: a port takes the one its
+    /// original writes.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double MultiplyPairsInTurn(double xh, double xl, double yh, double yl, out double low)
+    {
+        var high = xh * yh;
+        low = Math.FusedMultiplyAdd(xh, yh, -high);
+        low = Math.FusedMultiplyAdd(xh, yl, low);
+        low = Math.FusedMultiplyAdd(xl, yh, low);
+        return high;
     }
 
     /// <summary>Gives the sum of two numbers each held as two doubles, where the first's high part is no smaller in size than the second's.</summary>

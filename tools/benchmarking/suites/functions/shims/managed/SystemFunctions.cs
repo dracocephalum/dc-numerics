@@ -51,4 +51,26 @@ internal readonly struct SystemFunctions : IFunctions
             logarithms[index] = logGamma(x[index]);
         }
     }
+
+    /// <inheritdoc/>
+    /// <remarks>The system's C library's, as the gamma function is: the platform has no error function.</remarks>
+    public static unsafe void Erf(ReadOnlySpan<double> x, Span<double> results)
+    {
+        var erf = SystemGamma.ErrorFunction;
+        for (var index = 0; index < x.Length; index++)
+        {
+            results[index] = erf(x[index]);
+        }
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The system's C library's too.</remarks>
+    public static unsafe void Erfc(ReadOnlySpan<double> x, Span<double> results)
+    {
+        var erfc = SystemGamma.ComplementOfErrorFunction;
+        for (var index = 0; index < x.Length; index++)
+        {
+            results[index] = erfc(x[index]);
+        }
+    }
 }

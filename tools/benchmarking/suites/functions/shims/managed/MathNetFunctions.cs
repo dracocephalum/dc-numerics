@@ -44,4 +44,22 @@ internal readonly struct MathNetFunctions : IFunctions
             logarithms[index] = MathNet.Numerics.SpecialFunctions.GammaLn(x[index]);
         }
     }
+
+    /// <inheritdoc/>
+    public static void Erf(ReadOnlySpan<double> x, Span<double> results)
+    {
+        for (var index = 0; index < x.Length; index++)
+        {
+            results[index] = MathNet.Numerics.SpecialFunctions.Erf(x[index]);
+        }
+    }
+
+    /// <inheritdoc/>
+    public static void Erfc(ReadOnlySpan<double> x, Span<double> results)
+    {
+        for (var index = 0; index < x.Length; index++)
+        {
+            results[index] = MathNet.Numerics.SpecialFunctions.Erfc(x[index]);
+        }
+    }
 }

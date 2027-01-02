@@ -1,0 +1,15 @@
+{
+  // The error function, a case for each stretch its routine has a way
+  // of its own for: of numbers between minus one and one, where
+  // programs most ask; between minus six and six, past which it is one;
+  // and of small numbers of sizes spread evenly, a two after the three,
+  // where it is the number times a constant and next to nothing.
+  // A contender with no such function is left out of the set.
+  "generator": "lehmer",
+  "kind": "erf",
+  "types": [ "double" ],
+  "seed": 1,
+  "cases": [
+    [ 50000, -1, 1 ], [ 50000, -6, 6 ], [ 50000, -60, -4, 2 ]
+  ]
+}

@@ -23,6 +23,11 @@ public class FunctionShimTests
     [InlineData("case 1 double lgamma lehmer 9 1 4 64 1 3 5", "433870312.647305309", "1689620666.1396805645")] // next to whole numbers
     [InlineData("case 1 double lgamma lehmer 9 1 3 64 -100 0", "599412534.537178473", "1278122132.985485232")] // below nothing
     [InlineData("case 1 double lgamma lehmer 9 1 4 64 0 17 6", "1274726273.1905038878", "1691416972.683552657")] // next to the noughts below nothing
+    [InlineData("case 1 double erf lehmer 5 1 3 64 -6 6", "227349633.1352459413", "618553772.381074365")]
+    [InlineData("case 1 double erf lehmer 9 1 4 64 -60 -4 2", "1938294121.1592420490", "1925007745.1581588160")] // small, of sizes spread evenly
+    [InlineData("case 1 double erfc lehmer 5 1 3 64 -6 0", "738432045.864213212", "1600251049.1642137528")]
+    [InlineData("case 1 double erfc lehmer 7 1 3 64 2 3", "609512165.1564203050", "337642043.92780053")] // where the quick way often gives up
+    [InlineData("case 1 double erfc lehmer 9 1 3 64 3 26", "795038433.222932500", "269670830.1094652623")] // far out
     public void Run_OfTheLibrarysFunctions_ShouldWorkOnTheOriginalsNumbersAndGiveItsBits(string line, string checksumOfNumbers, string checksumOfResults)
     {
         // Act
@@ -40,6 +45,8 @@ public class FunctionShimTests
     [InlineData("case 1 double sincos lehmer 3 1 3 64 4294967296 1099511627776", "1973447710.1655238902")]
     [InlineData("case 1 double gamma lehmer 5 1 3 64 -3 4", "1254721869.1098672503")] // the system's C library's, the platform having none
     [InlineData("case 1 double lgamma lehmer 5 1 3 64 1 8", "1070173926.436873219")]
+    [InlineData("case 1 double erf lehmer 5 1 3 64 -6 6", "227349633.1352459413")]
+    [InlineData("case 1 double erfc lehmer 5 1 3 64 -6 0", "738432045.864213212")]
     public void Run_OfTheSystemsFunctions_ShouldWorkOnTheSameNumbers(string line, string checksumOfNumbers)
     {
         // Act
@@ -117,7 +124,9 @@ public class FunctionShimTests
     [Theory]
     [InlineData("case 1 double gamma lehmer 5 1 3 64 -3 4", "1254721869.1098672503")]
     [InlineData("case 1 double lgamma lehmer 5 1 3 64 1 8", "1070173926.436873219")]
-    public void Run_OfAnotherLibrarysGammaFunctions_ShouldWorkOnTheSameNumbers(string line, string checksumOfNumbers)
+    [InlineData("case 1 double erf lehmer 5 1 3 64 -6 6", "227349633.1352459413")]
+    [InlineData("case 1 double erfc lehmer 5 1 3 64 -6 0", "738432045.864213212")]
+    public void Run_OfAnotherLibrarysFunctions_ShouldWorkOnTheSameNumbers(string line, string checksumOfNumbers)
     {
         // Act
         var outcome = Ask<MathNetFunctions>(line);

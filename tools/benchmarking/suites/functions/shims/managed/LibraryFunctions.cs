@@ -47,4 +47,22 @@ internal readonly struct LibraryFunctions : IFunctions
             logarithms[index] = SpecialFunctions.LogGamma(x[index]);
         }
     }
+
+    /// <inheritdoc/>
+    public static void Erf(ReadOnlySpan<double> x, Span<double> results)
+    {
+        for (var index = 0; index < x.Length; index++)
+        {
+            results[index] = SpecialFunctions.Erf(x[index]);
+        }
+    }
+
+    /// <inheritdoc/>
+    public static void Erfc(ReadOnlySpan<double> x, Span<double> results)
+    {
+        for (var index = 0; index < x.Length; index++)
+        {
+            results[index] = SpecialFunctions.Erfc(x[index]);
+        }
+    }
 }

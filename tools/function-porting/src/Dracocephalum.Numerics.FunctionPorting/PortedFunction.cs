@@ -25,5 +25,7 @@ internal sealed record PortedFunction(string Name, string OriginalName, int Inpu
         new("SinCos", "sincos", 1, 2, (inputs, outputs) => (outputs[0], outputs[1]) = ElementaryFunctions.SinCos(inputs[0])),
         new("Gamma", "tgamma", 1, 1, (inputs, outputs) => outputs[0] = SpecialFunctions.Gamma(inputs[0])),
         new("LogGamma", "lgamma", 1, 1, (inputs, outputs) => outputs[0] = SpecialFunctions.LogGamma(inputs[0])),
+        new("Erf", "erf", 1, 1, (inputs, outputs) => outputs[0] = SpecialFunctions.Erf(inputs[0])),
+        new("Erfc", "erfc", 1, 1, (inputs, outputs) => outputs[0] = SpecialFunctions.Erfc(inputs[0])),
     ];
 }

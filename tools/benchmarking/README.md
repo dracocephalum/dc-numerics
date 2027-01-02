@@ -195,10 +195,10 @@ other libraries'.
 
 | Contender | What it is |
 |---|---|
-| `system` | the platform's own, which are the system's library's, [`shims/managed`](suites/functions/shims/managed/FunctionShim.cs): the reference. The platform has no gamma function, so that one is the system's C library's, called from the platform by its address, as a program there has to |
+| `system` | the platform's own, which are the system's library's, [`shims/managed`](suites/functions/shims/managed/FunctionShim.cs): the reference. The platform has no gamma function and no error function, so those are the system's C library's, called from the platform by their addresses, as a program there has to |
 | `library` | the library's, rounded correctly, as the tree has them: the same shim |
 | `system-vector` | the platform's functions of a vector, two numbers at a time: written in the platform and no system's, the same bits on every machine, and not rounded correctly |
-| `mathnet` | Math.NET Numerics', release 5.0.0: the gamma function and its logarithm as a program of the platform has them without this library, not rounded correctly; the same shim; it has no sine of its own and is left out of those sets. Its logarithm gives no number where gamma is below nothing, so its time for numbers below nothing is of less work than the others' and is not to be read beside theirs |
+| `mathnet` | Math.NET Numerics', release 5.0.0: the gamma function, its logarithm, the error function and its complement as a program of the platform has them without this library, not rounded correctly; the same shim; it has no sine of its own and is left out of those sets. Its logarithm gives no number where gamma is below nothing, so its time for numbers below nothing is of less work than the others' and is not to be read beside theirs |
 | `original` | the CORE-MATH project's, which the library's are ported from, by the C compiler for the processor it runs on, [`shims/c`](suites/functions/shims/c/functions.c); wants `{core-math}`, where a machine has its source |
 | `openlibm` | OpenLibm's, release 0.8.8: the functions of FreeBSD's library made to build anywhere, within one unit in the last place; built of its sources with the options its own build gives them, which name no processor; the same shim; wants `{openlibm}`, where a machine has its source |
 | `llvm-libc` | LLVM's C library's, at one commit: rounded correctly, by another way than the original's; each a header built into the shim with the wrapper [`shims/c/llvm.cpp`](suites/functions/shims/c/llvm.cpp), for the processor it runs on; wants `{llvm-libc}`, where a machine has that library's folder |
@@ -250,8 +250,9 @@ as `50000x0x17x6`, has it next to one of the seventeen noughts the
 logarithm of the gamma function has below nothing.
 
 A contender that has no such function says so and is left out of the
-set: the gamma function and its logarithm are the library's, the
-original's, the system's, musl's, OpenLibm's and Math.NET Numerics'.
+set: the gamma function and its logarithm, and the error function and
+its complement, are the library's, the original's, the system's,
+musl's, OpenLibm's and Math.NET Numerics'.
 
 - **The library's against the original's is the port's cost.** With
   `--reference original` each time is over the original's, and what is

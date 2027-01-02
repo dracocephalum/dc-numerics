@@ -34,9 +34,11 @@ give one. It is the platform's own way, `Math` beside `MathF`.
 
 ## A function is the routine of a C library in long use, ported as it stands
 
-The error function is ported from FreeBSD's `lib/msun/src/s_erf.c` and
-`s_erff.c`, and the exponential from `e_exp.c` and `e_expf.c`. They are
-Sun's routines, the ones most C libraries descend from.
+The exponential is ported from FreeBSD's `lib/msun/src/e_exp.c` and
+`e_expf.c`, and the error function in single precision from
+`s_erff.c`. They are Sun's routines, the ones most C libraries descend
+from. The error function in double precision was ported so too, from
+`s_erf.c`, and is now the routine rounded correctly, [below](#the-error-function-and-its-complement-in-double-precision-are-rounded-correctly-ported-from-the-core-math-project).
 
 - **Why a port and not our own**: such a routine is a set of fitted
   polynomials whose every coefficient was chosen with its error in mind.
@@ -49,10 +51,10 @@ Sun's routines, the ones most C libraries descend from.
   on either side of every place the formula changes, no result differed
   in any bit.
 - **How near it is**: against values worked out in quadruple precision,
-  the error function is within one unit in the last place everywhere;
-  its complement is within one for all but two numbers in a thousand,
-  and within two in double precision and three in single for those. That
-  is the routine's own error, the same in the C.
+  the error function in single precision is within one unit in the
+  last place everywhere; its complement is within one for all but two
+  numbers in a thousand, and within three for those. That is the
+  routine's own error, the same in the C.
 - **The notice is kept**: each ported file opens with the notice of its
   source, and `NOTICE` at the root names the files, since the terms ask
   that the notice be preserved.
@@ -785,6 +787,103 @@ the routine of the project's `lgammaf.c`.
   and the port is held to it on such a one.
 - **Nothing holds it but the original**: no other library rounded
   correctly has the function in this precision.
+
+## The error function and its complement in double precision are rounded correctly, ported from the CORE-MATH project
+
+`Erf` and `Erfc` of a double are the routines of the project's `erf.c`
+and `erfc.c`. They took the place of the routine of an older C
+library, which was within one unit in the last place: of 63 numbers
+the tests held that one to, 13 had a result one unit from the nearest.
+
+- **The two are one class**, `ErrorFunction`: the complement's source
+  holds the error function's tables and its ways again, to the letter,
+  for where it is one less the error function.
+- **What the error function does.** It is odd, so it is worked out of
+  the size of the number: below two to the minus 61st it is the number
+  times two over the square root of pi, in two doubles; below a
+  sixteenth a polynomial about nothing; from there a polynomial about
+  the middle of each sixteenth, 94 of them; past 5.92 it rounds to
+  one.
+- **What the complement does.** Below nothing it is one and the error
+  function of the size; up to 2.88 one less the error function; past
+  that the exponential of minus the square times a polynomial in one
+  over the number, six of them, which is where it is small and one
+  less a number next to one would have nothing left. Past 27.23 it is
+  nothing. The exponential is the routine's own, in two doubles, by
+  tables of two to each 64th and each 4,096th.
+- **Each has an exact way** for what its quick way cannot settle, in
+  two doubles good to some hundred bits, and six tables in all of the
+  numbers that even it cannot: 245 of them.
+  - *The tables are read*: with any one left out a test fails. That is
+    not so of the logarithm of the gamma function, whose table changes
+    nothing rounding to nearest.
+- **Held against the original** on its own lists of the cases hardest
+  to round, 131,910 for the error function and 237,272 for its
+  complement, and over numbers of every kind: none differs. A kind was
+  added for them, numbers spread evenly between minus six and 28,
+  where the complement is neither two nor nothing.
+- **The bound of the error function is a share of the result**, so it
+  is taken the exact way as seldom next to nothing as anywhere: fewer
+  than one number in 20,000, of every size.
+- **The flags are those the older routine raised**, on every number
+  the tests held it to.
+- **How fast**, on hosted machines, a call in nanoseconds on Linux on
+  x64, on Linux on Arm64 and on Windows, with the same bits as the
+  original in every case:
+  - *The error function* takes 8, 16 and 11 for a number between minus
+    six and six, which is 1.1 to 1.2 of the original's time and 0.7 to
+    1.1 of each system's own. For a number between minus one and one
+    the systems' own take three to four tenths of that: they have a
+    short way there, and rounding correctly has none.
+  - *The complement up to two* takes 14, 23 and 19, and 10, 18 and 15
+    below nothing: 1.0 to 1.4 of the original's, and from 0.9 to 1.9
+    of each system's own.
+  - *The complement far out* takes 34, 58 and 54, which is 1.2 to 1.5
+    of the original's on Linux and 0.6 of it on Windows, and two to
+    four times each system's own: the exponential in two doubles and
+    a polynomial of degree 23 are what rounding correctly costs there.
+  - *Between two and three*, where the exact way is taken often, 27,
+    42 and 39: less than far out.
+
+### Trade-offs taken with the error function
+
+- **Between two and 2.88 the complement takes its exact way often**:
+  for two numbers in a hundred up to two and a half, and one in five
+  from there. It is still one less the error function there, with a
+  bound that is a share of the error function, and so of one, while
+  the complement has fallen to some two to the minus 14th: the bound
+  is wide beside the result. It is the original's, and a way of the
+  library's own there would want polynomials of its own. A test holds
+  the two shares from both sides.
+- **From 25.86 to 27.23 the complement is always worked out the exact
+  way**, its result being too small to hold in full: the original's
+  too.
+- **One number the original keeps apart changes nothing here**: the
+  one whose complement is too small for a table. Rounding to nearest,
+  the exact way gives the same without it. It is kept, as the original
+  has it.
+- **The quick ways are fused only where the original writes it so.**
+  The sine's and the gamma function's were fused further, as a C
+  compiler makes of them; whether that pays here is the round of
+  tuning's.
+- **The port takes up to half as long again as the original on
+  Arm64**, and up to two fifths on x64: the round of tuning's, as of
+  the gamma function.
+- **The complement far out takes two to four times a system's own**,
+  which is not rounded correctly. Most of it is the original's.
+- **The original is held with a scaling of the tool's own, since one
+  system's rounds twice.** Where the complement is too small to hold
+  in full the original scales its result by a power of two with the
+  system's `ldexp`, which is to round once. On macOS 15 on Arm it
+  rounds twice there, and the original built on that machine gave four
+  results of its 237,272 hardest cases that are not the nearest; the
+  same source on Linux gave the nearest, and so did the library on
+  every machine, the platform's own scaling being one piece of code
+  everywhere. The four were worked out in 120 digits apart from both.
+  So every build of an original for a check takes
+  `tools/function-porting/native/scaling.h` in place of the system's:
+  one product, one rounding. It changes what the original is held by,
+  and nothing of the library.
 
 ## A function in single precision is the routine for single precision
 

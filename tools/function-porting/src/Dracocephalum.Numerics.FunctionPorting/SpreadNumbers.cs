@@ -37,6 +37,7 @@ internal static class SpreadNumbers
         "next to a whole number between -184 and 171",
         "next to one and to two",
         "next to a nought of the logarithm of gamma below nothing",
+        "spread evenly between -6 and 28",
     ];
 
     // The doubles nearest the seventeen noughts the logarithm of the gamma
@@ -142,6 +143,11 @@ internal static class SpreadNumbers
                 return NoughtsBelowNothing[(int)((drawn & 0xFFFF) % 17)] + away;
             }
 
+            case 11:
+                // Where the complement of the error function is neither
+                // two nor nothing: a whole number of 53 bits, times 34
+                // over two to the 53rd, from minus six up.
+                return -6.0 + ((drawn >> 11) * (34.0 / (1UL << 53)));
             default:
                 throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of number.");
         }

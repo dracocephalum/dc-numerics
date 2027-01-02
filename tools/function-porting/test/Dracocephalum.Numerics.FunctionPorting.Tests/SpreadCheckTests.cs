@@ -79,6 +79,7 @@ public class SpreadCheckTests
     [InlineData(8, 0.0, 184.25)]
     [InlineData(9, 0.75, 2.25)]
     [InlineData(10, 2.44, 10.01)]
+    [InlineData(11, 0.0, 28.0)]
     public void Make_WhenGivenAKind_ShouldGiveNumbersOfThatKindAndTheSameEachTime(int kind, double least, double most)
     {
         // Arrange
@@ -98,7 +99,7 @@ public class SpreadCheckTests
         // that whole one, so the kinds next to whole numbers have fewer,
         // and the kind next to one and to two, which has two of them,
         // fewest.
-        numbers.Distinct().Count().ShouldBeGreaterThan(kind >= 9 ? 3500 : 3900);
+        numbers.Distinct().Count().ShouldBeGreaterThan(kind is 9 or 10 ? 3500 : 3900);
         again.ShouldBe(numbers);
     }
 

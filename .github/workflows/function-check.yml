@@ -18,7 +18,7 @@ on:
         type: string
         default: ''
       spread-blocks:
-        description: How many blocks of 65,536 numbers of each of eleven kinds each function is held over against the original and against LLVM's C library; none where 0
+        description: How many blocks of 65,536 numbers of each of twelve kinds each function is held over against the original and against LLVM's C library; none where 0
         type: string
         default: '0'
 
