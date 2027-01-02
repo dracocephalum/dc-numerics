@@ -26,6 +26,10 @@
          that is never released may reference another by path". -->
     <ProjectReference Include="../../../../../../libraries/core/src/Dracocephalum.Numerics/Dracocephalum.Numerics.csproj" />
 
+    <!-- A contender: the gamma function and its logarithm of a library
+         in wide use on the platform, which are not rounded correctly. -->
+    <PackageReference Include="MathNet.Numerics" />
+
     <!-- The generator and the checksums are the driver's, one of each for
          whatever is written in C#. -->
     <ProjectReference Include="../../../../src/Dracocephalum.Numerics.Benchmarking/Dracocephalum.Numerics.Benchmarking.csproj" />

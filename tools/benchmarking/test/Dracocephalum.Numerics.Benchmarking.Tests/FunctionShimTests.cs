@@ -114,6 +114,36 @@ public class FunctionShimTests
         failure.ShouldNotBeNull().ShouldContain(reason);
     }
 
+    [Theory]
+    [InlineData("case 1 double gamma lehmer 5 1 3 64 -3 4", "1254721869.1098672503")]
+    [InlineData("case 1 double lgamma lehmer 5 1 3 64 1 8", "1070173926.436873219")]
+    public void Run_OfAnotherLibrarysGammaFunctions_ShouldWorkOnTheSameNumbers(string line, string checksumOfNumbers)
+    {
+        // Act
+        var outcome = Ask<MathNetFunctions>(line);
+
+        // Assert: the numbers are the other contenders'; the results are
+        // that library's own, which are not rounded correctly.
+        outcome.InputChecksum.ShouldBe(checksumOfNumbers);
+        outcome.Repetitions.ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public void Run_OfAnotherLibraryAndTheSine_ShouldSayItHasNone()
+    {
+        // Arrange
+        using var input = new StringReader("case 1 double sin lehmer 1 1 3 64 -10 10" + Environment.NewLine);
+        using var output = new StringWriter();
+
+        // Act
+        FunctionShim.Run<MathNetFunctions>(input, output);
+
+        // Assert
+        var lines = output.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        ShimProtocol.ParseAnswer(lines[1], 1, out var failure).ShouldBeNull();
+        failure.ShouldNotBeNull().ShouldContain("no sine of its own");
+    }
+
     [Fact]
     public void Run_OfThePlatformsVectorsAndTheGammaFunction_ShouldSayItHasNone()
     {

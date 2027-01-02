@@ -107,6 +107,12 @@
          that runtime has a release; TODO.md has the entry. -->
     <PackageVersion Include="Fortrania.Runtime" Version="0.1.0-ci.265" />
 
+    <!-- A contender of the benchmarks' suite of functions: the gamma
+         function and its logarithm as a program of the platform has them
+         without this library. Read by that suite's shim alone, which is
+         in no solution and no package. -->
+    <PackageVersion Include="MathNet.Numerics" Version="5.0.0" />
+
     <!-- Referenced only when Tests.props enables them. -->
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Serilog.Sinks.TestCorrelator" Version="4.0.2" />

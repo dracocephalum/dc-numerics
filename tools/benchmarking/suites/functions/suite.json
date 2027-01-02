@@ -31,6 +31,14 @@
       "command": "dotnet",
       "arguments": [ "shims/managed/bin/Release/net10.0/functions-managed.dll", "system-vector" ]
     },
+    // Math.NET Numerics', release 5.0.0: the gamma function and its
+    // logarithm as a program of the platform has them without this
+    // library, by an approximation that is not rounded correctly. It has
+    // no sine of its own, and is left out of those sets.
+    "mathnet": {
+      "command": "dotnet",
+      "arguments": [ "shims/managed/bin/Release/net10.0/functions-managed.dll", "mathnet" ]
+    },
     // The original the library's are ported from, built by the system's
     // C compiler for the processor it runs on, as its authors build it.
     // {core-math} is where a machine has its source: a name in braces is
@@ -63,12 +71,15 @@
         "command": "gcc",
         "arguments": [
           "-O3", "-std=gnu99", "-fno-builtin", "-fno-strict-aliasing", "-D__BSD_VISIBLE",
-          "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos",
-          "-I", "{openlibm}/include", "-I", "{openlibm}/src",
+          "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos", "-DGAMMA=tgamma", "-DLGAMMA=lgamma",
+          "-I", "{openlibm}/include", "-I", "{openlibm}/src", "-I", "{openlibm}/bsdsrc",
           "-o", "shims/c/functions-openlibm", "shims/c/functions.c",
           "{openlibm}/src/s_sin.c", "{openlibm}/src/s_cos.c", "{openlibm}/src/s_sincos.c",
           "{openlibm}/src/k_sin.c", "{openlibm}/src/k_cos.c", "{openlibm}/src/e_rem_pio2.c", "{openlibm}/src/k_rem_pio2.c",
-          "{openlibm}/src/s_scalbn.c", "{openlibm}/src/s_floor.c", "{openlibm}/src/s_copysign.c"
+          "{openlibm}/src/s_scalbn.c", "{openlibm}/src/s_floor.c", "{openlibm}/src/s_copysign.c",
+          "{openlibm}/src/e_lgamma.c", "{openlibm}/src/e_lgamma_r.c", "{openlibm}/src/s_signgam.c", "{openlibm}/src/s_isfinite.c",
+          "{openlibm}/src/e_log.c", "{openlibm}/src/e_exp.c",
+          "{openlibm}/bsdsrc/b_tgamma.c", "{openlibm}/bsdsrc/b_exp.c", "{openlibm}/bsdsrc/b_log.c"
         ]
       }
     },

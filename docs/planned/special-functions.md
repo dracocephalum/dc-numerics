@@ -47,6 +47,15 @@ another C library, are then replaced by those rounded correctly.
   rounded correctly are to be looked at for those two in the last
   round. A power with a whole exponent, or of one half, need not reach
   the function.
+- **A round of proofs, once the library has settled.** Where a bound is
+  the library's own and not the original's, it rests today on an
+  argument and a measurement: the sine and the cosine next to nothing
+  and next to a multiple of a quarter turn, and the logarithm of gamma
+  next to one and to two. Each is to be proven by a tool that checks
+  such bounds step by step, for the rounding, and by one that bounds a
+  polynomial against its function, for the rest. It waits until the
+  functions have stopped moving, since each proof is written by hand
+  for the code as it is.
 - **A form over many numbers** of a function rounded correctly gives the
   same bits as the function of one, so it can be added later with no
   result changed.
