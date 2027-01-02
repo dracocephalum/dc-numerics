@@ -9,7 +9,7 @@ namespace Dracocephalum.Numerics.FunctionPorting;
 /// <param name="Name">The function's name in the library.</param>
 /// <param name="OriginalName">Its name in the original, which is its folder among those of single precision; its source and its C function are that name and an <c>f</c>.</param>
 /// <param name="Evaluate">Works the library's function out.</param>
-internal sealed record PortedSingleFunction(string Name, string OriginalName, Func<float, float> Evaluate)
+internal sealed record PortedSingleFunction(string Name, string OriginalName, Func<float, float> Evaluate, Func<float, float>? EvaluateSecond = null)
 {
     /// <summary>Gets every function of single precision ported, in the order they were.</summary>
     internal static IReadOnlyList<PortedSingleFunction> All { get; } =
@@ -20,5 +20,7 @@ internal sealed record PortedSingleFunction(string Name, string OriginalName, Fu
         new("Erfc", "erfc", x => SpecialFunctionsF.Erfc(x)),
         new("Sin", "sin", x => ElementaryFunctionsF.Sin(x)),
         new("Cos", "cos", x => ElementaryFunctionsF.Cos(x)),
+        new("SinCos", "sincos", x => ElementaryFunctionsF.SinCos(x).Sin, x => ElementaryFunctionsF.SinCos(x).Cos),
+        new("Tan", "tan", x => ElementaryFunctionsF.Tan(x)),
     ];
 }

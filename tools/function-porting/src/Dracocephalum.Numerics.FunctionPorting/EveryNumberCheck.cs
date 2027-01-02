@@ -61,19 +61,32 @@ internal static class EveryNumberCheck
         var fingerprint = 0UL;
         for (var low = 0u; low < 65536; low++)
         {
-            var result = BitConverter.SingleToUInt32Bits(function.Evaluate(BitConverter.UInt32BitsToSingle(((uint)block << 16) | low)));
+            var x = BitConverter.UInt32BitsToSingle(((uint)block << 16) | low);
+            fingerprint = TakeIn(fingerprint, function.Evaluate(x));
 
-            // A value that is no number is taken in as one value,
-            // whatever its bits: the processor sets its sign where the
-            // original divides nothing by nothing.
-            if (result << 1 > 0xffu << 24)
+            // A function that gives two results has both taken in, the
+            // first before the second.
+            if (function.EvaluateSecond is { } second)
             {
-                result = 0x7fc00000u;
+                fingerprint = TakeIn(fingerprint, second(x));
             }
-
-            fingerprint = (fingerprint ^ result) * 0x9E3779B97F4A7C15;
         }
 
         return fingerprint;
+    }
+
+    private static ulong TakeIn(ulong fingerprint, float value)
+    {
+        var result = BitConverter.SingleToUInt32Bits(value);
+
+        // A value that is no number is taken in as one value, whatever
+        // its bits: the processor sets its sign where the original
+        // divides nothing by nothing.
+        if (result << 1 > 0xffu << 24)
+        {
+            result = 0x7fc00000u;
+        }
+
+        return (fingerprint ^ result) * 0x9E3779B97F4A7C15;
     }
 }

@@ -66,8 +66,8 @@ as such is never taken for a number of single precision.
 |---|---|---|---|---|
 | Sine | `Sin` | rounded correctly | rounded correctly | `sin` |
 | Cosine | `Cos` | rounded correctly | rounded correctly | `cos` |
-| Sine and cosine at once | `SinCos` | rounded correctly | planned | not listed; each of the two is |
-| Tangent | `Tan` | planned | planned | `tan` |
+| Sine and cosine at once | `SinCos` | rounded correctly | rounded correctly | not listed; each of the two is |
+| Tangent | `Tan` | planned | rounded correctly | `tan` |
 | Sine of pi times a number | `SinPi` | planned | planned | `sinPi` |
 | Cosine of pi times a number | `CosPi` | planned | planned | `cosPi` |
 | Tangent of pi times a number | `TanPi` | planned | planned | `tanPi` |

@@ -45,6 +45,23 @@ public class EveryNumberCheckTests
     }
 
     [Fact]
+    public void GiveFingerprint_WhenTheFunctionGivesTwoResults_ShouldTakeInBoth()
+    {
+        // Arrange: a function of two results, one whose second is another,
+        // and the first alone.
+        var pair = new PortedSingleFunction("Pair", "pair", x => x + x, x => x);
+        var other = new PortedSingleFunction("Pair", "pair", x => x + x, x => -x);
+
+        // Act
+        var sut = EveryNumberCheck.GiveFingerprint(pair, 3);
+
+        // Assert
+        sut.ShouldNotBe(EveryNumberCheck.GiveFingerprint(Twice, 3));
+        sut.ShouldNotBe(EveryNumberCheck.GiveFingerprint(other, 3));
+        sut.ShouldBe(EveryNumberCheck.GiveFingerprint(pair, 3));
+    }
+
+    [Fact]
     public void GiveFingerprint_WhenAResultIsNoNumber_ShouldTakeItInAsOneValueWhateverItsBits()
     {
         // Arrange: nothing over nothing is no number with its sign set on

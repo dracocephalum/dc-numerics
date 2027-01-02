@@ -398,9 +398,27 @@ cosine's turned by a quarter.
 - **Held on every number of single precision there is**,
   4,294,967,296 of each, against the original: none differs, with the
   eight kept apart and again with the four.
-- **The two at once and the tangent follow**: the original of the two
-  at once writes its sums another way, and the check of every number
-  is to take a function of two results first.
+- **The two at once are the routine of `sincosf.c`**, which shares
+  what is left of the number and the two polynomials between the sine
+  and the cosine, and writes its sums another way than the two apart:
+  the doubles differ, and both round to the nearest, so the two at
+  once are what the sine and the cosine give, of every number. It
+  keeps the same four numbers apart, of the original's six.
+- **The tangent is the routine of `tanf.c`**, in the same class for the
+  bits of one over pi it shares. It takes the number in quarter turns,
+  by two of the three ways with constants an eighth the size, and is a
+  quotient of two polynomials of four terms, or less one over it where
+  the quarter turns are odd: chosen by a product with one and nothing,
+  and no jump. Past 1.57 it is large next to every odd quarter turn,
+  and still the nearest.
+  - *The original keeps eight numbers of the tangent apart, and the
+    library none.* Each was tried without: all eight give the same
+    rounding to nearest. So the test of the result's last bits that
+    sends a number to that table is left out too.
+- **Both are held on every number there is**, none differing, with
+  the numbers kept apart as the original has them and again as the
+  library does. The check of every number takes a function of two
+  results for it: both are taken in, the first before the second.
 
 ### Trade-offs taken with a function rounded correctly
 
