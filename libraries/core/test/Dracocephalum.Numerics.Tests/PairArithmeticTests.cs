@@ -147,6 +147,42 @@ public class PairArithmeticTests
     }
 
     [Fact]
+    public void Multiply_WhenTheProductIsNotExact_ShouldGiveWhatItLeftOut()
+    {
+        // Arrange: (1 + 2^-30) times (1 + 2^-31).
+        var x = 1 + Math.ScaleB(1, -30);
+        var y = 1 + Math.ScaleB(1, -31);
+
+        // Act
+        var high = PairArithmetic.Multiply(x, y, out var low);
+
+        // Assert: the product is 1 + 2^-30 + 2^-31 + 2^-61, whose last
+        // term a double cannot hold beside the first.
+        high.ShouldBe(1 + Math.ScaleB(1, -30) + Math.ScaleB(1, -31));
+        low.ShouldBe(Math.ScaleB(1, -61));
+    }
+
+    [Fact]
+    public void MultiplyPairsInTurn_WhenBothHaveLowParts_ShouldAddEachCrossProductAndLeaveOutTheProductOfTheLowParts()
+    {
+        // Arrange: (1 + 2^-30 + 2^-70) times (1 + 2^-31 + 2^-80).
+        var xh = 1 + Math.ScaleB(1, -30);
+        var xl = Math.ScaleB(1, -70);
+        var yh = 1 + Math.ScaleB(1, -31);
+        var yl = Math.ScaleB(1, -80);
+
+        // Act
+        var high = PairArithmetic.MultiplyPairsInTurn(xh, xl, yh, yl, out var low);
+
+        // Assert: what the product of the high parts left out, 2^-61; the
+        // first's high part times the second's low, 2^-80 + 2^-110; and
+        // the first's low times the second's high, 2^-70 + 2^-101. The
+        // product of the two low parts, 2^-150, is not there.
+        high.ShouldBe(1 + Math.ScaleB(1, -30) + Math.ScaleB(1, -31));
+        low.ShouldBe(Math.ScaleB(1, -61) + Math.ScaleB(1, -70) + Math.ScaleB(1, -80) + Math.ScaleB(1, -101) + Math.ScaleB(1, -110));
+    }
+
+    [Fact]
     public void MultiplyPairsInFull_WhenBothHaveLowParts_ShouldKeepTheProductOfTheTwoLowParts()
     {
         // Arrange: (1 + 2^-30 + 2^-70) times (1 + 2^-31 + 2^-40 * 2^-31),

@@ -1,0 +1,19 @@
+{
+  // The complement of the error function, a case for each stretch its
+  // routine has a way of its own for: below nothing down to minus six,
+  // past which it is two; from nothing to two, where it is one less the
+  // error function; from two to three, where it is still that up to a
+  // little under three while the result has grown small, so that a
+  // routine rounded correctly takes its slow way often; from three to
+  // sixteen and from sixteen to twenty-six, by the formula for a number
+  // far out; and of small numbers of sizes spread evenly, a two after
+  // the three, where it is next to one.
+  // A contender with no such function is left out of the set.
+  "generator": "lehmer",
+  "kind": "erfc",
+  "types": [ "double" ],
+  "seed": 1,
+  "cases": [
+    [ 50000, -6, 0 ], [ 50000, 0, 2 ], [ 50000, 2, 3 ], [ 50000, 3, 16 ], [ 50000, 16, 26 ], [ 50000, -60, -4, 2 ]
+  ]
+}

@@ -57,7 +57,7 @@ internal static class FunctionShim
     private static (double[] Inputs, double[] Outputs) Evaluate<TFunctions>(ShimCase asked)
         where TFunctions : struct, IFunctions
     {
-        if (asked.Type != "double" || asked.Kind is not ("sin" or "cos" or "sincos" or "gamma" or "lgamma"))
+        if (asked.Type != "double" || asked.Kind is not ("sin" or "cos" or "sincos" or "gamma" or "lgamma" or "erf" or "erfc"))
         {
             throw new ShimException("the function is not one this shim has");
         }
@@ -173,6 +173,12 @@ internal static class FunctionShim
                 break;
             case "lgamma":
                 TFunctions.LogGamma(inputs, outputs);
+                break;
+            case "erf":
+                TFunctions.Erf(inputs, outputs);
+                break;
+            case "erfc":
+                TFunctions.Erfc(inputs, outputs);
                 break;
             default:
                 TFunctions.SinCos(inputs, outputs);

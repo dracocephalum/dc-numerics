@@ -59,6 +59,7 @@
           "-o", "shims/c/functions-original", "shims/c/functions.c",
           "{core-math}/src/binary64/sin/sin.c", "{core-math}/src/binary64/cos/cos.c", "{core-math}/src/binary64/sincos/sincos.c",
           "{core-math}/src/binary64/tgamma/tgamma.c", "{core-math}/src/binary64/lgamma/lgamma.c",
+          "{core-math}/src/binary64/erf/erf.c", "{core-math}/src/binary64/erfc/erfc.c",
           "-lm"
         ]
       }
@@ -73,7 +74,7 @@
         "command": "gcc",
         "arguments": [
           "-O3", "-std=gnu99", "-fno-builtin", "-fno-strict-aliasing", "-D__BSD_VISIBLE",
-          "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos", "-DGAMMA=tgamma", "-DLGAMMA=lgamma",
+          "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos", "-DGAMMA=tgamma", "-DLGAMMA=lgamma", "-DERF=erf", "-DERFC=erfc",
           "-I", "{openlibm}/include", "-I", "{openlibm}/src", "-I", "{openlibm}/bsdsrc",
           "-o", "shims/c/functions-openlibm", "shims/c/functions.c",
           "{openlibm}/src/s_sin.c", "{openlibm}/src/s_cos.c", "{openlibm}/src/s_sincos.c",
@@ -81,7 +82,8 @@
           "{openlibm}/src/s_scalbn.c", "{openlibm}/src/s_floor.c", "{openlibm}/src/s_copysign.c",
           "{openlibm}/src/e_lgamma.c", "{openlibm}/src/e_lgamma_r.c", "{openlibm}/src/s_signgam.c", "{openlibm}/src/s_isfinite.c",
           "{openlibm}/src/e_log.c", "{openlibm}/src/e_exp.c", "{openlibm}/src/s_fabs.c", "{openlibm}/src/s_ceil.c", "{openlibm}/src/s_logb.c",
-          "{openlibm}/bsdsrc/b_tgamma.c", "{openlibm}/bsdsrc/b_exp.c", "{openlibm}/bsdsrc/b_log.c"
+          "{openlibm}/bsdsrc/b_tgamma.c", "{openlibm}/bsdsrc/b_exp.c", "{openlibm}/bsdsrc/b_log.c",
+          "{openlibm}/src/s_erf.c"
         ]
       }
     },
@@ -113,6 +115,7 @@
         "command": "{musl-gcc}",
         "arguments": [
           "-O3", "-static", "-fno-builtin", "-DSIN=sin", "-DCOS=cos", "-DSINCOS=sincos", "-DGAMMA=tgamma", "-DLGAMMA=lgamma",
+          "-DERF=erf", "-DERFC=erfc",
           "-o", "shims/c/functions-musl", "shims/c/functions.c"
         ]
       }
@@ -140,7 +143,7 @@
   },
   "presets": {
     // After a change: a few seconds.
-    "quick": { "sets": [ "sin", "cos", "sincos", "gamma", "lgamma" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
-    "full": { "sets": [ "sin", "cos", "sincos", "gamma", "lgamma" ], "rounds": 9, "minimumRounds": 5, "minimumMilliseconds": 50, "settleWithin": 0.02 }
+    "quick": { "sets": [ "sin", "cos", "sincos", "gamma", "lgamma", "erf", "erfc" ], "rounds": 5, "minimumRounds": 3, "minimumMilliseconds": 10, "settleWithin": 0.03 },
+    "full": { "sets": [ "sin", "cos", "sincos", "gamma", "lgamma", "erf", "erfc" ], "rounds": 9, "minimumRounds": 5, "minimumMilliseconds": 50, "settleWithin": 0.02 }
   }
 }

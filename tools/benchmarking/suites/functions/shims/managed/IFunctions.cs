@@ -35,4 +35,16 @@ internal interface IFunctions
     /// <param name="logarithms">Is given the logarithm of each, in order.</param>
     /// <exception cref="ShimException">The contender has no such function.</exception>
     static abstract void LogGamma(ReadOnlySpan<double> x, Span<double> logarithms);
+
+    /// <summary>Gives the error function of each number.</summary>
+    /// <param name="x">The numbers.</param>
+    /// <param name="results">Is given the error function of each, in order.</param>
+    /// <exception cref="ShimException">The contender has no such function.</exception>
+    static abstract void Erf(ReadOnlySpan<double> x, Span<double> results);
+
+    /// <summary>Gives the complement of the error function of each number.</summary>
+    /// <param name="x">The numbers.</param>
+    /// <param name="results">Is given the complement of each, in order.</param>
+    /// <exception cref="ShimException">The contender has no such function.</exception>
+    static abstract void Erfc(ReadOnlySpan<double> x, Span<double> results);
 }

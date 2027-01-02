@@ -18,6 +18,14 @@ internal static unsafe class SystemGamma
     /// <exception cref="ShimException">No library of the system's that is known here has one.</exception>
     internal static delegate* unmanaged[Cdecl, SuppressGCTransition]<double, double> LogFunction { get; } = Find("lgamma");
 
+    /// <summary>Gets the error function, which the platform has none of either and the same library has.</summary>
+    /// <exception cref="ShimException">No library of the system's that is known here has one.</exception>
+    internal static delegate* unmanaged[Cdecl, SuppressGCTransition]<double, double> ErrorFunction { get; } = Find("erf");
+
+    /// <summary>Gets the complement of the error function.</summary>
+    /// <exception cref="ShimException">No library of the system's that is known here has one.</exception>
+    internal static delegate* unmanaged[Cdecl, SuppressGCTransition]<double, double> ComplementOfErrorFunction { get; } = Find("erfc");
+
     // The library is the C runtime's on Windows, the mathematics
     // library on Linux and FreeBSD, and the system's one library on
     // macOS.

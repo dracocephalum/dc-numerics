@@ -7,9 +7,10 @@
    SINCOS are the names the library gives them, and those of the
    CORE-MATH project where none is said. With VECTOR they are functions
    of two numbers at once, as a processor of the Arm kind takes them.
-   GAMMA is the gamma function and LGAMMA its logarithm, where the
-   library has them: the shim says it has none of a library that is
-   built with no name for it.
+   GAMMA is the gamma function and LGAMMA its logarithm, ERF the error
+   function and ERFC its complement, where the library has them: the
+   shim says it has none of a library that is built with no name for
+   it.
 
    A case is a function, the kind; how many numbers, and the whole
    numbers they lie between. The numbers are the driver's generator's,
@@ -41,6 +42,8 @@
 #define SINCOS cr_sincos
 #define GAMMA cr_tgamma
 #define LGAMMA cr_lgamma
+#define ERF cr_erf
+#define ERFC cr_erfc
 #endif
 
 #ifdef VECTOR
@@ -63,6 +66,22 @@ extern double GAMMA (double);
 #define HAS_LGAMMA 1
 extern double LGAMMA (double);
 #endif
+#ifdef ERF
+#define HAS_ERF 1
+extern double ERF (double);
+#endif
+#ifdef ERFC
+#define HAS_ERFC 1
+extern double ERFC (double);
+#endif
+#endif
+
+#ifndef HAS_ERF
+#define HAS_ERF 0
+#endif
+
+#ifndef HAS_ERFC
+#define HAS_ERFC 0
 #endif
 
 #ifndef HAS_LGAMMA
@@ -129,6 +148,14 @@ static void evaluate (int function, const double *x, double *y, long count)
   else if (function == 4)
     for (long i = 0; i < count; i++) y[i] = LGAMMA (x[i]);
 #endif
+#ifdef ERF
+  else if (function == 5)
+    for (long i = 0; i < count; i++) y[i] = ERF (x[i]);
+#endif
+#ifdef ERFC
+  else if (function == 6)
+    for (long i = 0; i < count; i++) y[i] = ERFC (x[i]);
+#endif
   else
     for (long i = 0; i < count; i++) SINCOS (x[i], &y[2 * i], &y[2 * i + 1]);
 }
@@ -154,7 +181,8 @@ int main (void)
       int read = sscanf (line, "%15s %d %31s %31s %31s %lld %lld %d %lld %lld %lld %lld",
                          word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high, &turns);
       int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2
-                     : HAS_GAMMA && !strcmp (kind, "gamma") ? 3 : HAS_LGAMMA && !strcmp (kind, "lgamma") ? 4 : -1;
+                     : HAS_GAMMA && !strcmp (kind, "gamma") ? 3 : HAS_LGAMMA && !strcmp (kind, "lgamma") ? 4
+                     : HAS_ERF && !strcmp (kind, "erf") ? 5 : HAS_ERFC && !strcmp (kind, "erfc") ? 6 : -1;
       if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns < 1 || turns > 6)) || strcmp (word, "case") != 0
           || (turns == 2 && (low < -1000 || high > 1000)))
         printf ("error %d the line is no case of three numbers, or of three and a number from one to six, that this shim times\n", number);

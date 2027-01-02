@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0 AND MIT
 // Part of Dracocephalum.Numerics. Ported from the CORE-MATH project's
-// src/binary64/sin/sin.c, tgamma/tgamma.c and lgamma/lgamma.c
-// (https://core-math.gitlabpages.inria.fr/), whose notices follow and are
-// kept with it:
+// src/binary64/sin/sin.c, tgamma/tgamma.c, lgamma/lgamma.c, erf/erf.c and
+// erfc/erfc.c (https://core-math.gitlabpages.inria.fr/), whose notices
+// follow and are kept with it:
 //
 // sin.c: Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
 // tgamma.c: Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
 // lgamma.c: Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
+// erf.c: Copyright (c) 2023-2025 Paul Zimmermann
+// erfc.c: Copyright (c) 2022-2026 Alexei Sibidanov, Paul Zimmermann, Tom Hubrecht and
+// Claude-Pierre Jeannerod.
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
