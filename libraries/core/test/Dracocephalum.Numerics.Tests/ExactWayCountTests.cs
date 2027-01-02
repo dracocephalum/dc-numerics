@@ -103,15 +103,15 @@ public class ExactWayCountTests
     [Theory]
     [InlineData(1.0)]
     [InlineData(2.0)]
-    public void LogGamma_WhenTheNumberIsNextToANoughtOfTheFunction_IsKnownToTakeTheExactWayOften(double nought)
+    public void LogGamma_WhenTheNumberIsNextToANoughtOfTheFunction_ShouldSeldomTakeTheExactWay(double nought)
     {
         // Arrange: numbers away from one, or from two, by from an eighth
         // down to two to the minus 50th. The original's bound on its
-        // error there has a part that is no share of the result, so the
-        // nearer a number is to the nought the less its quick way can
-        // settle, and within two to the minus 27th it settles none. The
-        // library has no quick way of its own there: this holds what is
-        // so, and is to change when it has one.
+        // error there has a part that is no share of the result, so
+        // within two to the minus 27th of the nought its quick way
+        // settles nothing, and half of these numbers went the slow way.
+        // The library's bound within two to the minus 12th is a share of
+        // the result alone.
         var state = 17UL;
         var before = ExactWayCount.OnThisThread;
 
@@ -124,8 +124,8 @@ public class ExactWayCountTests
 
         var taken = ExactWayCount.OnThisThread - before;
 
-        // Assert
-        taken.ShouldBeInRange(Count * 4 / 10, Count * 7 / 10);
+        // Assert: under one in a hundred, as of any other kind.
+        taken.ShouldBeLessThan(Count / 100);
     }
 
     [Fact]

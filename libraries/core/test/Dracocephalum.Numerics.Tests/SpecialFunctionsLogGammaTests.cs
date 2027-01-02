@@ -38,6 +38,34 @@ public class SpecialFunctionsLogGammaTests
     }
 
     [Theory]
+    [InlineData(1.0, 21UL, 0x97faf0a8cffcd6e0UL)]
+    [InlineData(2.0, 22UL, 0x667030090cd46bd4UL)]
+    public void LogGamma_WhenGivenFiftyThousandNumbersNextToANoughtOfTheFunction_ShouldGiveTheBitsTheOriginalGave(double nought, ulong seed, ulong expected)
+    {
+        // Arrange: numbers away from one, or from two, by from an eighth
+        // down to two to the minus 52nd, either side in turn. Within two
+        // to the minus 12th the quick way's bound is the library's own,
+        // where the original works every such number out the slow way;
+        // with a bound a thousandth of it some twenty of these come out
+        // another bit.
+        var state = (seed * 0x9E3779B97F4A7C15UL) | 1;
+        var fingerprint = 14695981039346656037UL;
+
+        // Act
+        for (var index = 0; index < 50_000; index++)
+        {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            var away = Math.ScaleB(1 + ((state >> 11) * (1.0 / (1UL << 53))), -3 - (index % 50));
+            fingerprint = (fingerprint ^ BitsOf(SpecialFunctions.LogGamma((index & 1) == 0 ? nought + away : nought - away))) * 1099511628211UL;
+        }
+
+        // Assert
+        fingerprint.ShouldBe(expected);
+    }
+
+    [Theory]
     [InlineData(7UL, 1e-300, 0.5, 0xdba74fc095dc5af0UL)] // small, down to where the series adds nothing
     [InlineData(8UL, 1e3, 1e300, 0xbf92181836a7a327UL)] // large, up to where no number is not whole
     public void LogGamma_WhenGivenFiftyThousandNumbersOfEverySize_ShouldGiveTheBitsTheOriginalGave(ulong seed, double least, double most, ulong expected)
