@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 AND MIT
 // Part of Dracocephalum.Numerics. Ported from the CORE-MATH project's
-// src/binary64/sin/sin.c and tgamma/tgamma.c
+// src/binary64/sin/sin.c, tgamma/tgamma.c and lgamma/lgamma.c
 // (https://core-math.gitlabpages.inria.fr/), whose notices follow and are
 // kept with it:
 //
 // sin.c: Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
 // tgamma.c: Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
+// lgamma.c: Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal
@@ -177,6 +178,27 @@ internal static class PairArithmetic
         {
             high = MultiplyPairByDouble(x, high, carried, out carried);
             high = AddPairsOfAnySize(terms[2 * i], terms[(2 * i) + 1], high, carried, out carried);
+        }
+
+        low = carried;
+        return high;
+    }
+
+    /// <summary>Gives a polynomial of a double, each of whose terms is held as two doubles, where each term is larger in size than what is added to it.</summary>
+    /// <param name="x">The double.</param>
+    /// <param name="terms">The terms from the constant one up, the high part of each and then its low part.</param>
+    /// <param name="low">On the way in, what is added to the last term; on the way out, the low part of the polynomial.</param>
+    /// <returns>The high part of the polynomial.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static double EvaluatePairsOfLargerTerms(double x, ReadOnlySpan<double> terms, ref double low)
+    {
+        var i = (terms.Length / 2) - 1;
+        var high = AddQuickly(terms[2 * i], low, out var carried);
+        carried += terms[(2 * i) + 1];
+        while (--i >= 0)
+        {
+            high = MultiplyPairByDouble(x, high, carried, out carried);
+            high = AddPairs(terms[2 * i], terms[(2 * i) + 1], high, carried, out carried);
         }
 
         low = carried;

@@ -209,4 +209,20 @@ public class PairArithmeticTests
         high.ShouldBe(12);
         low.ShouldBe(Math.ScaleB(1, -59));
     }
+
+    [Fact]
+    public void EvaluatePairsOfLargerTerms_WhenATermHasALowPart_ShouldCarryItThroughThePowers()
+    {
+        // Arrange: 64 + 2x + (1 + 2^-60)x^2 at a half, each term larger
+        // than what is added to it.
+        ReadOnlySpan<double> terms = [64, 0, 2, 0, 1, Math.ScaleB(1, -60)];
+        var low = 0.0;
+
+        // Act
+        var high = PairArithmetic.EvaluatePairsOfLargerTerms(0.5, terms, ref low);
+
+        // Assert
+        high.ShouldBe(65.25);
+        low.ShouldBe(Math.ScaleB(1, -62));
+    }
 }

@@ -38,4 +38,13 @@ internal readonly struct LibraryFunctions : IFunctions
             gammas[index] = SpecialFunctions.Gamma(x[index]);
         }
     }
+
+    /// <inheritdoc/>
+    public static void LogGamma(ReadOnlySpan<double> x, Span<double> logarithms)
+    {
+        for (var index = 0; index < x.Length; index++)
+        {
+            logarithms[index] = SpecialFunctions.LogGamma(x[index]);
+        }
+    }
 }

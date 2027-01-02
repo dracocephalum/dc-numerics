@@ -40,4 +40,15 @@ internal readonly struct SystemFunctions : IFunctions
             gammas[index] = gamma(x[index]);
         }
     }
+
+    /// <inheritdoc/>
+    /// <remarks>The system's C library's, as the gamma function is.</remarks>
+    public static unsafe void LogGamma(ReadOnlySpan<double> x, Span<double> logarithms)
+    {
+        var logGamma = SystemGamma.LogFunction;
+        for (var index = 0; index < x.Length; index++)
+        {
+            logarithms[index] = logGamma(x[index]);
+        }
+    }
 }

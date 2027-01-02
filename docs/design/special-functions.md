@@ -4,7 +4,8 @@ The functions of one number, in classes named by what mathematics
 calls them: `ElementaryFunctions`, today the sine, the cosine and the
 exponential, which the platform has but not with the same result on
 every machine; and `SpecialFunctions`, today the error function, its
-complement and the gamma function, which the platform does not have.
+complement, the gamma function and its logarithm, which the platform
+does not have.
 Those two are of a number in double precision, and
 `ElementaryFunctionsF` and `SpecialFunctionsF` of one in single
 precision. Each decision is a heading that states it.
@@ -547,7 +548,91 @@ project's `tgammaf.c`.
   and rounded once, as in double precision; the original multiplies
   its way up in doubles, which gives the same for each.
 
+### The logarithm of the gamma function is rounded correctly, and gives the sign of gamma where it is asked
+
+`LogGamma` of a double is the routine of the project's `lgamma.c`: the
+number nearest the logarithm of the size of gamma, for every number.
+
+- **Two functions, as other libraries have them.** `LogGamma` gives the
+  logarithm and nothing else, which is what the plain function gives in
+  C, and in the libraries of most languages. Gamma is below nothing
+  between some whole numbers below nothing, where its size alone has a
+  logarithm, so `LogGammaWithSign` gives the sign with it, as a pair.
+  The routine works the sign out either way. Where the original leaves
+  it in a variable every caller shares, here it is in what is returned.
+- **What the routine does.** Below a half in size, a series less the
+  logarithm of the number. From a half to eight and a little, one of
+  nineteen polynomials, each about the middle of its own stretch. Past
+  that, the number less a half times its logarithm less one, and a
+  series in one over the number. Below nothing, that of the number's
+  size, less the logarithm of the size times the sine of pi times the
+  number over pi. Where a quick way's bound does not settle a result it
+  is worked out again in three doubles.
+- **The logarithm in it is shared with the gamma function**:
+  `PairLogarithm`, in two doubles and in three. The two sources write
+  the first out alike, but for what the second does for a number too
+  small to have an exponent of its own. The gamma function was held to
+  its original again with the shared one: nothing differs.
+- **The seventeen stretches about the noughts below nothing are one
+  loop.** The function is nothing once between each two whole numbers
+  from minus two down, and the original's exact way has a series about
+  each of seventeen, written out seventeen times with other numbers.
+  The numbers are tables here, lifted from the source by a script.
+- **Held to the original** on three hosted machines, Linux on x64 and
+  on Arm64 and macOS on Arm: its 3,236,318 hardest cases, of which none
+  differs, and 412,876,800 numbers of nine kinds, in 6,300 blocks of
+  which none differs. LLVM's C library has no such function of a
+  double.
+- **How fast it is**, by the suite `functions` on hosted machines: the
+  nanoseconds one call takes, and that over the original's. The bits
+  are the original's in every case.
+
+  | Numbers | Linux x64 | Linux Arm64 | Windows x64 |
+  |---|---|---|---|
+  | between one and eight | 13, 1.24 | 23, 1.41 | 13, 1.09 |
+  | between eight and a thousand | 9, 1.06 | 22, 1.21 | 10, 0.87 |
+  | large, of sizes spread evenly | 7, 1.22 | 13, 1.28 | 11, 2.07 |
+  | between minus a hundred and nothing | 31, 1.22 | 55, 1.27 | 27, 1.18 |
+  | small, of sizes spread evenly | 8, 1.20 | 17, 1.23 | 9, 1.25 |
+  | next to one and to two | 64, 1.25 | 107, 1.42 | 59, 1.17 |
+
+  - *Against each system's own C library*, which is rounded correctly
+    nowhere: from 0.34 to 1.8 of its time for every kind but the last,
+    quicker than Windows' everywhere and slower than Linux's for a
+    number past eight. Next to one and to two the library takes 8.3 to
+    8.7 times Linux's own and 2.5 times Windows'.
+- **Where it is slow was told beforehand in part.** Counted over 20,000
+  numbers of a kind, the exact way is taken for at most 4 in a thousand
+  of every ordinary kind. Two kinds are otherwise:
+  - *Next to a nought below nothing*, every number within some two to
+    the minus 16th of it: what was foretold, since the result there is
+    what is left of two that all but cancel.
+  - *Next to one and next to two*, where the function is nothing too:
+    every number within some two to the minus 27th, and half of those
+    from an eighth down to two to the minus 50th. That was not
+    foretold: the original's bound there has a part that is no share
+    of the result.
+
 ### Trade-offs taken with the gamma function
+
+- **The logarithm of gamma next to one and next to two is worked out
+  the slow way**, as the original works it out: some 60 to 110
+  nanoseconds where another number takes 13 to 23, and up to nine
+  times a system's own. A quick way there would be the library's own,
+  and is not taken. A test holds how often the slow way is taken
+  there, so that it is changed on purpose when one is.
+- **The original's table of numbers its exact way cannot settle is
+  kept, and is not read.** Rounding to nearest, none of its nineteen
+  numbers reaches it, and with the table left out none of the 3,236,318
+  cases differs; it is there for the other ways of rounding. In single
+  precision such entries are left out, every number being tried; in
+  double precision there is no trying every number, so the table stays
+  as the original has it.
+- **The series about the noughts below nothing change no result that
+  was tried**, the doubles nearest each nought among them: the three
+  doubles of the exact way are enough there without them. They are
+  kept, being part of what the original's authors prove it by, and the
+  tests hold that they give what the original gives.
 
 - **The function in single precision is not yet timed.** The suite
   `functions` takes numbers of double precision alone; `TODO.md` has

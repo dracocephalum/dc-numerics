@@ -53,6 +53,21 @@ terms, which the file that holds it states in its first lines:
 
     Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
 
+  libraries/core/src/Dracocephalum.Numerics/Functions/LogGammaFunction.cs
+    From the CORE-MATH project's src/binary64/lgamma/lgamma.c
+    (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
+    whose text the file holds in full.
+
+    Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
+
+  libraries/core/src/Dracocephalum.Numerics/Functions/PairLogarithm.cs
+    From the CORE-MATH project's src/binary64/tgamma/tgamma.c and
+    lgamma/lgamma.c, under the MIT licence, whose text the file holds in
+    full.
+
+    tgamma.c: Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
+    lgamma.c: Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
+
   libraries/core/src/Dracocephalum.Numerics/Functions/GammaFunctionF.cs
     From the CORE-MATH project's src/binary32/tgamma/tgammaf.c
     (https://core-math.gitlabpages.inria.fr/), under the MIT licence,
@@ -61,12 +76,13 @@ terms, which the file that holds it states in its first lines:
     Copyright (c) 2023-2025 Alexei Sibidanov.
 
   libraries/core/src/Dracocephalum.Numerics/Functions/PairArithmetic.cs
-    From the CORE-MATH project's src/binary64/sin/sin.c and
-    tgamma/tgamma.c, under the MIT licence, whose text the file holds in
-    full.
+    From the CORE-MATH project's src/binary64/sin/sin.c, tgamma/tgamma.c
+    and lgamma/lgamma.c, under the MIT licence, whose text the file
+    holds in full.
 
     sin.c: Copyright (c) 2026 Paul Zimmermann and Alexei Sibidanov
     tgamma.c: Copyright (c) 2024 Alexei Sibidanov <sibid@uvic.ca>.
+    lgamma.c: Copyright (c) 2025 Alexei Sibidanov <sibid@uvic.ca>
 
   libraries/core/src/Dracocephalum.Numerics/Functions/UInt128.cs
     From the CORE-MATH project's src/binary64/sin/sin.c, under the MIT

@@ -29,4 +29,10 @@ internal interface IFunctions
     /// <param name="gammas">Is given the gamma of each, in order.</param>
     /// <exception cref="ShimException">The contender has no gamma function.</exception>
     static abstract void Gamma(ReadOnlySpan<double> x, Span<double> gammas);
+
+    /// <summary>Gives the logarithm of the size of the gamma function of each number.</summary>
+    /// <param name="x">The numbers.</param>
+    /// <param name="logarithms">Is given the logarithm of each, in order.</param>
+    /// <exception cref="ShimException">The contender has no such function.</exception>
+    static abstract void LogGamma(ReadOnlySpan<double> x, Span<double> logarithms);
 }

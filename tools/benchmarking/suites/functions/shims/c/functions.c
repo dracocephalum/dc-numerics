@@ -7,8 +7,9 @@
    SINCOS are the names the library gives them, and those of the
    CORE-MATH project where none is said. With VECTOR they are functions
    of two numbers at once, as a processor of the Arm kind takes them.
-   GAMMA is the gamma function where the library has one: the shim says
-   it has none of a library that is built with no name for it.
+   GAMMA is the gamma function and LGAMMA its logarithm, where the
+   library has them: the shim says it has none of a library that is
+   built with no name for it.
 
    A case is a function, the kind; how many numbers, and the whole
    numbers they lie between. The numbers are the driver's generator's,
@@ -21,7 +22,10 @@
    spread evenly. A three has each number next to a quarter turn: away
    from it by a size that goes from two to the minus 10th down to two to
    the minus 40th and round again, either side in turn. A four has each
-   number the whole number its draw falls on. */
+   number the whole number its draw falls on, and a five has it next to
+   that whole number: away from it by a size that goes from two to the
+   minus 3rd down to two to the minus 50th and round again, either side
+   in turn. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -33,6 +37,7 @@
 #define COS cr_cos
 #define SINCOS cr_sincos
 #define GAMMA cr_tgamma
+#define LGAMMA cr_lgamma
 #endif
 
 #ifdef VECTOR
@@ -51,6 +56,14 @@ extern void SINCOS (double, double *, double *);
 #define HAS_GAMMA 1
 extern double GAMMA (double);
 #endif
+#ifdef LGAMMA
+#define HAS_LGAMMA 1
+extern double LGAMMA (double);
+#endif
+#endif
+
+#ifndef HAS_LGAMMA
+#define HAS_LGAMMA 0
 #endif
 
 #ifndef HAS_GAMMA
@@ -104,6 +117,10 @@ static void evaluate (int function, const double *x, double *y, long count)
   else if (function == 3)
     for (long i = 0; i < count; i++) y[i] = GAMMA (x[i]);
 #endif
+#ifdef LGAMMA
+  else if (function == 4)
+    for (long i = 0; i < count; i++) y[i] = LGAMMA (x[i]);
+#endif
   else
     for (long i = 0; i < count; i++) SINCOS (x[i], &y[2 * i], &y[2 * i + 1]);
 }
@@ -129,10 +146,10 @@ int main (void)
       int read = sscanf (line, "%15s %d %31s %31s %31s %lld %lld %d %lld %lld %lld %lld",
                          word, &number, type, kind, generator, &seed, &minimum, &parameters, &count, &low, &high, &turns);
       int function = !strcmp (kind, "sin") ? 0 : !strcmp (kind, "cos") ? 1 : !strcmp (kind, "sincos") ? 2
-                     : HAS_GAMMA && !strcmp (kind, "gamma") ? 3 : -1;
-      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns < 1 || turns > 4)) || strcmp (word, "case") != 0
+                     : HAS_GAMMA && !strcmp (kind, "gamma") ? 3 : HAS_LGAMMA && !strcmp (kind, "lgamma") ? 4 : -1;
+      if (read != 8 + parameters || (parameters != 3 && (parameters != 4 || turns < 1 || turns > 5)) || strcmp (word, "case") != 0
           || (turns == 2 && (low < -1000 || high > 1000)))
-        printf ("error %d the line is no case of three numbers, or of three and a one, a two, a three or a four, that this shim times\n", number);
+        printf ("error %d the line is no case of three numbers, or of three and a number from one to five, that this shim times\n", number);
       else if (strcmp (generator, "lehmer") != 0)
         printf ("error %d the generator is not one this shim has\n", number);
       else if (strcmp (type, "double") != 0 || function < 0)
@@ -177,6 +194,15 @@ int main (void)
                 }
               else if (parameters == 4 && turns == 4)
                 x[i] = whole;
+              else if (parameters == 4 && turns == 5)
+                {
+                  uint64_t bits = (uint64_t) (1023 - 3 - (i % 48)) << 52;
+                  double power;
+                  volatile double part = scaled - (double) (long long) scaled;
+                  memcpy (&power, &bits, 8);
+                  volatile double away = (1.0 + part) * power;
+                  x[i] = (i & 1) == 0 ? whole + away : whole - away;
+                }
               else
                 x[i] = parameters == 4 ? whole * 1.5707963267948966 : (double) low + scaled;
               take (&first, &second, x[i]);
