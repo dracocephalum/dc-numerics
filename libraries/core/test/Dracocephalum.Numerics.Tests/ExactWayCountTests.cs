@@ -5,10 +5,12 @@ using Shouldly;
 namespace Dracocephalum.Numerics.Tests;
 
 /// <summary>
-/// How often the sine, the cosine, the gamma function and its logarithm
-/// take their slow, exact way, by the kind of number: seldom, of every kind. A change that sent a kind to
-/// the exact way would give the same bits and pass every other test, and
-/// take several times as long.
+/// How often the sine, the cosine, the gamma function, its logarithm,
+/// the error function and its complement take their slow, exact way, by
+/// the kind of number: seldom, of every kind but those named here as
+/// the original's own. A change that sent a kind to the exact way would
+/// give the same bits and pass every other test, and take several times
+/// as long.
 /// </summary>
 public class ExactWayCountTests
 {
@@ -236,6 +238,99 @@ public class ExactWayCountTests
     }
 
     // Numbers of one kind for the logarithm of the gamma function.
+    [Theory]
+    [InlineData("erf", "between minus six and six")]
+    [InlineData("erf", "small, of sizes spread evenly")]
+    [InlineData("erfc", "between minus six and nothing")]
+    [InlineData("erfc", "between nothing and two")]
+    [InlineData("erfc", "between three and sixteen")]
+    [InlineData("erfc", "between sixteen and twenty-five")]
+    [InlineData("erfc", "small, of sizes spread evenly")]
+    public void ErfAndErfc_WhenGivenNumbersOfAKind_ShouldSeldomTakeTheExactWay(string function, string kind)
+    {
+        // Arrange
+        var inputs = MakeForErf(kind);
+
+        // Act
+        var taken = CountExactWays(function, inputs);
+
+        // Assert: under one in a hundred.
+        taken.ShouldBeLessThan(Count / 100);
+    }
+
+    [Theory]
+    [InlineData("between two and two and a half", 2, 4)]
+    [InlineData("between two and a half and where the formula far out begins", 15, 30)]
+    public void Erfc_WhenTheNumberIsBelowWhereTheFormulaFarOutBegins_ShouldTakeTheExactWayAsOftenAsTheOriginalDoes(string kind, int least, int most)
+    {
+        // Arrange: the complement is one less the error function up to a
+        // little under three, with a bound that is a share of the error
+        // function and so of one, while the complement itself falls to
+        // some two to the minus 14th: the bound is then wide beside the
+        // result, and the quick way gives up often. It is the original's,
+        // and what it costs is in the design. The shares are held from
+        // both sides, so that neither a quick way lost nor one gained
+        // goes unseen.
+        var inputs = MakeForErf(kind);
+
+        // Act
+        var taken = CountExactWays("erfc", inputs);
+
+        // Assert: in a hundred.
+        taken.ShouldBeInRange(Count * least / 100, Count * most / 100);
+    }
+
+    [Fact]
+    public void Erfc_WhenTheResultIsTooSmallToHoldInFull_ShouldAlwaysTakeTheExactWay()
+    {
+        // Arrange: past where the quick way far out gives up, which it
+        // does since its low part would be too small to hold.
+        var inputs = MakeForErf("where the quick way far out gives up");
+
+        // Act
+        var taken = CountExactWays("erfc", inputs);
+
+        // Assert
+        taken.ShouldBe(Count);
+    }
+
+    private static long CountExactWays(string function, double[] inputs)
+    {
+        var before = ExactWayCount.OnThisThread;
+        foreach (var input in inputs)
+        {
+            _ = function == "erf" ? SpecialFunctions.Erf(input) : SpecialFunctions.Erfc(input);
+        }
+
+        return ExactWayCount.OnThisThread - before;
+    }
+
+    private static double[] MakeForErf(string kind)
+    {
+        var state = 23UL;
+        var inputs = new double[Count];
+        for (var index = 0; index < Count; index++)
+        {
+            var unit = Draw(ref state);
+            var sign = (index & 1) == 0 ? 1 : -1;
+            inputs[index] = kind switch
+            {
+                "between minus six and six" => (unit * 11.8) - 5.9,
+                "small, of sizes spread evenly" => sign * Math.ScaleB(1 + unit, -60 + (index % 56)),
+                "between minus six and nothing" => -5.86 * unit,
+                "between nothing and two" => 2 * unit,
+                "between two and two and a half" => 2 + (0.5 * unit),
+                "between two and a half and where the formula far out begins" => 2.5 + (0.3845 * unit),
+                "between three and sixteen" => 3 + (13 * unit),
+                "between sixteen and twenty-five" => 16 + (9 * unit),
+                "where the quick way far out gives up" => 25.86 + (1.36 * unit),
+                _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "There is no such kind of number."),
+            };
+        }
+
+        return inputs;
+    }
+
     private static double[] MakeForLogGamma(string kind)
     {
         var state = 19UL;
