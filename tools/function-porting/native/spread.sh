@@ -56,7 +56,7 @@ tr -d '\r' | while read -r name inputs outputs; do
     continue
   fi
   folder=$source/src/binary64/$name
-  ${CC:-cc} -O3 -march=native -I "$source/src/generic/support" -I "$folder" \
+  ${CC:-cc} -O3 -march=native -include "$here/scaling.h" -I "$source/src/generic/support" -I "$folder" \
     "-DFUNCTION=cr_$name" "-DSHAPE=$inputs$outputs" \
     "$here/spread.c" "$folder/$name.c" -lm -o "$work/spread-original-$name"
   echo "$name, the original: $("$work/spread-original-$name" "$blocks" "$work/$name.spread-original.bin")"

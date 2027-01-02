@@ -28,7 +28,7 @@ tr -d '\r' | while read -r name; do
   fi
   folder=$source/src/binary32/$name
   # Built for the processor it runs on, as its authors build it.
-  ${CC:-cc} -O3 -march=native -I "$source/src/generic/support" -I "$folder" \
+  ${CC:-cc} -O3 -march=native -include "$here/scaling.h" -I "$source/src/generic/support" -I "$folder" \
     "-DFUNCTION=cr_${name}f" "$here/every.c" "$folder/${name}f.c" -lm -o "$work/every-$name"
   echo "$name, in single precision: $("$work/every-$name" "$work/$name.every.bin")"
 done

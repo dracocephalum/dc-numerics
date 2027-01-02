@@ -53,7 +53,7 @@ tr -d '\r' | while read -r name inputs outputs; do
   fi
   folder=$source/src/binary64/$name
   # Built for the processor it runs on, as its authors build it.
-  ${CC:-cc} -O3 -march=native -I "$source/src/generic/support" -I "$folder" \
+  ${CC:-cc} -O3 -march=native -include "$here/scaling.h" -I "$source/src/generic/support" -I "$folder" \
     "-DFUNCTION=cr_$name" "-DSHAPE=$inputs$outputs" \
     "$here/values.c" "$folder/$name.c" -lm -o "$work/values-$name"
   echo "$name: $("$work/values-$name" "$folder/$name.wc" "$work/$name.bin")"

@@ -871,15 +871,19 @@ the tests held that one to, 13 had a result one unit from the nearest.
   the gamma function.
 - **The complement far out takes two to four times a system's own**,
   which is not rounded correctly. Most of it is the original's.
-- **The original as the macOS machine's compiler builds it gives four
-  results of the complement that are not the nearest**, of the
-  237,272 cases, each too small to hold in full; as the Linux
-  machines' compiler builds it, it gives the nearest, and so does the
-  library on every machine. The four were worked out in 120 digits
-  apart from both. Building the original there with no step fused
-  changes nothing, so it is not the compiler's fusing; what it is has
-  not been found. So the check of the complement on that machine reads
-  four that differ, which are the original's there.
+- **The original is held with a scaling of the tool's own, since one
+  system's rounds twice.** Where the complement is too small to hold
+  in full the original scales its result by a power of two with the
+  system's `ldexp`, which is to round once. On macOS 15 on Arm it
+  rounds twice there, and the original built on that machine gave four
+  results of its 237,272 hardest cases that are not the nearest; the
+  same source on Linux gave the nearest, and so did the library on
+  every machine, the platform's own scaling being one piece of code
+  everywhere. The four were worked out in 120 digits apart from both.
+  So every build of an original for a check takes
+  `tools/function-porting/native/scaling.h` in place of the system's:
+  one product, one rounding. It changes what the original is held by,
+  and nothing of the library.
 
 ## A function in single precision is the routine for single precision
 

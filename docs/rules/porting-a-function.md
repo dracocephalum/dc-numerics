@@ -112,6 +112,13 @@ or for the functions that share a source's tables.
    kinds of number its own noughts and poles ask for to `SpreadNumbers`
    and to `native/spread.c`. A function LLVM's library has none of is
    held against the original alone.
+   - **Where one machine differs and the others do not, find which side
+     it is before anything is changed.** A result worked out in many
+     digits apart from both says which is the nearest. One system's
+     scaling by a power of two rounds twice where the result is too
+     small to hold in full, so every build of an original takes the
+     tool's own, `native/scaling.h`: a check that reads a difference
+     there would be reading the system's.
    - **A function of single precision is held on every number of
      single precision there is**, four thousand million: the tool's
      `every`, which the same workflow runs. Its line is in
